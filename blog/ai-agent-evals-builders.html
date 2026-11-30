@@ -863,6 +863,8 @@ jobs:
 
         <p>The agent is a stub, so there is no model variance, no real latency and no real tool failures. The golden set is synthetic and hand-written by the same person who wrote the stub. Faithfulness was not run. The workflow file was parsed but not executed on GitHub. Agents that run for hours add another failure class, resuming after a crash, which I cover in <a href="/blog/durable-execution-voice-agent-campaigns.html">durable execution for long-running agent campaigns</a>. Everything above that I did run is shown with its output, and the code is complete enough to copy and adapt to a real agent by replacing <code>run_agent()</code>.</p>
 
+        <p>If your agent retrieves from a document store, run the golden set against a corpus at production size, not a subset. In <a href="/blog/enterprise-rag-architecture.html">my RAG failure lab</a>, recall at 5 was 100% at 1,000 documents and 44% at 40,000 on identically shaped questions.</p>
+
         <p>If you want a second pair of eyes on which cases and gates make sense for your agent, you can <a href="/consulting.html">book a call</a>.</p>
 
         <!-- FAQ Section -->
