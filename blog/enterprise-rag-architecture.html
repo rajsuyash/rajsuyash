@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Primary SEO Meta Tags -->
+    <title>Enterprise RAG Architecture: What Breaks at Scale, Measured</title>
+    <meta name="description" content="A seeded lab shows RAG recall at 5 falling from 100% to 44% as documents grow 400x, plus stale versions, split chunks and permission leaks. Fixes inside.">
+    <meta name="keywords" content="enterprise rag architecture, production rag failures, rag recall at scale, rag permission filtering, rag chunking overlap, rag document versions, rag reranking">
+    <meta name="author" content="Suyash Raj">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://rajsuyash.com/blog/enterprise-rag-architecture.html">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://rajsuyash.com/blog/enterprise-rag-architecture.html">
+    <meta property="og:title" content="Enterprise RAG Architecture: What Breaks at Scale, Measured">
+    <meta property="og:description" content="A seeded lab shows RAG recall at 5 falling from 100% to 44% as documents grow 400x, plus stale versions, split chunks and permission leaks. Fixes inside.">
+    <meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
+    <meta property="og:site_name" content="Suyash Raj">
+    <meta property="article:published_time" content="2026-11-30">
+    <meta property="article:author" content="Suyash Raj">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Enterprise RAG Architecture: What Breaks at Scale, Measured">
+    <meta name="twitter:description" content="A seeded lab shows RAG recall at 5 falling from 100% to 44% as documents grow 400x, plus stale versions, split chunks and permission leaks. Fixes inside.">
+    <meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../styles.css?v=20261125a">
+
+    <!-- Article Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Enterprise RAG Architecture: What Breaks at Scale, Measured",
+        "description": "A seeded lab shows RAG recall at 5 falling from 100% to 44% as documents grow 400x, plus stale versions, split chunks and permission leaks. Fixes inside.",
+        "author": {
+            "@type": "Person",
+            "@id": "https://rajsuyash.com/about.html#person",
+            "name": "Suyash Raj",
+            "url": "https://rajsuyash.com/about.html"
+        },
+        "publisher": {
+            "@type": "Person",
+            "@id": "https://rajsuyash.com/about.html#person",
+            "name": "Suyash Raj"
+        },
+        "datePublished": "2026-11-30",
+        "dateModified": "2026-11-30",
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "https://rajsuyash.com/blog/enterprise-rag-architecture.html"
+        },
+        "image": "https://rajsuyash.com/og-image.jpg"
+    }
+    </script>
+
+    <!-- FAQPage Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "Why does RAG get worse as the document set grows?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Look-alike chunks compete for the same top slots. In my lab, a keyword retriever put the right chunk in its top five for 100% of questions at 1,000 documents, 87.1% at 10,000 and 43.9% at 40,000, with no error at any size. The right chunk was still in the top 20 for 91.8% of questions at 40,000. The corpus is synthetic and the retriever is lexical, so read this as a mechanism, not a rate for your system."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "How many test questions do I need to evaluate a RAG system?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Enough that the interval is narrower than the change you care about. About 385 questions give a worst-case 95% interval of plus or minus 5 points, and about 100 give plus or minus 10. Run them against a corpus at production size, because my lab scored 100% at 1,000 documents and 44% at 40,000 on identically shaped questions."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Should I filter by permission before or after retrieval?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Inside the search. In my lab, filtering after the search returned only about 2 of 5 chunks per query and left 5.8% of questions with no context at 20,000 documents. Filtering inside the search returned all 5 chunks, with 96.2% recall against 59.6% and no unauthorised chunks. Fetching four times as many candidates before filtering matched it there, but the multiplier has to grow as the share of the corpus a user can see shrinks."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Do I need a reranker for production RAG?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Check the gap between recall at 5 and recall at 20 first. If the right chunk is in the top 20 but not the top 5, as with 99.2% against 64.1% at 20,000 documents in my lab, a reranker has something to reorder. A practitioner report describes 50 chunks in and 15 out as the best setup it found, and Anthropic reports a 67% cut in top-20 failures with contextual retrieval plus a reranker on its own datasets. I did not test a reranker."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "When can I skip RAG entirely?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "When the knowledge base is small enough to fit in the prompt, or the facts are really rows in a table. Anthropic's guidance in September 2024 was that a knowledge base under about 200,000 tokens, roughly 500 pages, can go straight into the prompt. Check current model limits and prices before relying on that figure, and use a database query for key-value facts."
+                }
+            }
+        ]
+    }
+    </script>
+
+    <!-- Breadcrumb Schema -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://rajsuyash.com/"
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Blog",
+                "item": "https://rajsuyash.com/blog/"
+            },
+            {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Enterprise RAG Architecture",
+                "item": "https://rajsuyash.com/blog/enterprise-rag-architecture.html"
+            }
+        ]
+    }
+    </script>
+
+    <style>
+        /* Blog Article Styles */
+        .article-hero {
+            padding: calc(var(--space-xl) + 4rem) var(--gutter) var(--space-lg);
+            text-align: center;
+        }
+
+        .article-hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .article-meta {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+            flex-wrap: wrap;
+        }
+
+        .article-category {
+            font-size: 0.6875rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--color-paper);
+            background-color: var(--color-accent);
+            padding: 0.25rem 0.625rem;
+        }
+
+        .article-date {
+            font-size: 0.8125rem;
+            color: var(--color-muted);
+        }
+
+        .article-read-time {
+            font-size: 0.8125rem;
+            color: var(--color-muted);
+        }
+
+        .article-title {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 400;
+            line-height: 1.1;
+            margin-bottom: var(--space-sm);
+            color: var(--color-ink);
+        }
+
+        .article-subtitle {
+            font-size: 1.125rem;
+            color: var(--color-ink-soft);
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Article Body */
+        .article-body {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 var(--gutter) var(--space-xl);
+        }
+
+        .article-body h2 {
+            font-family: var(--font-display);
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            font-weight: 400;
+            line-height: 1.2;
+            margin-top: var(--space-lg);
+            margin-bottom: var(--space-sm);
+            color: var(--color-ink);
+        }
+
+        .article-body h3 {
+            font-family: var(--font-display);
+            font-size: clamp(1.1rem, 2vw, 1.35rem);
+            font-weight: 400;
+            line-height: 1.3;
+            margin-top: var(--space-md);
+            margin-bottom: var(--space-xs);
+            color: var(--color-ink);
+        }
+
+        .article-body p {
+            font-size: 1.0625rem;
+            line-height: 1.8;
+            color: var(--color-ink-soft);
+            margin-bottom: var(--space-sm);
+        }
+
+        .article-body ul,
+        .article-body ol {
+            margin-bottom: var(--space-sm);
+            padding-left: 1.5rem;
+        }
+
+        .article-body li {
+            font-size: 1.0625rem;
+            line-height: 1.8;
+            color: var(--color-ink-soft);
+            margin-bottom: 0.5rem;
+        }
+
+        .article-body a {
+            color: var(--color-accent);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            transition: color var(--duration-fast);
+        }
+
+        .article-body a:hover {
+            color: var(--color-accent-soft);
+        }
+
+        .article-body strong {
+            color: var(--color-ink);
+            font-weight: 600;
+        }
+
+        /* Definition Block */
+        .definition-block {
+            background: var(--color-paper-warm);
+            padding: var(--space-md);
+            margin: var(--space-md) 0;
+            border-left: 3px solid var(--color-accent);
+        }
+
+        .definition-block p {
+            font-size: 1.0625rem;
+            line-height: 1.8;
+            color: var(--color-ink);
+            margin-bottom: 0;
+        }
+
+        /* Comparison Table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: var(--space-md) 0;
+            font-size: 0.9375rem;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(13, 13, 13, 0.1);
+        }
+
+        .comparison-table th {
+            font-weight: 600;
+            color: var(--color-ink);
+            background: var(--color-paper-warm);
+            font-size: 0.8125rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .comparison-table td {
+            color: var(--color-ink-soft);
+            line-height: 1.5;
+        }
+
+        .comparison-table tbody tr:hover {
+            background: var(--color-paper-warm);
+        }
+
+        /* FAQ Section */
+        .article-faq {
+            margin-top: var(--space-lg);
+        }
+
+        .faq-item {
+            border-bottom: 1px solid rgba(13, 13, 13, 0.1);
+            padding: var(--space-sm) 0;
+        }
+
+        .faq-item h3 {
+            margin-top: 0 !important;
+            color: var(--color-ink);
+        }
+
+        .faq-item p {
+            color: var(--color-ink-soft);
+        }
+
+        /* Author Byline */
+        .article-author {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-md) 0;
+            margin-top: var(--space-lg);
+            border-top: 1px solid rgba(13, 13, 13, 0.1);
+        }
+
+        .author-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .author-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .author-name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--color-ink);
+        }
+
+        .author-bio {
+            font-size: 0.875rem;
+            color: var(--color-muted);
+        }
+
+        /* Related Posts */
+        .related-posts {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 var(--gutter) var(--space-lg);
+        }
+
+        .related-posts h2 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 400;
+            margin-bottom: var(--space-md);
+        }
+
+        .related-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: var(--space-sm);
+        }
+
+        .related-card {
+            background: var(--color-paper-warm);
+            padding: var(--space-sm) var(--space-md);
+            display: block;
+            transition: transform var(--duration-fast) var(--ease-out-expo);
+        }
+
+        .related-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .related-card-title {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 400;
+            line-height: 1.3;
+            color: var(--color-ink);
+            margin-bottom: 0.25rem;
+        }
+
+        .related-card-excerpt {
+            font-size: 0.875rem;
+            color: var(--color-muted);
+            line-height: 1.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .comparison-table {
+                font-size: 0.8125rem;
+            }
+
+            .comparison-table th,
+            .comparison-table td {
+                padding: 0.5rem 0.625rem;
+            }
+
+            .related-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+</head>
+<body>
+    <!-- Noise Texture Overlay -->
+    <div class="noise-overlay" aria-hidden="true"></div>
+
+    <!-- Navigation -->
+    <header class="site-header">
+        <nav class="nav">
+            <a href="/" class="wordmark">Suyash<span class="wordmark-accent">.</span></a>
+
+            <div class="nav-actions">
+                <a href="/" class="nav-link">Home</a>
+                <a href="/consulting.html" class="nav-link">Consulting</a>
+                <a href="/ai-agents.html" class="nav-link">AI Agents</a>
+                <a href="/n8n-automation.html" class="nav-link">N8N</a>
+                <a href="/blog/" class="nav-link">Blog</a>
+                <a href="/about.html" class="nav-link">About</a>
+                <a href="/qualify.html" class="btn-outline">Let's Talk</a>
+            </div>
+
+            <button class="nav-toggle" aria-label="Menu">
+                <span></span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Article Hero -->
+    <section class="article-hero">
+        <div class="article-hero-content">
+            <div class="article-meta reveal" style="--delay: 0">
+                <span class="article-category">AI Agents</span>
+                <span class="article-date">November 30, 2026</span>
+                <span class="article-read-time">15 min read</span>
+            </div>
+            <h1 class="article-title reveal" style="--delay: 1">Enterprise RAG Architecture: What Breaks at Scale, Measured</h1>
+            <p class="article-subtitle reveal" style="--delay: 2">Recall fell from 100% to 44% as a lab corpus grew 400 times, with no error at any size. Stale versions, split chunks and post-search permission filters failed just as quietly. Here is the data and the fix for each.</p>
+        </div>
+    </section>
+
+    <!-- Article Body -->
+    <article class="article-body">
+
+        <!-- CONTENT GOES HERE -->
+<div class="definition-block">
+<p><strong>Short answer:</strong> in my lab, nothing throws an error as a corpus grows. A keyword retriever found the right chunk in its top five for 100% of questions at 1,000 documents, 87% at 10,000 and 44% at 40,000. Stale versions, split chunks and permission filters fail the same quiet way, and each has a cheap fix.</p>
+</div>
+
+<p><strong>Published 30 November 2026.</strong> I ran the lab on 30 November 2026 with Python 3.12.3 and NumPy 2.5.1. I fetched the practitioner, vendor and paper figures the same day, and each one carries its own publication date. Every number labelled "lab" is mine and comes from a synthetic corpus, so read it as a mechanism, not as a rate for your system.</p>
+
+<h2>1. A demo that passes at 100 documents</h2>
+<p>The most useful short account of production RAG that I found is a write-up dated 20 October 2025 on <a href="https://blog.abdellatif.io/production-rag-processing-5m-documents" target="_blank" rel="noopener">blog.abdellatif.io</a>. Its author built retrieval for two products, one with 9 million pages and one with 4 million. They tested on a subset of 100 documents, saw results that "looked great", and ran the pipeline on the full dataset within a week. Then, in their words, "the results were subpar and only the end users could tell." Fixing it took "the following few months", one piece at a time.</p>
+<p>That last detail is the one I care about. No alert fired. No query failed. The only people who noticed were the ones reading the answers. The post is a three-minute read and gives a ranked list of what helped, but no numbers for any of the fixes. I wanted numbers I could re-run, so I built a small lab and broke it on purpose.</p>
+<p>This is an architecture question as much as a tuning one. If a failure is silent, the design has to include a way to see it: an evaluation set at production size, metadata that lets you filter, and a permission model that works inside the search and not after it. That is what the rest of this post is about. If you are weighing whether an agent should retrieve at all, or whether a plain workflow would do, <a href="/blog/ai-agents-vs-workflows-decision-guide.html">my decision guide on agents versus workflows</a> covers that first step.</p>
+
+<h2>2. What published teams report, and how much to trust it</h2>
+<p>Before running anything, I collected the claims I would otherwise be tempted to repeat. I label each by who measured it, because a vendor's number on its own datasets is not the same kind of evidence as a result you can re-run.</p>
+
+<table class="comparison-table">
+<thead><tr><th>Claim</th><th>Source and date</th><th>Evidence label</th></tr></thead>
+<tbody>
+<tr><td>Reranking is "the highest value 5 lines of code you'll add"; the best setup they found was 50 chunks in, 15 out</td><td><a href="https://blog.abdellatif.io/production-rag-processing-5m-documents" target="_blank" rel="noopener">blog.abdellatif.io</a>, 20 Oct 2025</td><td>Practitioner-reported, no measurement given</td></tr>
+<tr><td>Passing metadata (title, author) to the model alongside the chunk "improves context and answers by a lot"</td><td>Same post</td><td>Practitioner-reported, no measurement given</td></tr>
+<tr><td>Contextual embeddings cut top-20 retrieval failures by 35% (5.7% to 3.7%); adding contextual BM25 made it 49% (to 2.9%); adding a Cohere reranker made it 67% (to 1.9%)</td><td><a href="https://www.anthropic.com/research/contextual-retrieval" target="_blank" rel="noopener">Anthropic</a>, 19 Sep 2024</td><td>Vendor-reported, on the vendor's own datasets</td></tr>
+<tr><td>Model accuracy often drops when the relevant passage sits in the middle of a long input</td><td><a href="https://arxiv.org/abs/2307.03172" target="_blank" rel="noopener">Liu et al., arXiv 2307.03172</a>, revised 20 Nov 2023</td><td>Published research</td></tr>
+<tr><td>If the knowledge base is under about 200,000 tokens, put all of it in the prompt and skip retrieval</td><td>Anthropic, same post</td><td>Vendor guidance as of Sep 2024; limits and prices change, so recheck</td></tr>
+</tbody>
+</table>
+
+<p>Two things stand out. First, the only retrieval-failure percentages in that list come from a vendor, on its own data, and they measure retrieval quality only. Second, none of these sources tests the problems that show up in a company and not in a benchmark: a policy that exists in three versions, and a user who may read some documents and not others. I tested those directly.</p>
+
+<h2>3. The lab</h2>
+<p>I generated a corpus of fake policy documents. Each document has 40 single-sentence facts, about 570 words. A fact looks like this: "For the amber anchor 014 programme, the refund window is 37 days." The entity name is an adjective, a noun and a three-digit code, drawn from 58 adjectives, 46 nouns and 1,000 codes. There are 30 attribute phrases such as "refund window" and "audit frequency". Distractor sentences reuse those words freely but never reuse the exact name of a probe fact.</p>
+<p>Each run plants 300 probe facts in documents at random positions. Every question has one shape: "What is the refund window for the amber anchor 014 programme?" A hit means the full probe sentence appears in at least one of the top-k chunks. I used BM25 (k1 = 1.2, b = 0.75), written by hand, over chunks of up to 120 words. I ran three seeds. The three-seed ranges below are the spread I saw, not confidence intervals.</p>
+
+<pre><code>def scores(self, q, mask=None):
+    s = np.zeros(self.n)
+    for w in set(tok(q)):
+        ids, tf = self.post[w]
+        s[ids] += self.idf[w] * tf * (K1 + 1) / (tf + K1 * (1 - B + B * self.lens[ids] / self.avg))
+    if mask is not None:
+        s = np.where(mask, s, -1.0)   # masked chunks can never rank
+    return s</code></pre>
+
+<pre><code>def chunk_sentence(sents, size=120):
+    out, cur, n = [], [], 0
+    for s in sents:
+        w = len(s.split())
+        if cur and n + w > size:
+            out.append(" ".join(cur)); cur, n = [], 0
+        cur.append(s); n += w
+    if cur: out.append(" ".join(cur))
+    return out</code></pre>
+
+<p>Those two excerpts and the description above are enough to rebuild the lab. I have not published the repository. It has 11 unit tests, which pass, and the full three-seed run takes about two and a half minutes on one core.</p>
+<p>What this lab is not: it has no embedding model, no reranker and no language model, so it cannot say how a dense or hybrid retriever behaves. Its facts are key-value lookups. In a real system a lookup like "refund window for programme X" belongs in a table behind a tool call, not in a vector index. I used key-value facts because the right answer is unambiguous, not because RAG is the right tool for them.</p>
+
+<h2>4. Failure one: the corpus grows and recall falls without an error</h2>
+<p>From 1,000 documents up, I kept the same 300 probes and the same question wording, and grew the number of distractor documents around them. The 100-document row has only 100 probes, because the corpus has only 100 documents. The corpus grows by a factor of 400 across the table, and every query returns five chunks at every size.</p>
+
+<table class="comparison-table">
+<thead><tr><th>Documents</th><th>Chunks (seed 1)</th><th>Right chunk in top 5</th><th>Right chunk in top 20</th></tr></thead>
+<tbody>
+<tr><td>100</td><td>540</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><td>1,000</td><td>5,413</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><td>5,000</td><td>27,064</td><td>97.6% (97.3 to 98.0)</td><td>100.0%</td></tr>
+<tr><td>10,000</td><td>54,112</td><td>87.1% (86.0 to 88.0)</td><td>100.0%</td></tr>
+<tr><td>20,000</td><td>108,299</td><td>64.1% (63.0 to 64.7)</td><td>99.2% (99.0 to 99.3)</td></tr>
+<tr><td>40,000</td><td>216,608</td><td>43.9% (41.0 to 48.0)</td><td>91.8% (91.3 to 92.7)</td></tr>
+</tbody>
+</table>
+
+<p>A team that tests at 1,000 documents sees a perfect score. The same team at 40,000 documents is wrong more often than right at rank five, and the system still returns five confident-looking chunks. This is the 100-document trap from the practitioner post, reproduced in a setting where I can see the mechanism.</p>
+<p>The mechanism, in this corpus, is look-alike chunks. At 20,000 documents, 106 of the 300 probes in seed 1 missed the top five. For those 106, I looked at the chunk ranked first. It contained the exact three-part entity name in none of the cases. It did contain the same three-digit code in all of them, the same attribute phrase in 96%, and the same adjective and noun in 92% and 93%. A bag-of-words score adds up partial matches from different sentences in the chunk, so a chunk with the right code, the right attribute and one more matching word can beat the chunk that has the real answer. I read this as the cause because it is what the failures look like. I did not run a separate test that isolates it.</p>
+<p>The gap between the two columns is the useful signal. At 20,000 documents the answer is in the top 20 for 99.2% of questions and in the top five for 64.1%. The retriever fetched the right chunk and ranked it too low. That is the case the practitioner's "50 in, 15 out" reranker is built for. I did not test a reranker, so I cannot say how much of that 35-point gap one would recover here. At 40,000 documents the top 20 misses 8.2% of questions, and no reranker can rescue a chunk that the first stage never fetched.</p>
+<p>The same crowding shows up in agent memory, where near-identical entries compete for the same slots. In <a href="/blog/mem0-memory-quality-audit.html">my mem0 audit</a>, a duplicate check that only looked at the 10 nearest neighbours let six word-for-word repeated sentences through 141 times across 30 sessions in a test run. Different system, same shape: a check that works on a small store and quietly stops working on a large one.</p>
+
+<h2>5. Failure two: chunk boundaries cut a fact away from its name</h2>
+<p>Most pipelines start with fixed-size windows. I compared three chunkers on 1,000 documents. A probe sentence is "split" when no single chunk of its document contains the whole sentence. I count a hit only when the whole sentence is inside one chunk, because a value without its entity name is not an answer.</p>
+
+<table class="comparison-table">
+<thead><tr><th>Chunker</th><th>Chunks (seed 1)</th><th>Probe sentences split</th><th>Right chunk in top 5</th></tr></thead>
+<tbody>
+<tr><td>Fixed 120-word windows, no overlap</td><td>5,014</td><td>7.2% (5.0 to 9.0)</td><td>92.8% (91.0 to 95.0)</td></tr>
+<tr><td>Fixed 120-word windows, 30-word overlap</td><td>6,492</td><td>0.0%</td><td>100.0%</td></tr>
+<tr><td>Whole sentences packed up to 120 words</td><td>5,413</td><td>0.0%</td><td>100.0%</td></tr>
+</tbody>
+</table>
+
+<p>Plain windows split 7.2% of the facts, and recall fell by the same amount. That is partly by definition, since I score only whole sentences, but the practical point holds: the half of a sentence that carries the value has no subject, so it cannot match a question about the subject. Overlap fixed it here because 30 words is longer than my longest sentence (17 words). It cost 29% more chunks than plain windows. Packing whole sentences cost 8% more chunks (5,413 against 5,014) and needs no tuning.</p>
+<p>Real documents are harder. Tables, numbered clauses and multi-paragraph exceptions are longer than a 17-word sentence, so the overlap has to scale with the unit that carries the meaning, not with a token count you picked once. The practitioner post gives the same advice in plain terms: check that chunks are not cut mid-sentence and that each is a logical unit that captures information on its own. I would add that you can measure it. Take 100 facts you know the answer to and count how many sit whole inside one chunk.</p>
+
+<h2>6. Failure three: three versions of the policy, one confident answer</h2>
+<p>Enterprise documents are revised. The old version is rarely deleted, and a revision often changes one number in a document that is otherwise identical. I built three versions of every document in a 1,000-document base, 3,000 documents in total. The versions differ only in the value of each probe fact. Version 3 is current. I shuffled the documents so that no version had a tie-break advantage.</p>
+
+<table class="comparison-table">
+<thead><tr><th>Measure</th><th>No version filter</th><th>Current version only</th></tr></thead>
+<tbody>
+<tr><td>Top 5 contains a chunk that answers the question</td><td>97.2% (96.7 to 98.0)</td><td>100.0%</td></tr>
+<tr><td>Top 5 contains two or more different values</td><td>97.2% (96.7 to 98.0)</td><td>Not measured; one version is eligible by construction</td></tr>
+<tr><td>First-ranked answering chunk is the current one</td><td>32.8% (30.3 to 34.4)</td><td>100.0%</td></tr>
+</tbody>
+</table>
+
+<p>With nothing to tell the versions apart, the current one ranks first about a third of the time, which is chance for three candidates. In 97.2% of questions the top five held conflicting values for the same fact. What the model does with conflicting values depends on the model and the prompt. I did not run one, so I make no claim about it. I will say what the retrieval layer handed over: three perfect-looking matches and no signal about which to trust. Nothing in that response looks like an error.</p>
+<p>This test is not a forecast for your system. Real revisions differ by more than one number, and a dense retriever may separate them, partly by accident. But an accident is not a design. The fix is cheap and has nothing to do with retrieval quality: store a version and a status (current or superseded) at ingest, and filter to current inside the search. In the lab that took the first-ranked answer from 32.8% current to 100%.</p>
+
+<h2>7. Failure four: permissions applied after the search</h2>
+<p>Every enterprise deployment needs to answer one question: who may read this chunk? There are two places to apply the answer. After the search, you drop chunks the user may not see. Before it, you restrict the search to chunks the user may see. I gave each document one of ten access groups and let the test user read three of them, which is about 30% of documents (30.3%, 30.1% and 29.6% in my three 5,000-document corpora). Probe facts sit only in documents the user may read, so a perfect system finds every one.</p>
+<p>I compared four strategies at 5,000 and 20,000 documents. Each seed had 83 to 92 permitted probes, so each cell below rests on about 260 queries.</p>
+
+<table class="comparison-table">
+<thead><tr><th>Documents</th><th>Strategy</th><th>Right chunk in top 5</th><th>Chunks returned (of 5)</th><th>Queries with no context</th><th>Queries that saw an unauthorised chunk</th></tr></thead>
+<tbody>
+<tr><td>5,000</td><td>No filter</td><td>98.1%</td><td>5.00</td><td>0.0%</td><td>98.9%</td></tr>
+<tr><td>5,000</td><td>Filter after search</td><td>98.1%</td><td>2.21</td><td>0.8%</td><td>0.0%</td></tr>
+<tr><td>5,000</td><td>After, fetching 4x as many</td><td>100.0%</td><td>4.81</td><td>0.0%</td><td>0.0%</td></tr>
+<tr><td>5,000</td><td>Filter inside search</td><td>100.0%</td><td>5.00</td><td>0.0%</td><td>0.0%</td></tr>
+<tr><td>20,000</td><td>No filter</td><td>59.6%</td><td>5.00</td><td>0.0%</td><td>99.6%</td></tr>
+<tr><td>20,000</td><td>Filter after search</td><td>59.6%</td><td>1.99</td><td>5.8%</td><td>0.0%</td></tr>
+<tr><td>20,000</td><td>After, fetching 4x as many</td><td>96.2%</td><td>4.84</td><td>0.0%</td><td>0.0%</td></tr>
+<tr><td>20,000</td><td>Filter inside search</td><td>96.2%</td><td>5.00</td><td>0.0%</td><td>0.0%</td></tr>
+</tbody>
+</table>
+
+<p>I read four things from this.</p>
+<ul>
+<li><strong>No filter leaks, almost always.</strong> In 99% of queries at least one of the five chunks came from a group the user cannot read. That is what a retriever with no permission check does, so it is a baseline and not a finding about any product.</li>
+<li><strong>Filtering after the search is safe and starves the model.</strong> It removed every unauthorised chunk, but only about two of the five chunks survived. At 20,000 documents, 5.8% of questions got no context at all. A recall number would not show this, because the post-filter recall is identical to the unfiltered recall by construction.</li>
+<li><strong>Fetching more before filtering works, until visibility drops.</strong> Fetching four times as many candidates recovered everything here because the user could see about 30% of the corpus. If a user can see 3%, the arithmetic says you need roughly 30 times as many candidates. That last figure is my estimate from the ratio, not a measurement.</li>
+<li><strong>Filtering inside the search also raised recall at 20,000 documents, from 59.6% to 96.2%.</strong> The reason is a smaller haystack: the search ignores the 70% of chunks the user may not read, so fewer look-alikes compete. That is a side effect, not a security property. It is a good reason to keep the permission filter in the query.</li>
+</ul>
+<p>A caution about the lab. I assigned one group to each document at random and fixed the groups at index time. In a company, permissions change, inherit from folders and differ by chunk. If the access list is copied into the index at ingest, it goes stale the day someone leaves a team. My recommendation is to store a group identifier at ingest and resolve what a user belongs to at query time, from the system that owns the permissions. I did not test this.</p>
+
+<h2>8. What each failure means for the architecture</h2>
+<p>I would not call any of this exotic. Each failure is silent, cheap to measure and cheap to design out, if you plan for it before the first production query. Here is the summary, with the evidence behind each fix labelled.</p>
+
+<table class="comparison-table">
+<thead><tr><th>Failure</th><th>What you see</th><th>Number to track</th><th>First fix</th><th>Evidence for the fix</th></tr></thead>
+<tbody>
+<tr><td>Corpus growth</td><td>Right chunk exists but ranks 6th to 20th</td><td>Recall at 5 and at 20, measured at production size</td><td>Rerank a wider candidate set, such as 50 in and 15 out</td><td>Practitioner-reported; not tested in my lab</td></tr>
+<tr><td>Chunk boundaries</td><td>A value with no entity name attached</td><td>Share of known answer sentences that fit whole in one chunk</td><td>Pack whole sentences, or overlap by more than your longest unit</td><td>Lab: 7.2% split to 0%</td></tr>
+<tr><td>Stale versions</td><td>Confident answer from a superseded document</td><td>Share of queries whose top 5 hold conflicting values</td><td>Version and status at ingest; filter to current</td><td>Lab: current ranked first 32.8% to 100%</td></tr>
+<tr><td>Permissions</td><td>A leak, or too little context</td><td>Chunks returned per query, empty-context rate, unauthorised chunks returned</td><td>Filter inside the search, not after it</td><td>Lab: leak 99% to 0%, context 2 of 5 to 5 of 5</td></tr>
+<tr><td>Chunks without context</td><td>A chunk that never says which document or entity it belongs to</td><td>Recall of top-20 chunks on your own questions</td><td>Add the document context to each chunk before embedding or indexing</td><td>Vendor-reported: top-20 failures 5.7% to 2.9% (Anthropic, Sep 2024)</td></tr>
+</tbody>
+</table>
+
+<h2>9. What I would budget before building</h2>
+<p>These are my recommendations. They follow from the lab and from the published reports above, and I have not tested them on a client system.</p>
+<ol>
+<li><strong>Build the evaluation set first, and run it at production size.</strong> Use questions with known answer chunks, and report recall at 5, 20 and 50. A test on a subset hides failure one by design. For the arithmetic of sample size: about 385 questions gives a worst-case 95% interval of plus or minus 5 points, and about 100 gives plus or minus 10. I wrote more about building such sets in <a href="/blog/ai-agent-evals-builders.html">how to evaluate an AI agent before deployment</a>.</li>
+<li><strong>Decide the metadata schema on day one.</strong> Document ID, version, status, access group and source system. Adding these after 5 million chunks are indexed means re-indexing.</li>
+<li><strong>Read chunks by eye.</strong> Sample 100 random chunks and check that each one stands on its own and names what it is about.</li>
+<li><strong>Re-run the evaluation each time the corpus doubles.</strong> My curve is flat for the first thousand documents and steep after five thousand. Yours will be different, and the only way to find out where is to measure.</li>
+<li><strong>Ask whether you need retrieval at all.</strong> Anthropic's September 2024 guidance puts the line at roughly 200,000 tokens, about 500 pages. Check current model limits and prices before relying on that figure. Facts that are really rows in a table belong behind a query, not in an index.</li>
+</ol>
+<p>If you are scoping a RAG build and want a second pair of eyes on the architecture, the <a href="/ai-agents.html">AI agents page</a> describes how I work with teams, and the free <a href="/tools/ai-readiness-assessment.html">AI readiness assessment</a> is a quick first pass. To put numbers on the cost side of a build, the <a href="/roi-calculator.html">ROI calculator</a> is a starting point.</p>
+
+<h2>10. What I did not test</h2>
+<ul>
+<li>I did not run an embedding model, a hybrid retriever or a reranker. A dense retriever fails differently, and my curve is not a prediction for one.</li>
+<li>I did not run a language model, so I have nothing to say about what it does with conflicting or missing context.</li>
+<li>My corpus is synthetic and regular. Real documents have tables, scans, headers, footers and exceptions. I tested none of that.</li>
+<li>My facts are single sentences. Answers that span several paragraphs will chunk worse than anything above.</li>
+<li>My permission model is one group per document, fixed at index time.</li>
+<li>Three seeds is a small number. The ranges I report show the spread I saw, nothing more.</li>
+<li>I did not verify the vendor and practitioner figures beyond reading the pages. They are reported as theirs.</li>
+</ul>
+
+        <div class="article-faq">
+            <h2>Frequently Asked Questions</h2>
+
+            <div class="faq-item">
+                <h3>Why does RAG get worse as the document set grows?</h3>
+                <p>Look-alike chunks compete for the same top slots. In my lab, a keyword retriever put the right chunk in its top five for 100% of questions at 1,000 documents, 87.1% at 10,000 and 43.9% at 40,000, with no error at any size. The right chunk was still in the top 20 for 91.8% of questions at 40,000. The corpus is synthetic and the retriever is lexical, so read this as a mechanism, not a rate for your system.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3>How many test questions do I need to evaluate a RAG system?</h3>
+                <p>Enough that the interval is narrower than the change you care about. About 385 questions give a worst-case 95% interval of plus or minus 5 points, and about 100 give plus or minus 10. Run them against a corpus at production size, because my lab scored 100% at 1,000 documents and 44% at 40,000 on identically shaped questions.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3>Should I filter by permission before or after retrieval?</h3>
+                <p>Inside the search. In my lab, filtering after the search returned only about 2 of 5 chunks per query and left 5.8% of questions with no context at 20,000 documents. Filtering inside the search returned all 5 chunks, with 96.2% recall against 59.6% and no unauthorised chunks. Fetching four times as many candidates before filtering matched it there, but the multiplier has to grow as the share of the corpus a user can see shrinks.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3>Do I need a reranker for production RAG?</h3>
+                <p>Check the gap between recall at 5 and recall at 20 first. If the right chunk is in the top 20 but not the top 5, as with 99.2% against 64.1% at 20,000 documents in my lab, a reranker has something to reorder. A practitioner report describes 50 chunks in and 15 out as the best setup it found, and Anthropic reports a 67% cut in top-20 failures with contextual retrieval plus a reranker on its own datasets. I did not test a reranker.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3>When can I skip RAG entirely?</h3>
+                <p>When the knowledge base is small enough to fit in the prompt, or the facts are really rows in a table. Anthropic&#x27;s guidance in September 2024 was that a knowledge base under about 200,000 tokens, roughly 500 pages, can go straight into the prompt. Check current model limits and prices before relying on that figure, and use a database query for key-value facts.</p>
+            </div>
+        </div>
+
+        <!-- CTA in article -->
+        <h2>Ready to Get Started?</h2>
+        <p>Book a free 30-minute discovery call. We'll identify your biggest opportunities and show you exactly what AI automation can do for your business.</p>
+        <p><a href="/qualify.html" class="btn-primary" style="display: inline-block; margin-top: var(--space-xs);">Book a Free Discovery Call</a></p>
+
+        <!-- Author Byline -->
+        <div class="article-author">
+            <img src="/avatar.png" alt="Suyash Raj" class="author-avatar" width="56" height="56">
+            <div class="author-info">
+                <span class="author-name"><a href="/about.html">Suyash Raj</a></span>
+                <span class="author-bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</span>
+            </div>
+        </div>
+
+    </article>
+
+    <!-- Related Posts -->
+    <section class="related-posts">
+        <h2>Related Posts</h2>
+        <div class="related-grid">
+            <a href="/blog/ai-agent-evals-builders.html" class="related-card">
+                <h3 class="related-card-title">How to Evaluate an AI Agent Before Deployment: 5 Metrics</h3>
+                <p class="related-card-excerpt">Build the evaluation set before the pipeline, and what to put in it.</p>
+            </a>
+            <a href="/blog/mem0-memory-quality-audit.html" class="related-card">
+                <h3 class="related-card-title">Mem0 Memory Quality Audit: What 97.8% Junk Really Shows</h3>
+                <p class="related-card-excerpt">A near-duplicate check that stops working at scale, in agent memory.</p>
+            </a>
+            <a href="/blog/ai-agents-vs-workflows-decision-guide.html" class="related-card">
+                <h3 class="related-card-title">AI Agents vs Workflows: A Decision Guide for CTOs</h3>
+                <p class="related-card-excerpt">When retrieval and agents are worth it, and when a plain workflow is enough.</p>
+            </a>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section id="book" class="section-cta">
+        <div class="cta-content">
+            <h2 class="cta-headline reveal">
+                <span class="line">Ready to</span>
+                <span class="line">automate?</span>
+            </h2>
+            <p class="cta-description reveal" style="--delay: 1">
+                Book a free 30-minute discovery call. We'll identify your biggest time drains
+                and show you exactly what AI automation can do for your business.
+            </p>
+            <div class="cta-actions reveal" style="--delay: 2">
+                <a href="/qualify.html" class="btn-primary btn-large">Book Your Call</a>
+            </div>
+            <p class="cta-note reveal" style="--delay: 3">Free. No obligation. No pressure.</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <span class="wordmark">Suyash<span class="wordmark-accent">.</span></span>
+                <p>Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a></p>
+            </div>
+
+            <div class="footer-contact">
+                <a href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
+                <div class="footer-social">
+                    <a href="/faq.html">FAQ</a>
+                    <a href="/blog/">Blog</a>
+                    <a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a>
+                    <a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 Suyash Raj. Designed with conviction.</p>
+        </div>
+    </footer>
+
+    <script src="../script.js"></script>
+</body>
+</html>
