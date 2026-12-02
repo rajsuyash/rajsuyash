@@ -1,22 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Automation Readiness Assessment | Free Quiz | Suyash Raj</title>
-    <meta name="description" content="Take this free 2-minute assessment to discover how ready your business is for AI automation. Get a personalized score and actionable recommendations.">
-    <meta name="keywords" content="AI readiness assessment, automation quiz, AI automation test, business automation assessment">
-    <link rel="canonical" href="https://rajsuyash.com/tools/ai-readiness-assessment.html">
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://rajsuyash.com/tools/ai-readiness-assessment.html">
-    <meta property="og:title" content="AI Automation Readiness Assessment | Free Quiz">
-    <meta property="og:description" content="Take this free 2-minute assessment to discover how ready your business is for AI automation.">
-    <meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
-
-    <!-- Schema Markup -->
-    <script type="application/ld+json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Automation Readiness Assessment | Free Quiz | Suyash Raj</title>
+<meta name="description" content="Take this free 2-minute assessment to discover how ready your business is for AI automation. Get a personalized score and actionable recommendations.">
+<meta name="keywords" content="AI readiness assessment, automation quiz, AI automation test, business automation assessment">
+<link rel="canonical" href="https://rajsuyash.com/tools/ai-readiness-assessment.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rajsuyash.com/tools/ai-readiness-assessment.html">
+<meta property="og:title" content="AI Automation Readiness Assessment | Free Quiz">
+<meta property="og:description" content="Take this free 2-minute assessment to discover how ready your business is for AI automation.">
+<meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
+<script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "WebApplication",
@@ -37,7 +33,7 @@
             }
         }
     </script>
-    <script type="application/ld+json">
+<script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
@@ -63,597 +59,51 @@
             ]
         }
     </script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-
-    <style>
-        :root {
-            --font-display: 'Fraunces', Georgia, serif;
-            --font-body: 'Space Grotesk', -apple-system, sans-serif;
-            --color-ink: #0d0d0d;
-            --color-ink-soft: #2a2a2a;
-            --color-paper: #f7f5f2;
-            --color-paper-warm: #ebe7e0;
-            --color-accent: #ff4d4d;
-            --color-accent-soft: #ff6b6b;
-            --color-muted: #8a8a8a;
-            --color-success: #22c55e;
-            --color-warning: #f59e0b;
-            --max-width: 700px;
-            --gutter: clamp(1.5rem, 4vw, 3rem);
-        }
-
-        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: var(--font-body);
-            font-size: 1.0625rem;
-            line-height: 1.7;
-            color: var(--color-ink);
-            background-color: var(--color-paper);
-            -webkit-font-smoothing: antialiased;
-            min-height: 100vh;
-        }
-
-        .noise-overlay {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 9999;
-            opacity: 0.03;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-        }
-
-        /* Navigation */
-        .site-header {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 100;
-            padding: 1rem var(--gutter);
-            background: rgba(247, 245, 242, 0.95);
-            backdrop-filter: blur(10px);
-        }
-
-        .nav {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .wordmark {
-            font-family: var(--font-display);
-            font-size: 1.5rem;
-            font-weight: 400;
-            color: var(--color-ink);
-            text-decoration: none;
-        }
-
-        .wordmark-accent { color: var(--color-accent); }
-
-        .nav-link {
-            color: var(--color-ink);
-            text-decoration: none;
-            font-size: 0.9375rem;
-            margin-left: 2rem;
-        }
-
-        .nav-link:hover { color: var(--color-accent); }
-
-        .btn-outline {
-            padding: 0.625rem 1.25rem;
-            border: 1px solid var(--color-ink);
-            color: var(--color-ink);
-            text-decoration: none;
-            font-size: 0.875rem;
-            margin-left: 2rem;
-            transition: all 0.2s;
-        }
-
-        .btn-outline:hover {
-            background: var(--color-ink);
-            color: var(--color-paper);
-        }
-
-        .nav-actions {
-            display: flex;
-            align-items: center;
-        }
-
-        @media (max-width: 900px) {
-            .nav-actions { display: none; }
-        }
-
-        /* Main Container */
-        .container {
-            max-width: var(--max-width);
-            margin: 0 auto;
-            padding: calc(5rem + var(--gutter)) var(--gutter) var(--gutter);
-            min-height: 100vh;
-        }
-
-        .back-link {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 2rem;
-        }
-
-        .back-link:hover { color: var(--color-ink); }
-
-        /* Hero */
-        .hero {
-            text-align: center;
-            padding-bottom: 3rem;
-            border-bottom: 1px solid rgba(0,0,0,0.1);
-            margin-bottom: 3rem;
-        }
-
-        .tag {
-            display: inline-block;
-            font-size: 0.75rem;
-            font-weight: 500;
-            letter-spacing: 0.15em;
-            text-transform: uppercase;
-            color: var(--color-accent);
-            margin-bottom: 1rem;
-        }
-
-        h1 {
-            font-family: var(--font-display);
-            font-size: clamp(2rem, 5vw, 3rem);
-            font-weight: 300;
-            line-height: 1.15;
-            letter-spacing: -0.02em;
-            margin-bottom: 1rem;
-        }
-
-        h1 em { font-style: italic; }
-
-        .hero-subtitle {
-            font-size: 1.125rem;
-            color: var(--color-ink-soft);
-            max-width: 500px;
-            margin: 0 auto;
-        }
-
-        /* Progress Bar */
-        .progress-container {
-            margin-bottom: 2rem;
-        }
-
-        .progress-bar {
-            height: 4px;
-            background: var(--color-paper-warm);
-            border-radius: 2px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: var(--color-accent);
-            transition: width 0.3s ease;
-            width: 0%;
-        }
-
-        .progress-text {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-            margin-top: 0.5rem;
-            text-align: center;
-        }
-
-        /* Question Card */
-        .question-card {
-            background: var(--color-paper-warm);
-            padding: 2.5rem;
-            margin-bottom: 2rem;
-        }
-
-        .question-number {
-            font-size: 0.75rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--color-accent);
-            margin-bottom: 1rem;
-        }
-
-        .question-text {
-            font-family: var(--font-display);
-            font-size: 1.5rem;
-            font-weight: 400;
-            line-height: 1.3;
-            margin-bottom: 2rem;
-        }
-
-        /* Answer Options */
-        .options {
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        .option {
-            display: flex;
-            align-items: center;
-            padding: 1rem 1.25rem;
-            background: var(--color-paper);
-            border: 2px solid transparent;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .option:hover {
-            border-color: var(--color-ink);
-        }
-
-        .option.selected {
-            border-color: var(--color-accent);
-            background: rgba(255, 77, 77, 0.05);
-        }
-
-        .option-radio {
-            width: 20px;
-            height: 20px;
-            border: 2px solid var(--color-muted);
-            border-radius: 50%;
-            margin-right: 1rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .option.selected .option-radio {
-            border-color: var(--color-accent);
-        }
-
-        .option.selected .option-radio::after {
-            content: '';
-            width: 10px;
-            height: 10px;
-            background: var(--color-accent);
-            border-radius: 50%;
-        }
-
-        .option-text {
-            font-size: 1rem;
-        }
-
-        /* Navigation Buttons */
-        .nav-buttons {
-            display: flex;
-            justify-content: space-between;
-            gap: 1rem;
-            margin-top: 2rem;
-        }
-
-        .btn {
-            padding: 1rem 2rem;
-            font-family: var(--font-body);
-            font-size: 1rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s;
-            border: none;
-        }
-
-        .btn-secondary {
-            background: transparent;
-            color: var(--color-muted);
-        }
-
-        .btn-secondary:hover {
-            color: var(--color-ink);
-        }
-
-        .btn-primary {
-            background: var(--color-ink);
-            color: var(--color-paper);
-        }
-
-        .btn-primary:hover {
-            background: var(--color-accent);
-            transform: translateY(-2px);
-        }
-
-        .btn-primary:disabled {
-            background: var(--color-muted);
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        /* Results */
-        .results-container {
-            display: none;
-        }
-
-        .score-circle {
-            width: 180px;
-            height: 180px;
-            border-radius: 50%;
-            background: var(--color-paper-warm);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 2rem;
-            position: relative;
-        }
-
-        .score-number {
-            font-family: var(--font-display);
-            font-size: 4rem;
-            font-weight: 300;
-            line-height: 1;
-        }
-
-        .score-label {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-        }
-
-        .score-badge {
-            position: absolute;
-            bottom: -10px;
-            background: var(--color-accent);
-            color: var(--color-paper);
-            padding: 0.375rem 1rem;
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .results-title {
-            font-family: var(--font-display);
-            font-size: 2rem;
-            font-weight: 400;
-            text-align: center;
-            margin-bottom: 1rem;
-        }
-
-        .results-summary {
-            text-align: center;
-            color: var(--color-ink-soft);
-            margin-bottom: 3rem;
-            font-size: 1.125rem;
-        }
-
-        /* Recommendations */
-        .recommendations {
-            background: var(--color-paper-warm);
-            padding: 2rem;
-            margin-bottom: 2rem;
-        }
-
-        .recommendations h3 {
-            font-family: var(--font-display);
-            font-size: 1.25rem;
-            font-weight: 400;
-            margin-bottom: 1.5rem;
-        }
-
-        .rec-item {
-            display: flex;
-            gap: 1rem;
-            margin-bottom: 1.25rem;
-            padding-bottom: 1.25rem;
-            border-bottom: 1px solid rgba(0,0,0,0.1);
-        }
-
-        .rec-item:last-child {
-            margin-bottom: 0;
-            padding-bottom: 0;
-            border-bottom: none;
-        }
-
-        .rec-icon {
-            font-size: 1.5rem;
-            flex-shrink: 0;
-        }
-
-        .rec-content h4 {
-            font-weight: 600;
-            margin-bottom: 0.25rem;
-        }
-
-        .rec-content p {
-            font-size: 0.9375rem;
-            color: var(--color-ink-soft);
-        }
-
-        /* Breakdown */
-        .breakdown {
-            margin-bottom: 3rem;
-        }
-
-        .breakdown h3 {
-            font-family: var(--font-display);
-            font-size: 1.25rem;
-            font-weight: 400;
-            margin-bottom: 1.5rem;
-        }
-
-        .breakdown-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem 0;
-            border-bottom: 1px solid rgba(0,0,0,0.1);
-        }
-
-        .breakdown-label {
-            font-size: 0.9375rem;
-        }
-
-        .breakdown-score {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .breakdown-bar {
-            width: 100px;
-            height: 6px;
-            background: var(--color-paper-warm);
-            border-radius: 3px;
-            overflow: hidden;
-        }
-
-        .breakdown-fill {
-            height: 100%;
-            background: var(--color-accent);
-        }
-
-        .breakdown-value {
-            font-weight: 600;
-            font-size: 0.875rem;
-            width: 40px;
-            text-align: right;
-        }
-
-        /* Email Capture */
-        .email-capture {
-            background: var(--color-ink);
-            color: var(--color-paper);
-            padding: 2.5rem;
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-
-        .email-capture h3 {
-            font-family: var(--font-display);
-            font-size: 1.5rem;
-            font-weight: 400;
-            margin-bottom: 0.75rem;
-        }
-
-        .email-capture p {
-            opacity: 0.8;
-            margin-bottom: 1.5rem;
-            font-size: 0.9375rem;
-        }
-
-        .email-form {
-            display: flex;
-            gap: 0.75rem;
-            max-width: 450px;
-            margin: 0 auto;
-        }
-
-        .email-input {
-            flex: 1;
-            padding: 1rem 1.25rem;
-            font-family: var(--font-body);
-            font-size: 1rem;
-            border: none;
-            background: var(--color-paper);
-            color: var(--color-ink);
-        }
-
-        .email-input::placeholder {
-            color: var(--color-muted);
-        }
-
-        .email-submit {
-            padding: 1rem 1.5rem;
-            background: var(--color-accent);
-            color: var(--color-paper);
-            border: none;
-            font-family: var(--font-body);
-            font-size: 1rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .email-submit:hover {
-            background: var(--color-accent-soft);
-        }
-
-        @media (max-width: 500px) {
-            .email-form {
-                flex-direction: column;
-            }
-        }
-
-        /* CTA */
-        .final-cta {
-            text-align: center;
-            padding: 2rem 0;
-        }
-
-        .final-cta p {
-            color: var(--color-muted);
-            margin-bottom: 1.5rem;
-        }
-
-        .btn-large {
-            padding: 1.25rem 3rem;
-            font-size: 1.125rem;
-            display: inline-block;
-            text-decoration: none;
-        }
-
-        /* Hidden */
-        .hidden { display: none !important; }
-
-        /* Footer */
-        .site-footer {
-            text-align: center;
-            padding: 2rem var(--gutter);
-            border-top: 1px solid rgba(0,0,0,0.1);
-            margin-top: 3rem;
-        }
-
-        .site-footer p {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-        }
-
-        .site-footer a {
-            color: var(--color-muted);
-            text-decoration: none;
-        }
-
-        .site-footer a:hover {
-            color: var(--color-ink);
-        }
-    </style>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="../scrollcraft.css?v=6">
+<link rel="stylesheet" href="../site.css?v=6">
+<link rel="stylesheet" href="../inner.css?v=6">
 </head>
-<body>
-    <div class="noise-overlay"></div>
-
-    <!-- Navigation -->
-    <header class="site-header">
-        <nav class="nav">
-            <a href="/" class="wordmark">Suyash<span class="wordmark-accent">.</span></a>
-            <div class="nav-actions">
-                <a href="/consulting.html" class="nav-link">Consulting</a>
-                <a href="/ai-agents.html" class="nav-link">AI Agents</a>
-                <a href="/blog/" class="nav-link">Blog</a>
-                <a href="/about.html" class="nav-link">About</a>
-                <a href="/tools/" class="nav-link" style="color: var(--color-accent);">Tools</a>
-                <a href="/qualify.html" class="btn-outline">Let's Talk</a>
-            </div>
-        </nav>
-    </header>
-
-    <div class="container">
+<body class="inner page-assessment">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav is-solid" id="nav">
+  <div class="nav__in">
+    <a class="nav__mark" href="/">Suyash Raj <span class="nav__folio is-on" aria-hidden="true">Tools</span></a>
+    <ul class="nav__links">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/" aria-current="page">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <a class="btn btn--sm" href="/qualify.html">Book a call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<div class="menu" id="site-menu" hidden>
+  <nav class="menu__in" aria-label="Site">
+    <ul class="menu__list">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/" aria-current="page">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href="/qualify.html">Book a call</a>
+      <a class="trust trust--menu" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+    </div>
+  </nav>
+</div>
+<main id="main" class="inner-main">
+<div class="container">
         <a href="/tools/" class="back-link">← Back to Tools</a>
 
         <!-- Hero (shown initially) -->
@@ -722,12 +172,35 @@
             </div>
         </div>
     </div>
-
-    <footer class="site-footer">
-        <p>© 2026 <a href="/">Suyash Raj</a>. AI Automation Agency for SMBs. <a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a> · <a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></p>
-    </footer>
-
-    <script>
+</main>
+<footer class="site-foot">
+  <div class="site-foot__in">
+    <div class="site-foot__lead">
+      <p class="site-foot__title">Got something worth building?</p>
+      <div class="site-foot__act"><a class="btn btn--light" href="/qualify.html">Book a call</a><a class="trust trust--light" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a></div>
+    </div>
+    <div class="foot">
+      <span class="foot__mark">Suyash Raj</span>
+      <ul>
+        <li><a href="/consulting.html">Consulting</a></li>
+        <li><a href="/ai-agents.html">AI Agents</a></li>
+        <li><a href="/n8n-automation.html">n8n Automation</a></li>
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://rajsuyash.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a></li>
+        <li><a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></li>
+      </ul>
+      <span>© 2026 Suyash Raj</span>
+    </div>
+  </div>
+</footer>
+<script src="../site.js?v=6"></script>
+<script src="../inner.js?v=6"></script>
+<script>
         const questions = [
             {
                 id: 'call_volume',

@@ -1,208 +1,58 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Free AI Automation Tools | Suyash Raj</title>
-    <meta name="description" content="Free tools to help you evaluate AI automation for your business. ROI calculator, automation assessment, and more.">
-    <link rel="canonical" href="https://rajsuyash.com/tools/">
-    <script type="application/ld+json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Free AI Automation Tools | Suyash Raj</title>
+<meta name="description" content="Free tools to help you evaluate AI automation for your business. ROI calculator, automation assessment, and more.">
+<link rel="canonical" href="https://rajsuyash.com/tools/">
+<script type="application/ld+json">
     {"@context":"https://schema.org","@type":"CollectionPage","@id":"https://rajsuyash.com/tools/#webpage","url":"https://rajsuyash.com/tools/","name":"Free AI Automation Tools","description":"Free tools to help you evaluate AI automation for your business. ROI calculator, automation assessment, and more.","inLanguage":"en","author":{"@id":"https://rajsuyash.com/about.html#person"}}
     </script>
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <style>
-        :root {
-            --font-display: 'Fraunces', Georgia, serif;
-            --font-body: 'Space Grotesk', -apple-system, sans-serif;
-            --color-ink: #0d0d0d;
-            --color-ink-soft: #2a2a2a;
-            --color-paper: #f7f5f2;
-            --color-paper-warm: #ebe7e0;
-            --color-accent: #ff4d4d;
-            --color-muted: #8a8a8a;
-            --max-width: 1000px;
-            --gutter: clamp(1.5rem, 4vw, 4rem);
-        }
-        
-        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-        
-        body {
-            font-family: var(--font-body);
-            font-size: 1.0625rem;
-            line-height: 1.7;
-            color: var(--color-ink);
-            background-color: var(--color-paper);
-            -webkit-font-smoothing: antialiased;
-        }
-        
-        .noise-overlay {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 9999;
-            opacity: 0.03;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-        }
-        
-        .container {
-            max-width: var(--max-width);
-            margin: 0 auto;
-            padding: var(--gutter);
-        }
-        
-        .back-link {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 2rem;
-        }
-        
-        .back-link:hover { color: var(--color-ink); }
-        
-        .hero {
-            padding: 4rem 0;
-            border-bottom: 1px solid rgba(0,0,0,0.1);
-            margin-bottom: 4rem;
-        }
-        
-        .tag {
-            display: inline-block;
-            font-size: 0.75rem;
-            font-weight: 500;
-            letter-spacing: 0.15em;
-            text-transform: uppercase;
-            color: var(--color-accent);
-            margin-bottom: 1rem;
-        }
-        
-        h1 {
-            font-family: var(--font-display);
-            font-size: clamp(2.5rem, 6vw, 4rem);
-            font-weight: 300;
-            line-height: 1.1;
-            letter-spacing: -0.03em;
-            margin-bottom: 1.5rem;
-        }
-        
-        h1 em { font-style: italic; }
-        
-        .hero-subtitle {
-            font-size: 1.25rem;
-            color: var(--color-ink-soft);
-            max-width: 650px;
-        }
-        
-        .tools-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-            margin-bottom: 4rem;
-        }
-        
-        .tool-card {
-            background: var(--color-paper-warm);
-            padding: 2rem;
-            transition: transform 0.2s;
-        }
-        
-        .tool-card:hover {
-            transform: translateY(-4px);
-        }
-        
-        .tool-icon {
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-        }
-        
-        .tool-card h3 {
-            font-family: var(--font-display);
-            font-size: 1.5rem;
-            font-weight: 400;
-            margin-bottom: 1rem;
-        }
-        
-        .tool-card p {
-            color: var(--color-ink-soft);
-            margin-bottom: 1.5rem;
-            font-size: 0.9375rem;
-        }
-        
-        .tool-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-weight: 500;
-            color: var(--color-ink);
-            text-decoration: none;
-            border-bottom: 2px solid var(--color-accent);
-            padding-bottom: 2px;
-        }
-        
-        .tool-link:hover {
-            color: var(--color-accent);
-        }
-        
-        .coming-soon {
-            display: inline-block;
-            font-size: 0.75rem;
-            font-weight: 500;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--color-muted);
-            background: var(--color-paper);
-            padding: 0.25rem 0.75rem;
-        }
-        
-        .cta-section {
-            background: var(--color-ink);
-            color: var(--color-paper);
-            padding: 4rem;
-            text-align: center;
-        }
-        
-        .cta-section h2 {
-            font-family: var(--font-display);
-            font-size: 2rem;
-            font-weight: 300;
-            color: var(--color-paper);
-            margin-bottom: 1rem;
-        }
-        
-        .cta-section p {
-            opacity: 0.8;
-            margin-bottom: 2rem;
-        }
-        
-        .btn-accent {
-            display: inline-flex;
-            align-items: center;
-            padding: 1.125rem 2.5rem;
-            font-family: var(--font-body);
-            font-size: 1rem;
-            font-weight: 500;
-            color: var(--color-paper);
-            background: var(--color-accent);
-            text-decoration: none;
-            transition: all 0.2s;
-        }
-        
-        .btn-accent:hover {
-            background: #ff6b6b;
-            transform: translateY(-2px);
-        }
-    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="../scrollcraft.css?v=6">
+<link rel="stylesheet" href="../site.css?v=6">
+<link rel="stylesheet" href="../inner.css?v=6">
 </head>
-<body>
-    <div class="noise-overlay"></div>
-    
-    <div class="container">
+<body class="inner page-tools">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav is-solid" id="nav">
+  <div class="nav__in">
+    <a class="nav__mark" href="/">Suyash Raj <span class="nav__folio is-on" aria-hidden="true">Tools</span></a>
+    <ul class="nav__links">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/" aria-current="page">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <a class="btn btn--sm" href="/qualify.html">Book a call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<div class="menu" id="site-menu" hidden>
+  <nav class="menu__in" aria-label="Site">
+    <ul class="menu__list">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/" aria-current="page">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href="/qualify.html">Book a call</a>
+      <a class="trust trust--menu" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+    </div>
+  </nav>
+</div>
+<main id="main" class="inner-main">
+<div class="container">
         <a href="/" class="back-link">← Back to home</a>
         
         <header class="hero">
@@ -213,28 +63,28 @@
         
         <div class="tools-grid">
             <article class="tool-card">
-                <div class="tool-icon">🧮</div>
+                <div class="tool-icon" aria-hidden="true"><span class="tool-icon__emoji">🧮</span><svg viewBox="0 0 32 32"><rect x="7" y="4" width="18" height="24" rx="3"/><path d="M11 9h10M11 15h2M15 15h2M19 15h2M11 20h2M15 20h2M19 20h2"/></svg></div>
                 <h3>AI Voice Agent ROI Calculator</h3>
                 <p>Calculate exactly how much you could save by automating customer calls with AI. Input your current costs and see the potential savings.</p>
                 <a href="/roi-calculator.html" class="tool-link">Try Calculator →</a>
             </article>
             
             <article class="tool-card">
-                <div class="tool-icon">📊</div>
+                <div class="tool-icon" aria-hidden="true"><span class="tool-icon__emoji">📊</span><svg viewBox="0 0 32 32"><path d="M6 26V14M13 26V8M20 26V17M27 26V11"/></svg></div>
                 <h3>Automation Readiness Assessment</h3>
                 <p>Answer 10 quick questions to discover which parts of your business are ready for AI automation and where to start.</p>
                 <a href="/tools/ai-readiness-assessment.html" class="tool-link">Take Assessment →</a>
             </article>
             
             <article class="tool-card">
-                <div class="tool-icon">📋</div>
+                <div class="tool-icon" aria-hidden="true"><span class="tool-icon__emoji">📋</span><svg viewBox="0 0 32 32"><rect x="7" y="5" width="18" height="23" rx="2"/><path d="M11 11h10M11 16h10M11 21h6"/></svg></div>
                 <h3>AI Automation Playbook</h3>
                 <p>The exact frameworks we use to save SMBs 20+ hours a week. Includes 5 N8N templates, ROI calculator, and prioritization matrix.</p>
                 <a href="/#leadmagnet" class="tool-link">Get Free Playbook →</a>
             </article>
             
             <article class="tool-card">
-                <div class="tool-icon">📈</div>
+                <div class="tool-icon" aria-hidden="true"><span class="tool-icon__emoji">📈</span><svg viewBox="0 0 32 32"><path d="M5 22l7-7 5 5 10-10"/><path d="M21 10h6v6"/></svg></div>
                 <h3>Case Studies</h3>
                 <p>Real results from real clients. See exactly how we helped brands like Le Marquier cut costs by 80% with AI voice agents.</p>
                 <a href="https://voxdonna.com/case-studies/le-marquier.html" class="tool-link">Read Case Study →</a>
@@ -247,5 +97,34 @@
             <a href="https://tidycal.com/rajsuyash/discovery-call-for-ai-voice-agent" class="btn-accent">Book Free Call →</a>
         </div>
     </div>
+</main>
+<footer class="site-foot">
+  <div class="site-foot__in">
+    <div class="site-foot__lead">
+      <p class="site-foot__title">Got something worth building?</p>
+      <div class="site-foot__act"><a class="btn btn--light" href="/qualify.html">Book a call</a><a class="trust trust--light" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a></div>
+    </div>
+    <div class="foot">
+      <span class="foot__mark">Suyash Raj</span>
+      <ul>
+        <li><a href="/consulting.html">Consulting</a></li>
+        <li><a href="/ai-agents.html">AI Agents</a></li>
+        <li><a href="/n8n-automation.html">n8n Automation</a></li>
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://rajsuyash.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a></li>
+        <li><a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></li>
+      </ul>
+      <span>© 2026 Suyash Raj</span>
+    </div>
+  </div>
+</footer>
+<script src="../site.js?v=6"></script>
+<script src="../inner.js?v=6"></script>
+
 </body>
 </html>
