@@ -211,3 +211,8 @@ html.menu-open .nav::before { opacity: 1; }
   .hours__row { grid-template-columns: 1fr; gap: 0.45rem; }
   .hours__city { display: flex; justify-content: space-between; align-items: baseline; }
 }
+
+/* trust line: on narrow widths the text moves under the stars as one unit, never broken mid-phrase */
+.trust { flex-wrap: wrap; row-gap: 0.35rem; }
+.trust__text { white-space: nowrap; }
+@media (max-width: 340px) { .trust__text { white-space: normal; } }

@@ -1,22 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Voice Agent ROI Calculator | Suyash Raj</title>
-    <meta name="description" content="Calculate how much you could save with AI voice agents. Free ROI calculator for customer service automation.">
-    <link rel="canonical" href="https://rajsuyash.com/roi-calculator.html">
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://rajsuyash.com/roi-calculator.html">
-    <meta property="og:title" content="AI Voice Agent ROI Calculator | Free Tool">
-    <meta property="og:description" content="Calculate how much you could save with AI voice agents. Free ROI calculator for customer service automation.">
-    <meta property="og:site_name" content="Suyash Raj">
-    <meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
-
-    <!-- WebApplication Schema -->
-    <script type="application/ld+json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Voice Agent ROI Calculator | Suyash Raj</title>
+<meta name="description" content="Calculate how much you could save with AI voice agents. Free ROI calculator for customer service automation.">
+<link rel="canonical" href="https://rajsuyash.com/roi-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rajsuyash.com/roi-calculator.html">
+<meta property="og:title" content="AI Voice Agent ROI Calculator | Free Tool">
+<meta property="og:description" content="Calculate how much you could save with AI voice agents. Free ROI calculator for customer service automation.">
+<meta property="og:site_name" content="Suyash Raj">
+<meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
+<script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "WebApplication",
@@ -37,7 +33,7 @@
             }
         }
     </script>
-    <script type="application/ld+json">
+<script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
@@ -57,356 +53,50 @@
             ]
         }
     </script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <style>
-        :root {
-            --font-display: 'Fraunces', Georgia, serif;
-            --font-body: 'Space Grotesk', -apple-system, sans-serif;
-            --color-ink: #0d0d0d;
-            --color-ink-soft: #2a2a2a;
-            --color-paper: #f7f5f2;
-            --color-paper-warm: #ebe7e0;
-            --color-accent: #ff4d4d;
-            --color-accent-soft: #ff6b6b;
-            --color-muted: #8a8a8a;
-            --space-unit: clamp(1rem, 2vw, 1.5rem);
-            --max-width: 800px;
-            --gutter: clamp(1.5rem, 4vw, 4rem);
-        }
-        
-        *, *::before, *::after {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        html {
-            scroll-behavior: smooth;
-            font-size: 16px;
-        }
-        
-        body {
-            font-family: var(--font-body);
-            font-size: 1.0625rem;
-            font-weight: 400;
-            line-height: 1.7;
-            color: var(--color-ink);
-            background-color: var(--color-paper);
-            -webkit-font-smoothing: antialiased;
-            min-height: 100vh;
-            padding: var(--gutter);
-        }
-        
-        .noise-overlay {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 9999;
-            opacity: 0.03;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-        }
-        
-        ::selection {
-            background-color: var(--color-accent);
-            color: var(--color-paper);
-        }
-        
-        .calculator-container {
-            max-width: var(--max-width);
-            margin: 0 auto;
-            padding: calc(var(--space-unit) * 4) 0;
-        }
-        
-        .back-link {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-bottom: calc(var(--space-unit) * 2);
-            transition: color 0.2s;
-        }
-        
-        .back-link:hover {
-            color: var(--color-ink);
-        }
-        
-        .section-number {
-            font-family: var(--font-body);
-            font-size: 0.75rem;
-            font-weight: 500;
-            letter-spacing: 0.15em;
-            text-transform: uppercase;
-            color: var(--color-muted);
-            margin-bottom: var(--space-unit);
-        }
-        
-        h1 {
-            font-family: var(--font-display);
-            font-size: clamp(2.5rem, 6vw, 3.5rem);
-            font-weight: 300;
-            line-height: 1.1;
-            letter-spacing: -0.03em;
-            margin-bottom: var(--space-unit);
-        }
-        
-        h1 em {
-            font-style: italic;
-        }
-        
-        .subtitle {
-            font-size: 1.125rem;
-            color: var(--color-ink-soft);
-            margin-bottom: calc(var(--space-unit) * 3);
-            max-width: 600px;
-        }
-        
-        .calculator-card {
-            background: var(--color-paper-warm);
-            padding: calc(var(--space-unit) * 2);
-            margin-bottom: calc(var(--space-unit) * 2);
-        }
-        
-        .input-group {
-            margin-bottom: calc(var(--space-unit) * 1.5);
-        }
-        
-        label {
-            display: block;
-            font-weight: 500;
-            font-size: 0.9375rem;
-            margin-bottom: 0.5rem;
-            color: var(--color-ink);
-        }
-        
-        .hint {
-            font-weight: 400;
-            color: var(--color-muted);
-            font-size: 0.8125rem;
-        }
-        
-        input[type="number"] {
-            width: 100%;
-            padding: 1rem 1.25rem;
-            font-family: var(--font-body);
-            font-size: 1rem;
-            border: 2px solid transparent;
-            background: var(--color-paper);
-            color: var(--color-ink);
-            transition: border-color 0.2s;
-        }
-        
-        input[type="number"]:focus {
-            outline: none;
-            border-color: var(--color-ink);
-        }
-        
-        input[type="number"]::placeholder {
-            color: var(--color-muted);
-        }
-        
-        .btn-primary {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            padding: 1.125rem 2rem;
-            font-family: var(--font-body);
-            font-size: 1rem;
-            font-weight: 500;
-            letter-spacing: 0.02em;
-            color: var(--color-paper);
-            background-color: var(--color-ink);
-            border: none;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        
-        .btn-primary:hover {
-            background-color: var(--color-ink-soft);
-            transform: translateY(-2px);
-        }
-        
-        .results {
-            display: none;
-            margin-top: calc(var(--space-unit) * 3);
-        }
-        
-        .results.show {
-            display: block;
-        }
-        
-        .results-header {
-            font-family: var(--font-display);
-            font-size: 1.5rem;
-            font-weight: 400;
-            margin-bottom: calc(var(--space-unit) * 1.5);
-        }
-        
-        .result-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: var(--space-unit);
-            margin-bottom: calc(var(--space-unit) * 1.5);
-        }
-        
-        @media (max-width: 600px) {
-            .result-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-        
-        .result-card {
-            background: var(--color-paper-warm);
-            padding: calc(var(--space-unit) * 1.5);
-            text-align: center;
-        }
-        
-        .result-card.highlight {
-            background: var(--color-ink);
-            color: var(--color-paper);
-        }
-        
-        .result-label {
-            font-size: 0.8125rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--color-muted);
-            margin-bottom: 0.5rem;
-        }
-        
-        .result-card.highlight .result-label {
-            color: var(--color-paper-warm);
-            opacity: 0.7;
-        }
-        
-        .result-value {
-            font-family: var(--font-display);
-            font-size: 2.5rem;
-            font-weight: 400;
-            line-height: 1;
-        }
-        
-        .result-card.highlight .result-value {
-            color: var(--color-accent);
-        }
-        
-        .savings-card {
-            background: var(--color-ink);
-            color: var(--color-paper);
-            padding: calc(var(--space-unit) * 2);
-            text-align: center;
-            margin-bottom: calc(var(--space-unit) * 1.5);
-        }
-        
-        .savings-label {
-            font-size: 0.875rem;
-            text-transform: uppercase;
-            letter-spacing: 0.15em;
-            opacity: 0.7;
-            margin-bottom: 0.5rem;
-        }
-        
-        .savings-value {
-            font-family: var(--font-display);
-            font-size: clamp(3rem, 8vw, 4.5rem);
-            font-weight: 300;
-            color: var(--color-accent);
-            line-height: 1;
-        }
-        
-        .savings-period {
-            font-size: 0.875rem;
-            opacity: 0.7;
-            margin-top: 0.5rem;
-        }
-        
-        .breakdown {
-            background: var(--color-paper-warm);
-            padding: calc(var(--space-unit) * 1.5);
-        }
-        
-        .breakdown h3 {
-            font-family: var(--font-body);
-            font-size: 0.75rem;
-            font-weight: 500;
-            text-transform: uppercase;
-            letter-spacing: 0.15em;
-            color: var(--color-muted);
-            margin-bottom: var(--space-unit);
-        }
-        
-        .breakdown-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 0.75rem 0;
-            border-bottom: 1px solid rgba(0,0,0,0.08);
-            font-size: 0.9375rem;
-        }
-        
-        .breakdown-row:last-child {
-            border-bottom: none;
-            padding-top: var(--space-unit);
-            margin-top: 0.5rem;
-            border-top: 2px solid var(--color-ink);
-            font-weight: 600;
-        }
-        
-        .breakdown-row span:last-child {
-            font-weight: 500;
-        }
-        
-        .cta-section {
-            margin-top: calc(var(--space-unit) * 3);
-            text-align: center;
-            padding: calc(var(--space-unit) * 2);
-            border: 2px solid var(--color-ink);
-        }
-        
-        .cta-text {
-            font-family: var(--font-display);
-            font-size: 1.5rem;
-            font-weight: 300;
-            margin-bottom: var(--space-unit);
-        }
-        
-        .cta-subtext {
-            color: var(--color-muted);
-            font-size: 0.9375rem;
-            margin-bottom: calc(var(--space-unit) * 1.5);
-        }
-        
-        .btn-accent {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1rem 2.5rem;
-            font-family: var(--font-body);
-            font-size: 1rem;
-            font-weight: 500;
-            color: var(--color-paper);
-            background-color: var(--color-accent);
-            border: none;
-            text-decoration: none;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        
-        .btn-accent:hover {
-            background-color: var(--color-accent-soft);
-            transform: translateY(-2px);
-        }
-    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="scrollcraft.css?v=7">
+<link rel="stylesheet" href="site.css?v=7">
+<link rel="stylesheet" href="inner.css?v=7">
 </head>
-<body>
-    <div class="noise-overlay"></div>
-    
-    <div class="calculator-container">
+<body class="inner page-roi">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav is-solid" id="nav">
+  <div class="nav__in">
+    <a class="nav__mark" href="/">Suyash Raj <span class="nav__folio is-on" aria-hidden="true">Tools</span></a>
+    <ul class="nav__links">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/" aria-current="page">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <a class="btn btn--sm" href="/qualify.html">Book a call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<div class="menu" id="site-menu" hidden>
+  <nav class="menu__in" aria-label="Site">
+    <ul class="menu__list">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/" aria-current="page">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href="/qualify.html">Book a call</a>
+      <a class="trust trust--menu" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+    </div>
+  </nav>
+</div>
+<main id="main" class="inner-main">
+<div class="calculator-container">
         <a href="/" class="back-link">← Back to home</a>
         
         <p class="section-number">Free Tool</p>
@@ -494,7 +184,36 @@
         </div>
     </div>
     
-    <script>
+    
+</main>
+<footer class="site-foot">
+  <div class="site-foot__in">
+    <div class="site-foot__lead">
+      <p class="site-foot__title">Got something worth building?</p>
+      <div class="site-foot__act"><a class="btn btn--light" href="/qualify.html">Book a call</a><a class="trust trust--light" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a></div>
+    </div>
+    <div class="foot">
+      <span class="foot__mark">Suyash Raj</span>
+      <ul>
+        <li><a href="/consulting.html">Consulting</a></li>
+        <li><a href="/ai-agents.html">AI Agents</a></li>
+        <li><a href="/n8n-automation.html">n8n Automation</a></li>
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://rajsuyash.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a></li>
+        <li><a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></li>
+      </ul>
+      <span>© 2026 Suyash Raj</span>
+    </div>
+  </div>
+</footer>
+<script src="site.js?v=7"></script>
+<script src="inner.js?v=7"></script>
+<script>
         function calculate() {
             const callVolume = parseFloat(document.getElementById('callVolume').value) || 0;
             const callDuration = parseFloat(document.getElementById('callDuration').value) || 0;

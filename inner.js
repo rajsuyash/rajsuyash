@@ -20,3 +20,24 @@
     sections.forEach(function (s) { if (s.getBoundingClientRect().top < innerHeight) s.classList.add('is-in'); });
   });
 })();
+
+/* FAQ: the topic bar marks the section you are reading. */
+(function () {
+  'use strict';
+  var links = Array.prototype.slice.call(document.querySelectorAll('.faq-nav-link'));
+  if (!links.length) return;
+  var targets = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  // in the phone-width scroller a focused topic comes fully into view
+  links.forEach(function (a) { a.addEventListener('focus', function () { a.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' }); }); });
+  var current = -1;
+  var update = function () {
+    var idx = -1, line = innerHeight * 0.3;
+    targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top <= line) idx = i; });
+    if (idx === current) return;
+    if (current > -1) { links[current].classList.remove('is-current'); links[current].removeAttribute('aria-current'); }
+    if (idx > -1) { links[idx].classList.add('is-current'); links[idx].setAttribute('aria-current', 'location'); }
+    current = idx;
+  };
+  addEventListener('scroll', function () { requestAnimationFrame(update); }, { passive: true });
+  update();
+})();

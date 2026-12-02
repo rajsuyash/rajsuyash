@@ -353,3 +353,8 @@
 .close__act .trust { margin-left: 0.4rem; }
 /* phone close: leave room for the namaste mark above the colophon, clear of the trust line */
 @media (max-width: 899px) { .colophon { margin-top: 4.6rem; } }
+/* phone close: the namaste mark takes its own place in the flow, so it can never sit over the trust line */
+@media (max-width: 899px) {
+  .colophon { margin-top: 1.5rem; }
+  .colophon__mark { position: static; text-align: right; font-size: 4rem; line-height: 1; margin-bottom: 0.75rem; }
+}
