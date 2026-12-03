@@ -1,42 +1,27 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Primary SEO Meta Tags -->
-    <title>n8n Automated Reporting: Build Business Reports</title>
-    <meta name="description" content="Build n8n workflows that pull data from your CRM, Google Sheets and other tools to auto-send weekly business reports. No data team needed.">
-    <meta name="keywords" content="n8n automated reporting, n8n reporting workflow, n8n business intelligence, automate business reports n8n, n8n data reporting, n8n kpi dashboard, best AI automation agency for small businesses">
-    <meta name="author" content="Suyash Raj">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://rajsuyash.com/blog/n8n-automated-reporting-workflows.html">
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="article">
-    <meta property="og:url" content="https://rajsuyash.com/blog/n8n-automated-reporting-workflows.html">
-    <meta property="og:title" content="n8n Automated Reporting: Build Business Reports">
-    <meta property="og:description" content="Stop wasting hours on manual reports. Build N8N workflows that pull data from your CRM, Google Sheets, and apps to auto-send weekly business KPI summaries.">
-    <meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
-    <meta property="og:site_name" content="Suyash Raj">
-    <meta property="article:published_time" content="2026-07-21T00:00:00Z">
-    <meta property="article:author" content="Suyash Raj">
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="n8n Automated Reporting: Build Business Reports">
-    <meta name="twitter:description" content="N8N can pull your sales, ops, and marketing data every Monday morning and send a formatted KPI report before you finish your coffee. Here's how to build it.">
-    <meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="../styles.css?v=20261125a">
-
-    <!-- Article Schema -->
-    <script type="application/ld+json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>n8n Automated Reporting: Build Business Reports</title>
+<meta name="description" content="Build n8n workflows that pull data from your CRM, Google Sheets and other tools to auto-send weekly business reports. No data team needed.">
+<meta name="keywords" content="n8n automated reporting, n8n reporting workflow, n8n business intelligence, automate business reports n8n, n8n data reporting, n8n kpi dashboard, best AI automation agency for small businesses">
+<meta name="author" content="Suyash Raj">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://rajsuyash.com/blog/n8n-automated-reporting-workflows.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajsuyash.com/blog/n8n-automated-reporting-workflows.html">
+<meta property="og:title" content="n8n Automated Reporting: Build Business Reports">
+<meta property="og:description" content="Stop wasting hours on manual reports. Build N8N workflows that pull data from your CRM, Google Sheets, and apps to auto-send weekly business KPI summaries.">
+<meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
+<meta property="og:site_name" content="Suyash Raj">
+<meta property="article:published_time" content="2026-07-21T00:00:00Z">
+<meta property="article:author" content="Suyash Raj">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="n8n Automated Reporting: Build Business Reports">
+<meta name="twitter:description" content="N8N can pull your sales, ops, and marketing data every Monday morning and send a formatted KPI report before you finish your coffee. Here's how to build it.">
+<meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
+<script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "Article",
@@ -62,9 +47,7 @@
             "image": "https://rajsuyash.com/og-image.jpg"
         }
     </script>
-
-    <!-- FAQPage Schema -->
-    <script type="application/ld+json">
+<script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "FAQPage",
@@ -112,9 +95,7 @@
             ]
         }
     </script>
-
-    <!-- Breadcrumb Schema -->
-    <script type="application/ld+json">
+<script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
@@ -140,338 +121,85 @@
             ]
         }
     </script>
-
-    <style>
-        /* Blog Article Styles */
-        .article-hero {
-            padding: calc(var(--space-xl) + 4rem) var(--gutter) var(--space-lg);
-            text-align: center;
-        }
-
-        .article-hero-content {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .article-meta {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: var(--space-sm);
-            margin-bottom: var(--space-md);
-            flex-wrap: wrap;
-        }
-
-        .article-category {
-            font-size: 0.6875rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--color-paper);
-            background-color: var(--color-accent);
-            padding: 0.25rem 0.625rem;
-        }
-
-        .article-date {
-            font-size: 0.8125rem;
-            color: var(--color-muted);
-        }
-
-        .article-read-time {
-            font-size: 0.8125rem;
-            color: var(--color-muted);
-        }
-
-        .article-title {
-            font-family: var(--font-display);
-            font-size: clamp(2rem, 5vw, 3.5rem);
-            font-weight: 400;
-            line-height: 1.1;
-            margin-bottom: var(--space-sm);
-            color: var(--color-ink);
-        }
-
-        .article-subtitle {
-            font-size: 1.125rem;
-            color: var(--color-ink-soft);
-            line-height: 1.6;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        /* Article Body */
-        .article-body {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 var(--gutter) var(--space-xl);
-        }
-
-        .article-body h2 {
-            font-family: var(--font-display);
-            font-size: clamp(1.5rem, 3vw, 2rem);
-            font-weight: 400;
-            line-height: 1.2;
-            margin-top: var(--space-lg);
-            margin-bottom: var(--space-sm);
-            color: var(--color-ink);
-        }
-
-        .article-body h3 {
-            font-family: var(--font-display);
-            font-size: clamp(1.1rem, 2vw, 1.35rem);
-            font-weight: 400;
-            line-height: 1.3;
-            margin-top: var(--space-md);
-            margin-bottom: var(--space-xs);
-            color: var(--color-ink);
-        }
-
-        .article-body p {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink-soft);
-            margin-bottom: var(--space-sm);
-        }
-
-        .article-body ul,
-        .article-body ol {
-            margin-bottom: var(--space-sm);
-            padding-left: 1.5rem;
-        }
-
-        .article-body li {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink-soft);
-            margin-bottom: 0.5rem;
-        }
-
-        .article-body a {
-            color: var(--color-accent);
-            text-decoration: underline;
-            text-underline-offset: 3px;
-            transition: color var(--duration-fast);
-        }
-
-        .article-body a:hover {
-            color: var(--color-accent-soft);
-        }
-
-        .article-body strong {
-            color: var(--color-ink);
-            font-weight: 600;
-        }
-
-        /* Definition Block */
-        .definition-block {
-            background: var(--color-paper-warm);
-            padding: var(--space-md);
-            margin: var(--space-md) 0;
-            border-left: 3px solid var(--color-accent);
-        }
-
-        .definition-block p {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink);
-            margin-bottom: 0;
-        }
-
-        /* Comparison Table */
-        .comparison-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: var(--space-md) 0;
-            font-size: 0.9375rem;
-        }
-
-        .comparison-table th,
-        .comparison-table td {
-            padding: 0.75rem 1rem;
-            text-align: left;
-            border-bottom: 1px solid rgba(13, 13, 13, 0.1);
-        }
-
-        .comparison-table th {
-            font-weight: 600;
-            color: var(--color-ink);
-            background: var(--color-paper-warm);
-            font-size: 0.8125rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .comparison-table td {
-            color: var(--color-ink-soft);
-            line-height: 1.5;
-        }
-
-        .comparison-table tbody tr:hover {
-            background: var(--color-paper-warm);
-        }
-
-        /* FAQ Section */
-        .article-faq {
-            margin-top: var(--space-lg);
-        }
-
-        .faq-item {
-            border-bottom: 1px solid rgba(13, 13, 13, 0.1);
-            padding: var(--space-sm) 0;
-        }
-
-        .faq-item h3 {
-            margin-top: 0 !important;
-            color: var(--color-ink);
-        }
-
-        .faq-item p {
-            color: var(--color-ink-soft);
-        }
-
-        /* Author Byline */
-        .article-author {
-            display: flex;
-            align-items: center;
-            gap: var(--space-sm);
-            padding: var(--space-md) 0;
-            margin-top: var(--space-lg);
-            border-top: 1px solid rgba(13, 13, 13, 0.1);
-        }
-
-        .author-avatar {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-
-        .author-info {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .author-name {
-            font-weight: 600;
-            font-size: 1rem;
-            color: var(--color-ink);
-        }
-
-        .author-bio {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-        }
-
-        /* Related Posts */
-        .related-posts {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 var(--gutter) var(--space-lg);
-        }
-
-        .related-posts h2 {
-            font-family: var(--font-display);
-            font-size: 1.5rem;
-            font-weight: 400;
-            margin-bottom: var(--space-md);
-        }
-
-        .related-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: var(--space-sm);
-        }
-
-        .related-card {
-            background: var(--color-paper-warm);
-            padding: var(--space-sm) var(--space-md);
-            display: block;
-            transition: transform var(--duration-fast) var(--ease-out-expo);
-        }
-
-        .related-card:hover {
-            transform: translateY(-2px);
-        }
-
-        .related-card-title {
-            font-family: var(--font-display);
-            font-size: 1.1rem;
-            font-weight: 400;
-            line-height: 1.3;
-            color: var(--color-ink);
-            margin-bottom: 0.25rem;
-        }
-
-        .related-card-excerpt {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-            line-height: 1.5;
-        }
-
-        /* Responsive */
-        @media (max-width: 600px) {
-            .comparison-table {
-                font-size: 0.8125rem;
-            }
-
-            .comparison-table th,
-            .comparison-table td {
-                padding: 0.5rem 0.625rem;
-            }
-
-            .related-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="../scrollcraft.css?v=8">
+<link rel="stylesheet" href="../site.css?v=8">
+<link rel="stylesheet" href="blog.css?v=8">
 </head>
-<body>
-    <!-- Noise Texture Overlay -->
-    <div class="noise-overlay" aria-hidden="true"></div>
+<body class="blog post">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="nav__mark" href="/">Suyash Raj <span class="nav__folio is-on" aria-hidden="true">Writing</span></a>
+    <ul class="nav__links">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <a class="btn btn--sm" href="/qualify.html">Book a call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<div class="menu" id="site-menu" hidden>
+  <nav class="menu__in" aria-label="Site">
+    <ul class="menu__list">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href="/qualify.html">Book a call</a>
+      <a class="trust trust--menu" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+    </div>
+  </nav>
+</div>
+<main id="main">
+  <header class="post-header" data-sc-act="flow">
+    <div class="post-header__in">
+      <p class="post-crumbs"><a href="/blog">Writing</a><span aria-hidden="true">/</span><span>N8N Automation</span></p>
+      <h1 class="display post-header__title">N8N Automated Reporting: Build Business Reports Without a Data Team</h1>
+      <p class="post-header__dek">Your Monday morning KPI report should write itself. Here's how to build N8N workflows that pull data from every tool you use and deliver a formatted summary before you even open your laptop.</p>
+      <p class="post-byline"><span class="post-byline__name">Suyash Raj</span><span>July 21, 2026</span><span>12 min read</span><span class="post-byline__topic">n8n</span></p>
+    </div>
+  </header>
 
-    <!-- Navigation -->
-    <header class="site-header">
-        <nav class="nav">
-            <a href="/" class="wordmark">Suyash<span class="wordmark-accent">.</span></a>
-
-            <div class="nav-actions">
-                <a href="/" class="nav-link">Home</a>
-                <a href="/consulting.html" class="nav-link">Consulting</a>
-                <a href="/ai-agents.html" class="nav-link">AI Agents</a>
-                <a href="/n8n-automation.html" class="nav-link">N8N</a>
-                <a href="/blog/" class="nav-link">Blog</a>
-                <a href="/about.html" class="nav-link">About</a>
-                <a href="/qualify.html" class="btn-outline">Let's Talk</a>
-            </div>
-
-            <button class="nav-toggle" aria-label="Menu">
-                <span></span>
-            </button>
-        </nav>
-    </header>
-
-    <!-- Article Hero -->
-    <section class="article-hero">
-        <div class="article-hero-content">
-            <div class="article-meta reveal" style="--delay: 0">
-                <span class="article-category">N8N Automation</span>
-                <span class="article-date">July 21, 2026</span>
-                <span class="article-read-time">11 min read</span>
-            </div>
-            <h1 class="article-title reveal" style="--delay: 1">N8N Automated Reporting: Build Business Reports Without a Data Team</h1>
-            <p class="article-subtitle reveal" style="--delay: 2">Your Monday morning KPI report should write itself. Here's how to build N8N workflows that pull data from every tool you use and deliver a formatted summary before you even open your laptop.</p>
-        </div>
-    </section>
-
-    <!-- Article Body -->
-    <article class="article-body">
-
-        <p>Most small business owners spend 3 to 5 hours per week assembling reports. They open HubSpot, copy deal numbers into a spreadsheet, pull revenue from Stripe, check support ticket counts in their helpdesk, and paste everything into an email or a shared doc. Then they do it again next week.</p>
+  <div class="post-layout" data-sc-act="flow">
+    <nav class="post-toc" aria-label="On this page">
+      <details class="post-toc__details" id="toc" open>
+        <summary class="post-toc__summary">On this page</summary>
+        <ol class="post-toc__list">
+            <li><a href="#why-manual-reporting-is-a-hidden-tax-on-your-business">Why Manual Reporting Is a Hidden Tax on Your Business</a></li>
+            <li><a href="#what-n8n-can-report-on">What N8N Can Report On</a></li>
+            <li><a href="#the-core-workflow-architecture">The Core Workflow Architecture</a></li>
+            <li><a href="#building-your-first-reporting-workflow-weekly-revenue-summary">Building Your First Reporting Workflow: Weekly Revenue Summary</a></li>
+            <li><a href="#advanced-patterns-threshold-alerts-and-conditional-reports">Advanced Patterns: Threshold Alerts and Conditional Reports</a></li>
+            <li><a href="#connecting-reports-to-a-data-history-in-google-sheets">Connecting Reports to a Data History in Google Sheets</a></li>
+            <li><a href="#reporting-vs-bi-tools-when-to-use-n8n-and-when-to-use-something-else">Reporting vs. BI Tools: When to Use N8N and When to Use Something Else</a></li>
+            <li><a href="#how-to-calculate-the-roi-of-automated-reporting">How to Calculate the ROI of Automated Reporting</a></li>
+            <li><a href="#common-mistakes-to-avoid">Common Mistakes to Avoid</a></li>
+            <li><a href="#scaling-your-reporting-stack">Scaling Your Reporting Stack</a></li>
+            <li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li>
+            <li><a href="#ready-to-get-started">Ready to Get Started?</a></li>
+        </ol>
+      </details>
+    </nav>
+    <article class="post-body" id="article">
+<p>Most small business owners spend 3 to 5 hours per week assembling reports. They open HubSpot, copy deal numbers into a spreadsheet, pull revenue from Stripe, check support ticket counts in their helpdesk, and paste everything into an email or a shared doc. Then they do it again next week.</p>
 
         <p>This is not strategy work. It is data janitorial work. And N8N can do it automatically.</p>
 
@@ -483,7 +211,7 @@
             <p><strong>What is N8N automated reporting?</strong> N8N automated reporting is a workflow that triggers on a schedule, fetches data from one or more business tools via API or integration node, aggregates and formats that data, and delivers a structured report via email, Slack, or another channel without any manual steps.</p>
         </div>
 
-        <h2>Why Manual Reporting Is a Hidden Tax on Your Business</h2>
+        <h2 id="why-manual-reporting-is-a-hidden-tax-on-your-business">Why Manual Reporting Is a Hidden Tax on Your Business</h2>
 
         <p>Manual reporting has three costs that most owners underestimate.</p>
 
@@ -495,11 +223,11 @@
 
         <p>When we helped Le Marquier implement AI-driven automation across their customer service operations, the same principle applied: removing manual handling loops gave them an <a href="https://voxdonna.com/case-studies/le-marquier.html">80% cost reduction and 98% AI handling rate</a>. Reporting workflows follow the same logic. Humans should see the output, not assemble it.</p>
 
-        <h2>What N8N Can Report On</h2>
+        <h2 id="what-n8n-can-report-on">What N8N Can Report On</h2>
 
         <p>N8N connects to virtually any tool that has an API. For most SMBs, that covers every meaningful data source.</p>
 
-        <table class="comparison-table">
+        <div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
             <thead>
                 <tr>
                     <th>Report Type</th>
@@ -509,41 +237,41 @@
             </thead>
             <tbody>
                 <tr>
-                    <td>Weekly Sales KPI</td>
-                    <td>HubSpot, Pipedrive, Salesforce, Stripe</td>
-                    <td>Email, Slack message</td>
+                    <td data-label="Report Type">Weekly Sales KPI</td>
+                    <td data-label="Data Sources N8N Pulls From">HubSpot, Pipedrive, Salesforce, Stripe</td>
+                    <td data-label="Delivery Format">Email, Slack message</td>
                 </tr>
                 <tr>
-                    <td>Revenue Summary</td>
-                    <td>Stripe, Shopify, QuickBooks</td>
-                    <td>Email, Google Sheet row</td>
+                    <td data-label="Report Type">Revenue Summary</td>
+                    <td data-label="Data Sources N8N Pulls From">Stripe, Shopify, QuickBooks</td>
+                    <td data-label="Delivery Format">Email, Google Sheet row</td>
                 </tr>
                 <tr>
-                    <td>Marketing Performance</td>
-                    <td>Google Analytics, Mailchimp, LinkedIn Ads</td>
-                    <td>Slack, weekly email digest</td>
+                    <td data-label="Report Type">Marketing Performance</td>
+                    <td data-label="Data Sources N8N Pulls From">Google Analytics, Mailchimp, LinkedIn Ads</td>
+                    <td data-label="Delivery Format">Slack, weekly email digest</td>
                 </tr>
                 <tr>
-                    <td>Support / Ops Health</td>
-                    <td>Zendesk, Intercom, Notion, Airtable</td>
-                    <td>Slack channel post</td>
+                    <td data-label="Report Type">Support / Ops Health</td>
+                    <td data-label="Data Sources N8N Pulls From">Zendesk, Intercom, Notion, Airtable</td>
+                    <td data-label="Delivery Format">Slack channel post</td>
                 </tr>
                 <tr>
-                    <td>Lead Pipeline Report</td>
-                    <td>HubSpot, Calendly, Typeform</td>
-                    <td>Email to sales team</td>
+                    <td data-label="Report Type">Lead Pipeline Report</td>
+                    <td data-label="Data Sources N8N Pulls From">HubSpot, Calendly, Typeform</td>
+                    <td data-label="Delivery Format">Email to sales team</td>
                 </tr>
                 <tr>
-                    <td>Inventory / Fulfillment</td>
-                    <td>Shopify, WooCommerce, Google Sheets</td>
-                    <td>Email alert when threshold hit</td>
+                    <td data-label="Report Type">Inventory / Fulfillment</td>
+                    <td data-label="Data Sources N8N Pulls From">Shopify, WooCommerce, Google Sheets</td>
+                    <td data-label="Delivery Format">Email alert when threshold hit</td>
                 </tr>
             </tbody>
-        </table>
+        </table></div>
 
         <p>If a tool doesn't have a native N8N node, the HTTP Request node connects to any REST API. For tools that only export CSV or require scheduled data pulls, you can combine N8N with Google Sheets as a staging layer.</p>
 
-        <h2>The Core Workflow Architecture</h2>
+        <h2 id="the-core-workflow-architecture">The Core Workflow Architecture</h2>
 
         <p>Every N8N reporting workflow follows the same four-stage pattern regardless of what you're measuring.</p>
 
@@ -600,7 +328,7 @@
 
         <p>Choose one primary delivery channel. Teams that receive the same report in three places start ignoring it in all three.</p>
 
-        <h2>Building Your First Reporting Workflow: Weekly Revenue Summary</h2>
+        <h2 id="building-your-first-reporting-workflow-weekly-revenue-summary">Building Your First Reporting Workflow: Weekly Revenue Summary</h2>
 
         <p>This walkthrough builds a workflow that runs every Monday morning, pulls last week's revenue from Stripe, checks new deal count in HubSpot, and posts a summary to a Slack channel.</p>
 
@@ -633,7 +361,7 @@
 
         <p>Total build time for this workflow: roughly 2 hours. From activation, it runs every Monday morning without any human intervention.</p>
 
-        <h2>Advanced Patterns: Threshold Alerts and Conditional Reports</h2>
+        <h2 id="advanced-patterns-threshold-alerts-and-conditional-reports">Advanced Patterns: Threshold Alerts and Conditional Reports</h2>
 
         <p>Scheduled reports tell you what happened. Threshold alerts tell you when something is wrong right now. N8N handles both in the same workflow framework.</p>
 
@@ -651,7 +379,7 @@
 
         <p>The <a href="/blog/n8n-lead-scoring-nurturing-workflows.html">N8N lead scoring and nurturing post</a> covers the HubSpot integration patterns in more depth if you want to build out the CRM reporting layer further.</p>
 
-        <h2>Connecting Reports to a Data History in Google Sheets</h2>
+        <h2 id="connecting-reports-to-a-data-history-in-google-sheets">Connecting Reports to a Data History in Google Sheets</h2>
 
         <p>Single-run reports tell you what happened this week. But business decisions require trend data. N8N makes it trivial to log every report run to a Google Sheet, which gives you a rolling historical dataset without a database.</p>
 
@@ -659,11 +387,11 @@
 
         <p>See the <a href="/blog/n8n-google-sheets-integration.html">N8N Google Sheets integration guide</a> for the full setup, including authentication and how to handle the append-vs-overwrite decision correctly.</p>
 
-        <h2>Reporting vs. BI Tools: When to Use N8N and When to Use Something Else</h2>
+        <h2 id="reporting-vs-bi-tools-when-to-use-n8n-and-when-to-use-something-else">Reporting vs. BI Tools: When to Use N8N and When to Use Something Else</h2>
 
         <p>N8N is not a replacement for every reporting tool. Knowing where it fits saves you from building the wrong thing.</p>
 
-        <table class="comparison-table">
+        <div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
             <thead>
                 <tr>
                     <th>Need</th>
@@ -673,41 +401,41 @@
             </thead>
             <tbody>
                 <tr>
-                    <td>Push a weekly KPI summary to Slack</td>
-                    <td>N8N</td>
-                    <td>Scheduled workflow, zero manual work, delivered where team is</td>
+                    <td data-label="Need">Push a weekly KPI summary to Slack</td>
+                    <td data-label="Best Tool">N8N</td>
+                    <td data-label="Why">Scheduled workflow, zero manual work, delivered where team is</td>
                 </tr>
                 <tr>
-                    <td>Alert when a metric crosses a threshold</td>
-                    <td>N8N</td>
-                    <td>Polling workflow with IF node, fast to build</td>
+                    <td data-label="Need">Alert when a metric crosses a threshold</td>
+                    <td data-label="Best Tool">N8N</td>
+                    <td data-label="Why">Polling workflow with IF node, fast to build</td>
                 </tr>
                 <tr>
-                    <td>Interactive drill-down dashboards</td>
-                    <td>Looker Studio, Metabase</td>
-                    <td>N8N doesn't render visual charts; BI tools do</td>
+                    <td data-label="Need">Interactive drill-down dashboards</td>
+                    <td data-label="Best Tool">Looker Studio, Metabase</td>
+                    <td data-label="Why">N8N doesn't render visual charts; BI tools do</td>
                 </tr>
                 <tr>
-                    <td>Complex SQL queries across multiple databases</td>
-                    <td>Metabase, dbt</td>
-                    <td>N8N Code node can query one DB at a time; BI tools handle joins better</td>
+                    <td data-label="Need">Complex SQL queries across multiple databases</td>
+                    <td data-label="Best Tool">Metabase, dbt</td>
+                    <td data-label="Why">N8N Code node can query one DB at a time; BI tools handle joins better</td>
                 </tr>
                 <tr>
-                    <td>Log metric history for trend analysis</td>
-                    <td>N8N + Google Sheets</td>
-                    <td>Lightweight, free, no infrastructure needed</td>
+                    <td data-label="Need">Log metric history for trend analysis</td>
+                    <td data-label="Best Tool">N8N + Google Sheets</td>
+                    <td data-label="Why">Lightweight, free, no infrastructure needed</td>
                 </tr>
                 <tr>
-                    <td>Executive dashboard visible on a screen</td>
-                    <td>Looker Studio fed by N8N-populated Sheets</td>
-                    <td>Use N8N to collect data, Looker to display it</td>
+                    <td data-label="Need">Executive dashboard visible on a screen</td>
+                    <td data-label="Best Tool">Looker Studio fed by N8N-populated Sheets</td>
+                    <td data-label="Why">Use N8N to collect data, Looker to display it</td>
                 </tr>
             </tbody>
-        </table>
+        </table></div>
 
         <p>For most SMBs with fewer than 50 employees, N8N plus Google Sheets covers 80% of reporting needs. You only need a dedicated BI tool when your dataset outgrows Sheets or when non-technical stakeholders need to explore data themselves.</p>
 
-        <h2>How to Calculate the ROI of Automated Reporting</h2>
+        <h2 id="how-to-calculate-the-roi-of-automated-reporting">How to Calculate the ROI of Automated Reporting</h2>
 
         <p>Before building, it's worth running the numbers. Use the <a href="/roi-calculator.html">ROI calculator</a> to model the time savings for your specific situation, but here's the framework:</p>
 
@@ -720,7 +448,7 @@
 
         <p>The case is almost always clear. The only question is which reports to automate first. Start with the one you hate building most.</p>
 
-        <h2>Common Mistakes to Avoid</h2>
+        <h2 id="common-mistakes-to-avoid">Common Mistakes to Avoid</h2>
 
         <h3>Building the report before confirming the data is clean</h3>
 
@@ -742,7 +470,7 @@
 
         <p>What happens when the HubSpot API is down and your workflow runs? Without error handling, the workflow fails silently and you receive no report and no alert. Add an Error Trigger workflow that sends a Slack message whenever any reporting workflow fails. See the <a href="/blog/n8n-error-handling-best-practices.html">N8N error handling guide</a> for the full setup.</p>
 
-        <h2>Scaling Your Reporting Stack</h2>
+        <h2 id="scaling-your-reporting-stack">Scaling Your Reporting Stack</h2>
 
         <p>Once your first reporting workflow runs reliably, adding new reports takes a fraction of the original effort. The authentication credentials are already stored. The data fetch patterns are already tested. The delivery nodes are already configured. New reports become a matter of copy-paste and modification rather than building from scratch.</p>
 
@@ -762,7 +490,7 @@
 
         <!-- FAQ Section -->
         <div class="article-faq">
-            <h2>Frequently Asked Questions</h2>
+            <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
 
             <div class="faq-item">
                 <h3>Can N8N generate automated business reports?</h3>
@@ -791,82 +519,66 @@
         </div>
 
         <!-- CTA in article -->
-        <h2>Ready to Get Started?</h2>
+        <h2 id="ready-to-get-started">Ready to Get Started?</h2>
         <p>Book a free 30-minute discovery call. We'll identify your biggest reporting time sinks and show you exactly what an N8N reporting workflow can do for your business.</p>
         <p><a href="/qualify.html" class="btn-primary" style="display: inline-block; margin-top: var(--space-xs);">Book a Free Discovery Call</a></p>
 
-        <!-- Author Byline -->
-        <div class="article-author">
-            <img src="/avatar.png" alt="Suyash Raj" class="author-avatar" width="56" height="56">
-            <div class="author-info">
-                <span class="author-name"><a href="/about.html">Suyash Raj</a></span>
-                <span class="author-bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</span>
-            </div>
+      <aside class="post-author" aria-label="About the author">
+        <div class="post-author__mark" aria-hidden="true"><svg viewBox="0 0 96 80"><rect x="10" y="37" width="2.4" height="6" rx="1.2"/><rect x="15" y="29" width="2.4" height="22" rx="1.2"/><rect x="20" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="25" y="33.5" width="2.4" height="13" rx="1.2"/><rect x="30" y="29.5" width="2.4" height="21" rx="1.2"/><rect x="35" y="28" width="2.4" height="24" rx="1.2"/><rect x="40" y="34" width="2.4" height="12" rx="1.2"/><rect x="45" y="37" width="2.4" height="6" rx="1.2"/><rect x="50" y="33" width="2.4" height="14" rx="1.2"/><rect x="55" y="30.5" width="2.4" height="19" rx="1.2"/><rect x="60" y="36" width="2.4" height="8" rx="1.2"/><rect x="65" y="26" width="2.4" height="28" rx="1.2"/><rect x="70" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="75" y="34.5" width="2.4" height="11" rx="1.2"/><rect x="80" y="32" width="2.4" height="16" rx="1.2"/><path d="M84 40h6"/></svg></div>
+        <div class="post-author__text">
+          <p class="post-author__name"><a href="/about.html">Suyash Raj</a></p>
+          <p class="post-author__bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</p>
+          <p class="post-author__trust"><a class="trust" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a></p>
         </div>
-
+      </aside>
     </article>
+  </div>
 
-    <!-- Related Posts -->
-    <section class="related-posts">
-        <h2>Related Posts</h2>
-        <div class="related-grid">
-            <a href="/blog/build-first-n8n-workflow.html" class="related-card">
-                <h3 class="related-card-title">How to Build Your First N8N Workflow</h3>
-                <p class="related-card-excerpt">Step-by-step guide to building your first working automation in N8N, from installation to your first successful run.</p>
-            </a>
-            <a href="/blog/n8n-google-sheets-integration.html" class="related-card">
-                <h3 class="related-card-title">N8N Google Sheets Integration Guide</h3>
-                <p class="related-card-excerpt">Connect N8N to Google Sheets to read, write, and append data automatically. The foundation of lightweight data logging and reporting.</p>
-            </a>
-            <a href="/blog/n8n-error-handling-best-practices.html" class="related-card">
-                <h3 class="related-card-title">N8N Error Handling Best Practices</h3>
-                <p class="related-card-excerpt">Make your N8N workflows production-ready with proper error handling, retry logic, and failure alerts that actually tell you what went wrong.</p>
-            </a>
-        </div>
-    </section>
+  <section class="post-related" aria-labelledby="related-h" data-sc-act="flow">
+    <div class="post-related__in">
+      <h2 class="display post-related__h" id="related-h">Related posts</h2>
+      <div class="post-related__grid">
+        <a class="post-related__card" href="/blog/build-first-n8n-workflow.html"><span class="post-related__title">How to Build Your First N8N Workflow</span><span class="post-related__dek">Step-by-step guide to building your first working automation in N8N, from installation to your first successful run.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/n8n-google-sheets-integration.html"><span class="post-related__title">N8N Google Sheets Integration Guide</span><span class="post-related__dek">Connect N8N to Google Sheets to read, write, and append data automatically. The foundation of lightweight data logging and reporting.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/n8n-error-handling-best-practices.html"><span class="post-related__title">N8N Error Handling Best Practices</span><span class="post-related__dek">Make your N8N workflows production-ready with proper error handling, retry logic, and failure alerts that actually tell you what went wrong.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      </div>
+    </div>
+  </section>
 
-    <!-- CTA Section -->
-    <section id="book" class="section-cta">
-        <div class="cta-content">
-            <h2 class="cta-headline reveal">
-                <span class="line">Ready to</span>
-                <span class="line">automate?</span>
-            </h2>
-            <p class="cta-description reveal" style="--delay: 1">
-                Book a free 30-minute discovery call. We'll identify your biggest time drains
-                and show you exactly what AI automation can do for your business.
-            </p>
-            <div class="cta-actions reveal" style="--delay: 2">
-                <a href="/qualify.html" class="btn-primary btn-large">Book Your Call</a>
-            </div>
-            <p class="cta-note reveal" style="--delay: 3">Free. No obligation. No pressure.</p>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="site-footer">
-        <div class="footer-content">
-            <div class="footer-brand">
-                <span class="wordmark">Suyash<span class="wordmark-accent">.</span></span>
-                <p>Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a></p>
-            </div>
-
-            <div class="footer-contact">
-                <a href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
-                <div class="footer-social">
-                    <a href="/faq.html">FAQ</a>
-                    <a href="/blog">Blog</a>
-                    <a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a>
-                    <a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer-bottom">
-            <p>&copy; 2026 Suyash Raj. Designed with conviction.</p>
-        </div>
+  <section class="endband" data-sc-act="flow">
+    <div class="endband__in">
+      <div>
+        <h2 class="display endband__title">Got something worth building?</h2>
+        <p class="endband__line">Thirty minutes, no deck. Tell me what you are trying to automate and I will tell you whether it is worth doing, who should do it, and roughly what it costs.</p>
+      </div>
+      <div class="endband__act">
+        <a class="btn btn--light" href="/qualify.html">Book a call <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="link link--light" href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
+        <a class="trust trust--light" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+      </div>
+    </div>
+    <footer class="foot">
+      <span class="foot__mark">Suyash Raj</span>
+      <ul>
+        <li><a href="/consulting.html">Consulting</a></li>
+        <li><a href="/ai-agents.html">AI Agents</a></li>
+        <li><a href="/n8n-automation.html">n8n Automation</a></li>
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://rajsuyash.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a></li>
+        <li><a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></li>
+      </ul>
+      <span>© 2026 Suyash Raj</span>
     </footer>
-
-    <script src="../script.js"></script>
+  </section>
+</main>
+<script src="../site.js?v=8"></script>
+<script src="../scrollcraft.js?v=8"></script>
+<script>window.SC = ScrollCraft.mount(document.body);</script>
+<script src="blog.js?v=8"></script>
 </body>
 </html>

@@ -1,42 +1,27 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Primary SEO Meta Tags -->
-    <title>n8n Data Validation &amp; Cleaning Workflows | Suyash Raj</title>
-    <meta name="description" content="Build n8n workflows that validate and clean data automatically. Catch bad emails, missing fields, and duplicate records before they reach your CRM.">
-    <meta name="keywords" content="n8n data validation, n8n data cleaning, n8n workflow data quality, n8n validate data, n8n data transformation, workflow automation data, n8n code node, best AI automation agency for small businesses">
-    <meta name="author" content="Suyash Raj">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://rajsuyash.com/blog/n8n-data-validation-cleaning-workflows.html">
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="article">
-    <meta property="og:url" content="https://rajsuyash.com/blog/n8n-data-validation-cleaning-workflows.html">
-    <meta property="og:title" content="n8n Data Validation &amp; Cleaning Workflows">
-    <meta property="og:description" content="Build N8N workflows that catch malformed emails, missing fields, and duplicate records before they reach your CRM or spreadsheets. Step-by-step with real node configs.">
-    <meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
-    <meta property="og:site_name" content="Suyash Raj">
-    <meta property="article:published_time" content="2026-06-09T00:00:00Z">
-    <meta property="article:author" content="Suyash Raj">
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="n8n Data Validation &amp; Cleaning Workflows">
-    <meta name="twitter:description" content="Catch malformed emails, missing required fields, and duplicates before they reach your CRM. Build N8N data validation workflows that keep your pipeline clean.">
-    <meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="../styles.css?v=20261125a">
-
-    <!-- Article Schema -->
-    <script type="application/ld+json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>n8n Data Validation &amp; Cleaning Workflows | Suyash Raj</title>
+<meta name="description" content="Build n8n workflows that validate and clean data automatically. Catch bad emails, missing fields, and duplicate records before they reach your CRM.">
+<meta name="keywords" content="n8n data validation, n8n data cleaning, n8n workflow data quality, n8n validate data, n8n data transformation, workflow automation data, n8n code node, best AI automation agency for small businesses">
+<meta name="author" content="Suyash Raj">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://rajsuyash.com/blog/n8n-data-validation-cleaning-workflows.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajsuyash.com/blog/n8n-data-validation-cleaning-workflows.html">
+<meta property="og:title" content="n8n Data Validation &amp; Cleaning Workflows">
+<meta property="og:description" content="Build N8N workflows that catch malformed emails, missing fields, and duplicate records before they reach your CRM or spreadsheets. Step-by-step with real node configs.">
+<meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
+<meta property="og:site_name" content="Suyash Raj">
+<meta property="article:published_time" content="2026-06-09T00:00:00Z">
+<meta property="article:author" content="Suyash Raj">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="n8n Data Validation &amp; Cleaning Workflows">
+<meta name="twitter:description" content="Catch malformed emails, missing required fields, and duplicates before they reach your CRM. Build N8N data validation workflows that keep your pipeline clean.">
+<meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
+<script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "Article",
@@ -62,9 +47,7 @@
             "image": "https://rajsuyash.com/og-image.jpg"
         }
     </script>
-
-    <!-- FAQPage Schema -->
-    <script type="application/ld+json">
+<script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "FAQPage",
@@ -104,9 +87,7 @@
             ]
         }
     </script>
-
-    <!-- Breadcrumb Schema -->
-    <script type="application/ld+json">
+<script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
@@ -132,156 +113,89 @@
             ]
         }
     </script>
-
-    <style>
-        .article-hero {
-            padding: calc(var(--space-xl) + 4rem) var(--gutter) var(--space-lg);
-            text-align: center;
-        }
-        .article-hero-content { max-width: 800px; margin: 0 auto; }
-        .article-meta {
-            display: flex; align-items: center; justify-content: center;
-            gap: var(--space-sm); margin-bottom: var(--space-md); flex-wrap: wrap;
-        }
-        .article-category {
-            font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.1em;
-            text-transform: uppercase; color: var(--color-paper);
-            background-color: var(--color-accent); padding: 0.25rem 0.625rem;
-        }
-        .article-date, .article-read-time { font-size: 0.8125rem; color: var(--color-muted); }
-        .article-title {
-            font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3.5rem);
-            font-weight: 400; line-height: 1.1; margin-bottom: var(--space-sm); color: var(--color-ink);
-        }
-        .article-subtitle {
-            font-size: 1.125rem; color: var(--color-ink-soft); line-height: 1.6;
-            max-width: 600px; margin: 0 auto;
-        }
-        .article-body {
-            max-width: 720px; margin: 0 auto; padding: 0 var(--gutter) var(--space-xl);
-        }
-        .article-body h2 {
-            font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2rem);
-            font-weight: 400; line-height: 1.2; margin-top: var(--space-lg);
-            margin-bottom: var(--space-sm); color: var(--color-ink);
-        }
-        .article-body h3 {
-            font-family: var(--font-display); font-size: clamp(1.1rem, 2vw, 1.35rem);
-            font-weight: 400; line-height: 1.3; margin-top: var(--space-md);
-            margin-bottom: var(--space-xs); color: var(--color-ink);
-        }
-        .article-body p {
-            font-size: 1.0625rem; line-height: 1.8; color: var(--color-ink-soft);
-            margin-bottom: var(--space-sm);
-        }
-        .article-body ul, .article-body ol { margin-bottom: var(--space-sm); padding-left: 1.5rem; }
-        .article-body li {
-            font-size: 1.0625rem; line-height: 1.8; color: var(--color-ink-soft); margin-bottom: 0.5rem;
-        }
-        .article-body a {
-            color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px;
-            transition: color var(--duration-fast);
-        }
-        .article-body a:hover { color: var(--color-accent-soft); }
-        .article-body strong { color: var(--color-ink); font-weight: 600; }
-        .definition-block {
-            background: var(--color-paper-warm); padding: var(--space-md);
-            margin: var(--space-md) 0; border-left: 3px solid var(--color-accent);
-        }
-        .definition-block p { font-size: 1.0625rem; line-height: 1.8; color: var(--color-ink); margin-bottom: 0; }
-        .comparison-table {
-            width: 100%; border-collapse: collapse; margin: var(--space-md) 0; font-size: 0.9375rem;
-        }
-        .comparison-table th, .comparison-table td {
-            padding: 0.75rem 1rem; text-align: left;
-            border-bottom: 1px solid rgba(13, 13, 13, 0.1);
-        }
-        .comparison-table th {
-            font-weight: 600; color: var(--color-ink); background: var(--color-paper-warm);
-            font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em;
-        }
-        .comparison-table td { color: var(--color-ink-soft); line-height: 1.5; }
-        .comparison-table tbody tr:hover { background: var(--color-paper-warm); }
-        .article-faq { margin-top: var(--space-lg); }
-        .faq-item { border-bottom: 1px solid rgba(13, 13, 13, 0.1); padding: var(--space-sm) 0; }
-        .faq-item h3 { margin-top: 0 !important; color: var(--color-ink); }
-        .faq-item p { color: var(--color-ink-soft); }
-        .article-author {
-            display: flex; align-items: center; gap: var(--space-sm);
-            padding: var(--space-md) 0; margin-top: var(--space-lg);
-            border-top: 1px solid rgba(13, 13, 13, 0.1);
-        }
-        .author-avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
-        .author-info { display: flex; flex-direction: column; }
-        .author-name { font-weight: 600; font-size: 1rem; color: var(--color-ink); }
-        .author-bio { font-size: 0.875rem; color: var(--color-muted); }
-        .related-posts { max-width: 720px; margin: 0 auto; padding: 0 var(--gutter) var(--space-lg); }
-        .related-posts h2 {
-            font-family: var(--font-display); font-size: 1.5rem; font-weight: 400; margin-bottom: var(--space-md);
-        }
-        .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-sm); }
-        .related-card {
-            background: var(--color-paper-warm); padding: var(--space-sm) var(--space-md);
-            display: block; transition: transform var(--duration-fast) var(--ease-out-expo);
-        }
-        .related-card:hover { transform: translateY(-2px); }
-        .related-card-title {
-            font-family: var(--font-display); font-size: 1.1rem; font-weight: 400;
-            line-height: 1.3; color: var(--color-ink); margin-bottom: 0.25rem;
-        }
-        .related-card-excerpt { font-size: 0.875rem; color: var(--color-muted); line-height: 1.5; }
-        @media (max-width: 600px) {
-            .comparison-table { font-size: 0.8125rem; }
-            .comparison-table th, .comparison-table td { padding: 0.5rem 0.625rem; }
-            .related-grid { grid-template-columns: 1fr; }
-        }
-    </style>
-
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="../scrollcraft.css?v=8">
+<link rel="stylesheet" href="../site.css?v=8">
+<link rel="stylesheet" href="blog.css?v=8">
 </head>
-<body>
-    <div class="noise-overlay" aria-hidden="true"></div>
+<body class="blog post">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="nav__mark" href="/">Suyash Raj <span class="nav__folio is-on" aria-hidden="true">Writing</span></a>
+    <ul class="nav__links">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <a class="btn btn--sm" href="/qualify.html">Book a call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<div class="menu" id="site-menu" hidden>
+  <nav class="menu__in" aria-label="Site">
+    <ul class="menu__list">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href="/qualify.html">Book a call</a>
+      <a class="trust trust--menu" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+    </div>
+  </nav>
+</div>
+<main id="main">
+  <header class="post-header" data-sc-act="flow">
+    <div class="post-header__in">
+      <p class="post-crumbs"><a href="/blog">Writing</a><span aria-hidden="true">/</span><span>N8N Automation</span></p>
+      <h1 class="display post-header__title">N8N Data Validation and Cleaning Workflows: Stop Bad Data Before It Breaks Your Automation</h1>
+      <p class="post-header__dek">Garbage in, garbage out. Here is how to build N8N workflows that catch malformed emails, missing fields, and duplicate records before they corrupt your CRM, spreadsheets, or downstream tools.</p>
+      <p class="post-byline"><span class="post-byline__name">Suyash Raj</span><span>June 9, 2026</span><span>11 min read</span><span class="post-byline__topic">n8n</span></p>
+    </div>
+  </header>
 
-    <header class="site-header">
-        <nav class="nav">
-            <a href="/" class="wordmark">Suyash<span class="wordmark-accent">.</span></a>
-            <div class="nav-actions">
-                <a href="/" class="nav-link">Home</a>
-                <a href="/consulting.html" class="nav-link">Consulting</a>
-                <a href="/ai-agents.html" class="nav-link">AI Agents</a>
-                <a href="/n8n-automation.html" class="nav-link">N8N</a>
-                <a href="/blog/" class="nav-link">Blog</a>
-                <a href="/about.html" class="nav-link">About</a>
-                <a href="/qualify.html" class="btn-outline">Let's Talk</a>
-            </div>
-            <button class="nav-toggle" aria-label="Menu"><span></span></button>
-        </nav>
-    </header>
-
-    <section class="article-hero">
-        <div class="article-hero-content">
-            <div class="article-meta reveal" style="--delay: 0">
-                <span class="article-category">N8N Automation</span>
-                <span class="article-date">June 9, 2026</span>
-                <span class="article-read-time">9 min read</span>
-            </div>
-            <h1 class="article-title reveal" style="--delay: 1">N8N Data Validation and Cleaning Workflows: Stop Bad Data Before It Breaks Your Automation</h1>
-            <p class="article-subtitle reveal" style="--delay: 2">Garbage in, garbage out. Here is how to build N8N workflows that catch malformed emails, missing fields, and duplicate records before they corrupt your CRM, spreadsheets, or downstream tools.</p>
-        </div>
-    </section>
-
-    <article class="article-body">
-
-        <p>Every automation pipeline is only as reliable as the data flowing through it. A lead form submission with a blank phone number. A webhook payload where the email field contains "N/A". A Shopify order import with a product SKU that does not match anything in your inventory. These records will not break your N8N workflow outright—they will silently reach your CRM, your spreadsheet, or your billing system and corrupt the data you are actually trying to protect.</p>
+  <div class="post-layout" data-sc-act="flow">
+    <nav class="post-toc" aria-label="On this page">
+      <details class="post-toc__details" id="toc" open>
+        <summary class="post-toc__summary">On this page</summary>
+        <ol class="post-toc__list">
+            <li><a href="#why-data-quality-breaks-automation-more-than-anything-else">Why Data Quality Breaks Automation More Than Anything Else</a></li>
+            <li><a href="#the-four-core-validation-checks">The Four Core Validation Checks</a></li>
+            <li><a href="#workflow-architecture-validate-clean-route">Workflow Architecture: Validate, Clean, Route</a></li>
+            <li><a href="#building-the-error-handler">Building the Error Handler</a></li>
+            <li><a href="#n8n-nodes-for-data-validation-quick-reference">N8N Nodes for Data Validation: Quick Reference</a></li>
+            <li><a href="#practical-example-lead-form-validation-workflow">Practical Example: Lead Form Validation Workflow</a></li>
+            <li><a href="#advanced-patterns">Advanced Patterns</a></li>
+            <li><a href="#what-this-saves-you-in-practice">What This Saves You in Practice</a></li>
+            <li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li>
+            <li><a href="#ready-to-get-started">Ready to Get Started?</a></li>
+        </ol>
+      </details>
+    </nav>
+    <article class="post-body" id="article">
+<p>Every automation pipeline is only as reliable as the data flowing through it. A lead form submission with a blank phone number. A webhook payload where the email field contains "N/A". A Shopify order import with a product SKU that does not match anything in your inventory. These records will not break your N8N workflow outright—they will silently reach your CRM, your spreadsheet, or your billing system and corrupt the data you are actually trying to protect.</p>
 
         <p>Data validation and cleaning is the unglamorous layer that separates workflows that work in demos from workflows you can trust in production. The good news: N8N has everything you need to build this layer without writing a separate data pipeline or paying for a dedicated ETL tool. You add validation and cleaning nodes between your trigger and your destination, and bad records never reach the systems that matter.</p>
 
         <p>This guide covers the most common validation patterns, the right nodes to use for each, and how to handle invalid records gracefully—without stopping the entire workflow when one bad row shows up.</p>
 
-        <h2>Why Data Quality Breaks Automation More Than Anything Else</h2>
+        <h2 id="why-data-quality-breaks-automation-more-than-anything-else">Why Data Quality Breaks Automation More Than Anything Else</h2>
 
         <p>When an automation fails loudly—a node throws an error, a workflow stops mid-execution—you know exactly where to look. The harder problem is when an automation succeeds but produces wrong output. A contact gets added to the CRM with no email. An invoice is generated for $0.00 because a numeric field came in as an empty string. A lead scoring workflow marks every contact as high-priority because a required segment field defaulted to null, which your IF node treated as a match.</p>
 
@@ -289,7 +203,7 @@
 
         <p>The pattern is straightforward: <strong>validate and clean data as soon as it enters N8N, before any other logic runs</strong>. Front-load the quality checks. Everything downstream gets clean, predictable data to work with.</p>
 
-        <h2>The Four Core Validation Checks</h2>
+        <h2 id="the-four-core-validation-checks">The Four Core Validation Checks</h2>
 
         <p>Most data quality issues fall into four categories. Your validation layer should handle all four.</p>
 
@@ -327,7 +241,7 @@
 
         <p>In N8N, place a search node (HubSpot contact search, Google Sheets VLOOKUP via Sheets node, or an HTTP Request to your database API) after validation and before the create operation. If a match is found, route to an "Update" branch. If no match, route to "Create". The <a href="/blog/n8n-lead-scoring-nurturing-workflows.html">N8N lead scoring workflow guide</a> shows a similar lookup pattern for scoring contacts based on existing CRM data.</p>
 
-        <h2>Workflow Architecture: Validate, Clean, Route</h2>
+        <h2 id="workflow-architecture-validate-clean-route">Workflow Architecture: Validate, Clean, Route</h2>
 
         <p>Here is the standard architecture for a validation-first N8N workflow:</p>
 
@@ -343,7 +257,7 @@
 
         <p>The key architectural decision is keeping the error handler as a parallel branch, not a stop condition. When a batch of 50 leads comes in and 3 have invalid emails, the other 47 should still be processed. Only the 3 invalid records get quarantined. The <a href="/blog/n8n-webhook-tutorial.html">N8N webhook tutorial</a> covers how to structure branches from a single trigger for exactly this kind of parallel routing.</p>
 
-        <h2>Building the Error Handler</h2>
+        <h2 id="building-the-error-handler">Building the Error Handler</h2>
 
         <p>The error handler is where validation gets operationally useful. An invalid record that silently disappears is just as bad as one that corrupts your CRM. Your error handler should do two things: preserve the record so someone can fix it, and notify the right person that it needs attention.</p>
 
@@ -361,9 +275,9 @@
         <h3>Notification</h3>
         <p>For workflows processing small volumes, a Slack notification or email is sufficient. For high-volume workflows, batch the errors and send a daily summary instead of a message per invalid record. N8N's <a href="/blog/n8n-google-sheets-integration.html">Google Sheets integration</a> makes it straightforward to build a daily summary that counts errors by type and source.</p>
 
-        <h2>N8N Nodes for Data Validation: Quick Reference</h2>
+        <h2 id="n8n-nodes-for-data-validation-quick-reference">N8N Nodes for Data Validation: Quick Reference</h2>
 
-        <table class="comparison-table">
+        <div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
             <thead>
                 <tr>
                     <th>Validation Task</th>
@@ -373,54 +287,54 @@
             </thead>
             <tbody>
                 <tr>
-                    <td>Required field check</td>
-                    <td>IF node</td>
-                    <td>Check for null, undefined, and empty string in one condition</td>
+                    <td data-label="Validation Task">Required field check</td>
+                    <td data-label="Best Node(s)">IF node</td>
+                    <td data-label="Notes">Check for null, undefined, and empty string in one condition</td>
                 </tr>
                 <tr>
-                    <td>Email format validation</td>
-                    <td>Code node (regex)</td>
-                    <td>Use a standard email regex; avoid overly strict patterns that reject valid addresses</td>
+                    <td data-label="Validation Task">Email format validation</td>
+                    <td data-label="Best Node(s)">Code node (regex)</td>
+                    <td data-label="Notes">Use a standard email regex; avoid overly strict patterns that reject valid addresses</td>
                 </tr>
                 <tr>
-                    <td>Phone number normalization</td>
-                    <td>Code node</td>
-                    <td>Strip all non-digits, then check length (7-15 chars)</td>
+                    <td data-label="Validation Task">Phone number normalization</td>
+                    <td data-label="Best Node(s)">Code node</td>
+                    <td data-label="Notes">Strip all non-digits, then check length (7-15 chars)</td>
                 </tr>
                 <tr>
-                    <td>Date format standardization</td>
-                    <td>Code node</td>
-                    <td>Parse with <code>new Date()</code> and output <code>.toISOString()</code></td>
+                    <td data-label="Validation Task">Date format standardization</td>
+                    <td data-label="Best Node(s)">Code node</td>
+                    <td data-label="Notes">Parse with <code>new Date()</code> and output <code>.toISOString()</code></td>
                 </tr>
                 <tr>
-                    <td>String trimming and casing</td>
-                    <td>Code node or Set node</td>
-                    <td>Set node works for simple cases; Code node for multiple fields at once</td>
+                    <td data-label="Validation Task">String trimming and casing</td>
+                    <td data-label="Best Node(s)">Code node or Set node</td>
+                    <td data-label="Notes">Set node works for simple cases; Code node for multiple fields at once</td>
                 </tr>
                 <tr>
-                    <td>Numeric field cleaning</td>
-                    <td>Code node</td>
-                    <td>Strip currency symbols, commas; use <code>parseFloat()</code></td>
+                    <td data-label="Validation Task">Numeric field cleaning</td>
+                    <td data-label="Best Node(s)">Code node</td>
+                    <td data-label="Notes">Strip currency symbols, commas; use <code>parseFloat()</code></td>
                 </tr>
                 <tr>
-                    <td>Duplicate detection</td>
-                    <td>App search node + IF node</td>
-                    <td>Query destination before writing; branch on match/no-match result</td>
+                    <td data-label="Validation Task">Duplicate detection</td>
+                    <td data-label="Best Node(s)">App search node + IF node</td>
+                    <td data-label="Notes">Query destination before writing; branch on match/no-match result</td>
                 </tr>
                 <tr>
-                    <td>Routing valid vs. invalid</td>
-                    <td>IF node or Switch node</td>
-                    <td>IF for binary pass/fail; Switch for multiple error types</td>
+                    <td data-label="Validation Task">Routing valid vs. invalid</td>
+                    <td data-label="Best Node(s)">IF node or Switch node</td>
+                    <td data-label="Notes">IF for binary pass/fail; Switch for multiple error types</td>
                 </tr>
                 <tr>
-                    <td>Error record logging</td>
-                    <td>Google Sheets node</td>
-                    <td>Append invalid records to a quarantine sheet with failure reason</td>
+                    <td data-label="Validation Task">Error record logging</td>
+                    <td data-label="Best Node(s)">Google Sheets node</td>
+                    <td data-label="Notes">Append invalid records to a quarantine sheet with failure reason</td>
                 </tr>
             </tbody>
-        </table>
+        </table></div>
 
-        <h2>Practical Example: Lead Form Validation Workflow</h2>
+        <h2 id="practical-example-lead-form-validation-workflow">Practical Example: Lead Form Validation Workflow</h2>
 
         <p>Suppose you have a lead form on your website. Submissions fire a webhook to N8N, which is supposed to create a contact in HubSpot and add the lead to a Google Sheets tracking log. Here is how to build the validation layer.</p>
 
@@ -450,7 +364,7 @@
 
         <p>This workflow pattern is what we build for clients who are scaling their lead intake past what a human can reasonably review. The Le Marquier case study is a concrete example of what happens when you combine this kind of data integrity layer with AI-driven handling — their system achieved a <a href="https://voxdonna.com/case-studies/le-marquier.html">98% AI handling rate</a> partly because the data flowing into the system was clean enough for the AI to act on confidently. Sloppy input data is what forces AI systems to escalate to humans for clarification.</p>
 
-        <h2>Advanced Patterns</h2>
+        <h2 id="advanced-patterns">Advanced Patterns</h2>
 
         <h3>Schema Enforcement for Webhook Payloads</h3>
         <p>When you receive data from third-party webhooks — Shopify orders, Stripe events, Typeform submissions — the schema can change without warning when the vendor updates their API. Add a Code node at the start of any webhook-triggered workflow that checks the incoming payload against an expected schema. If required keys are missing or a field type changes (e.g. <code>order_total</code> comes in as a string instead of a number), surface the error immediately rather than letting it propagate through 15 nodes before failing on the destination write.</p>
@@ -466,7 +380,7 @@
 
         <p>If you want to understand which workflows in your business would benefit most from a validation layer — and where data quality issues are costing you the most time — the <a href="/tools/ai-readiness-assessment.html">AI readiness assessment</a> is a good starting point. It surfaces the processes where bad data is most likely causing downstream problems.</p>
 
-        <h2>What This Saves You in Practice</h2>
+        <h2 id="what-this-saves-you-in-practice">What This Saves You in Practice</h2>
 
         <p>A validation-first N8N workflow pays for its setup time quickly. The most common payoffs:</p>
 
@@ -483,7 +397,7 @@
 
         <!-- FAQ Section -->
         <div class="article-faq">
-            <h2>Frequently Asked Questions</h2>
+            <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
 
             <div class="faq-item">
                 <h3>Can N8N validate data before passing it to other apps?</h3>
@@ -507,77 +421,66 @@
         </div>
 
         <!-- CTA in article -->
-        <h2>Ready to Get Started?</h2>
+        <h2 id="ready-to-get-started">Ready to Get Started?</h2>
         <p>Book a free 30-minute discovery call. We'll identify your biggest opportunities and show you exactly what AI automation can do for your business.</p>
         <p><a href="/qualify.html" class="btn-primary" style="display: inline-block; margin-top: var(--space-xs);">Book a Free Discovery Call</a></p>
 
-        <!-- Author Byline -->
-        <div class="article-author">
-            <img src="/avatar.png" alt="Suyash Raj" class="author-avatar" width="56" height="56">
-            <div class="author-info">
-                <span class="author-name"><a href="/about.html">Suyash Raj</a></span>
-                <span class="author-bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</span>
-            </div>
+      <aside class="post-author" aria-label="About the author">
+        <div class="post-author__mark" aria-hidden="true"><svg viewBox="0 0 96 80"><rect x="10" y="37" width="2.4" height="6" rx="1.2"/><rect x="15" y="29" width="2.4" height="22" rx="1.2"/><rect x="20" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="25" y="33.5" width="2.4" height="13" rx="1.2"/><rect x="30" y="29.5" width="2.4" height="21" rx="1.2"/><rect x="35" y="28" width="2.4" height="24" rx="1.2"/><rect x="40" y="34" width="2.4" height="12" rx="1.2"/><rect x="45" y="37" width="2.4" height="6" rx="1.2"/><rect x="50" y="33" width="2.4" height="14" rx="1.2"/><rect x="55" y="30.5" width="2.4" height="19" rx="1.2"/><rect x="60" y="36" width="2.4" height="8" rx="1.2"/><rect x="65" y="26" width="2.4" height="28" rx="1.2"/><rect x="70" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="75" y="34.5" width="2.4" height="11" rx="1.2"/><rect x="80" y="32" width="2.4" height="16" rx="1.2"/><path d="M84 40h6"/></svg></div>
+        <div class="post-author__text">
+          <p class="post-author__name"><a href="/about.html">Suyash Raj</a></p>
+          <p class="post-author__bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</p>
+          <p class="post-author__trust"><a class="trust" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a></p>
         </div>
-
+      </aside>
     </article>
+  </div>
 
-    <section class="related-posts">
-        <h2>Related Posts</h2>
-        <div class="related-grid">
-            <a href="/blog/n8n-lead-scoring-nurturing-workflows.html" class="related-card">
-                <h3 class="related-card-title">N8N Lead Scoring and Nurturing Workflows</h3>
-                <p class="related-card-excerpt">Build automated lead scoring in N8N that grades contacts based on behavior and demographics, then triggers the right nurture sequence for each score tier.</p>
-            </a>
-            <a href="/blog/n8n-webhook-tutorial.html" class="related-card">
-                <h3 class="related-card-title">N8N Webhook Tutorial: Receive and Process Real-Time Data</h3>
-                <p class="related-card-excerpt">Learn how to configure N8N webhooks to receive data from any app in real time, and build the response logic that makes them useful.</p>
-            </a>
-            <a href="/blog/build-first-n8n-workflow.html" class="related-card">
-                <h3 class="related-card-title">How to Build Your First N8N Workflow</h3>
-                <p class="related-card-excerpt">A complete beginner's guide to N8N. Set up your first workflow from scratch, understand nodes and connections, and run your first automation in under an hour.</p>
-            </a>
-        </div>
-    </section>
+  <section class="post-related" aria-labelledby="related-h" data-sc-act="flow">
+    <div class="post-related__in">
+      <h2 class="display post-related__h" id="related-h">Related posts</h2>
+      <div class="post-related__grid">
+        <a class="post-related__card" href="/blog/n8n-lead-scoring-nurturing-workflows.html"><span class="post-related__title">N8N Lead Scoring and Nurturing Workflows</span><span class="post-related__dek">Build automated lead scoring in N8N that grades contacts based on behavior and demographics, then triggers the right nurture sequence for each score tier.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/n8n-webhook-tutorial.html"><span class="post-related__title">N8N Webhook Tutorial: Receive and Process Real-Time Data</span><span class="post-related__dek">Learn how to configure N8N webhooks to receive data from any app in real time, and build the response logic that makes them useful.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/build-first-n8n-workflow.html"><span class="post-related__title">How to Build Your First N8N Workflow</span><span class="post-related__dek">A complete beginner's guide to N8N. Set up your first workflow from scratch, understand nodes and connections, and run your first automation in under an hour.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      </div>
+    </div>
+  </section>
 
-    <section id="book" class="section-cta">
-        <div class="cta-content">
-            <h2 class="cta-headline reveal">
-                <span class="line">Ready to</span>
-                <span class="line">automate?</span>
-            </h2>
-            <p class="cta-description reveal" style="--delay: 1">
-                Book a free 30-minute discovery call. We'll identify your biggest time drains
-                and show you exactly what AI automation can do for your business.
-            </p>
-            <div class="cta-actions reveal" style="--delay: 2">
-                <a href="/qualify.html" class="btn-primary btn-large">Book Your Call</a>
-            </div>
-            <p class="cta-note reveal" style="--delay: 3">Free. No obligation. No pressure.</p>
-        </div>
-    </section>
-
-    <footer class="site-footer">
-        <div class="footer-content">
-            <div class="footer-brand">
-                <span class="wordmark">Suyash<span class="wordmark-accent">.</span></span>
-                <p>Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a></p>
-            </div>
-            <div class="footer-contact">
-                <a href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
-                <div class="footer-social">
-                    <a href="/faq.html">FAQ</a>
-                    <a href="/blog">Blog</a>
-                    <a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a>
-                    <a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a>
-                </div>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2026 Suyash Raj. Designed with conviction.</p>
-        </div>
+  <section class="endband" data-sc-act="flow">
+    <div class="endband__in">
+      <div>
+        <h2 class="display endband__title">Got something worth building?</h2>
+        <p class="endband__line">Thirty minutes, no deck. Tell me what you are trying to automate and I will tell you whether it is worth doing, who should do it, and roughly what it costs.</p>
+      </div>
+      <div class="endband__act">
+        <a class="btn btn--light" href="/qualify.html">Book a call <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="link link--light" href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
+        <a class="trust trust--light" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+      </div>
+    </div>
+    <footer class="foot">
+      <span class="foot__mark">Suyash Raj</span>
+      <ul>
+        <li><a href="/consulting.html">Consulting</a></li>
+        <li><a href="/ai-agents.html">AI Agents</a></li>
+        <li><a href="/n8n-automation.html">n8n Automation</a></li>
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://rajsuyash.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a></li>
+        <li><a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></li>
+      </ul>
+      <span>© 2026 Suyash Raj</span>
     </footer>
-
-    <script src="../script.js"></script>
+  </section>
+</main>
+<script src="../site.js?v=8"></script>
+<script src="../scrollcraft.js?v=8"></script>
+<script>window.SC = ScrollCraft.mount(document.body);</script>
+<script src="blog.js?v=8"></script>
 </body>
 </html>

@@ -1,42 +1,27 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Primary SEO Meta Tags -->
-    <title>AI Agents vs Workflows: A Decision Guide for CTOs</title>
-    <meta name="description" content="Agent or fixed workflow? A five-question scorecard plus a cost model: on one email-triage task a 6-turn agent cost 10x a 2-call workflow.">
-    <meta name="keywords" content="ai agents vs workflows, when to use ai agents vs workflows, agents vs deterministic workflows, agentic vs deterministic workflow, ai agent decision framework, workflow vs agent cost">
-    <meta name="author" content="Suyash Raj">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://rajsuyash.com/blog/ai-agents-vs-workflows-decision-guide.html">
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="article">
-    <meta property="og:url" content="https://rajsuyash.com/blog/ai-agents-vs-workflows-decision-guide.html">
-    <meta property="og:title" content="AI Agents vs Workflows: A Decision Guide for CTOs">
-    <meta property="og:description" content="Agent or fixed workflow? A five-question scorecard plus a cost model: on one email-triage task a 6-turn agent cost 10x a 2-call workflow.">
-    <meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
-    <meta property="og:site_name" content="Suyash Raj">
-    <meta property="article:published_time" content="2026-11-12">
-    <meta property="article:author" content="Suyash Raj">
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="AI Agents vs Workflows: A Decision Guide for CTOs">
-    <meta name="twitter:description" content="Agent or fixed workflow? A five-question scorecard plus a cost model: on one email-triage task a 6-turn agent cost 10x a 2-call workflow.">
-    <meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="../styles.css?v=20261125a">
-
-    <!-- Article Schema -->
-    <script type="application/ld+json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Agents vs Workflows: A Decision Guide for CTOs</title>
+<meta name="description" content="Agent or fixed workflow? A five-question scorecard plus a cost model: on one email-triage task a 6-turn agent cost 10x a 2-call workflow.">
+<meta name="keywords" content="ai agents vs workflows, when to use ai agents vs workflows, agents vs deterministic workflows, agentic vs deterministic workflow, ai agent decision framework, workflow vs agent cost">
+<meta name="author" content="Suyash Raj">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://rajsuyash.com/blog/ai-agents-vs-workflows-decision-guide.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajsuyash.com/blog/ai-agents-vs-workflows-decision-guide.html">
+<meta property="og:title" content="AI Agents vs Workflows: A Decision Guide for CTOs">
+<meta property="og:description" content="Agent or fixed workflow? A five-question scorecard plus a cost model: on one email-triage task a 6-turn agent cost 10x a 2-call workflow.">
+<meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
+<meta property="og:site_name" content="Suyash Raj">
+<meta property="article:published_time" content="2026-11-12">
+<meta property="article:author" content="Suyash Raj">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Agents vs Workflows: A Decision Guide for CTOs">
+<meta name="twitter:description" content="Agent or fixed workflow? A five-question scorecard plus a cost model: on one email-triage task a 6-turn agent cost 10x a 2-call workflow.">
+<meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
+<script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "Article",
@@ -62,9 +47,7 @@
         "image": "https://rajsuyash.com/og-image.jpg"
     }
     </script>
-
-    <!-- FAQPage Schema -->
-    <script type="application/ld+json">
+<script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -112,9 +95,7 @@
         ]
     }
     </script>
-
-    <!-- Breadcrumb Schema -->
-    <script type="application/ld+json">
+<script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
@@ -125,372 +106,98 @@
         ]
     }
     </script>
-
-    <style>
-        /* Blog Article Styles */
-        .article-hero {
-            padding: calc(var(--space-xl) + 4rem) var(--gutter) var(--space-lg);
-            text-align: center;
-        }
-
-        .article-hero-content {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .article-meta {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: var(--space-sm);
-            margin-bottom: var(--space-md);
-            flex-wrap: wrap;
-        }
-
-        .article-category {
-            font-size: 0.6875rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--color-paper);
-            background-color: var(--color-accent);
-            padding: 0.25rem 0.625rem;
-        }
-
-        .article-date {
-            font-size: 0.8125rem;
-            color: var(--color-muted);
-        }
-
-        .article-read-time {
-            font-size: 0.8125rem;
-            color: var(--color-muted);
-        }
-
-        .article-title {
-            font-family: var(--font-display);
-            font-size: clamp(2rem, 5vw, 3.5rem);
-            font-weight: 400;
-            line-height: 1.1;
-            margin-bottom: var(--space-sm);
-            color: var(--color-ink);
-        }
-
-        .article-subtitle {
-            font-size: 1.125rem;
-            color: var(--color-ink-soft);
-            line-height: 1.6;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        /* Article Body */
-        .article-body {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 var(--gutter) var(--space-xl);
-        }
-
-        .article-body h2 {
-            font-family: var(--font-display);
-            font-size: clamp(1.5rem, 3vw, 2rem);
-            font-weight: 400;
-            line-height: 1.2;
-            margin-top: var(--space-lg);
-            margin-bottom: var(--space-sm);
-            color: var(--color-ink);
-        }
-
-        .article-body h3 {
-            font-family: var(--font-display);
-            font-size: clamp(1.1rem, 2vw, 1.35rem);
-            font-weight: 400;
-            line-height: 1.3;
-            margin-top: var(--space-md);
-            margin-bottom: var(--space-xs);
-            color: var(--color-ink);
-        }
-
-        .article-body p {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink-soft);
-            margin-bottom: var(--space-sm);
-        }
-
-        .article-body ul,
-        .article-body ol {
-            margin-bottom: var(--space-sm);
-            padding-left: 1.5rem;
-        }
-
-        .article-body li {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink-soft);
-            margin-bottom: 0.5rem;
-        }
-
-        .article-body a {
-            color: var(--color-accent);
-            text-decoration: underline;
-            text-underline-offset: 3px;
-            transition: color var(--duration-fast);
-        }
-
-        .article-body a:hover {
-            color: var(--color-accent-soft);
-        }
-
-        .article-body strong {
-            color: var(--color-ink);
-            font-weight: 600;
-        }
-
-        /* Definition Block */
-        .definition-block {
-            background: var(--color-paper-warm);
-            padding: var(--space-md);
-            margin: var(--space-md) 0;
-            border-left: 3px solid var(--color-accent);
-        }
-
-        .definition-block p {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink);
-            margin-bottom: 0;
-        }
-
-        /* Comparison Table */
-        .comparison-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: var(--space-md) 0;
-            font-size: 0.9375rem;
-        }
-
-        .comparison-table th,
-        .comparison-table td {
-            padding: 0.75rem 1rem;
-            text-align: left;
-            border-bottom: 1px solid rgba(13, 13, 13, 0.1);
-        }
-
-        .comparison-table th {
-            font-weight: 600;
-            color: var(--color-ink);
-            background: var(--color-paper-warm);
-            font-size: 0.8125rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .comparison-table td {
-            color: var(--color-ink-soft);
-            line-height: 1.5;
-        }
-
-        .comparison-table tbody tr:hover {
-            background: var(--color-paper-warm);
-        }
-
-        /* FAQ Section */
-        .article-faq {
-            margin-top: var(--space-lg);
-        }
-
-        .faq-item {
-            border-bottom: 1px solid rgba(13, 13, 13, 0.1);
-            padding: var(--space-sm) 0;
-        }
-
-        .faq-item h3 {
-            margin-top: 0 !important;
-            color: var(--color-ink);
-        }
-
-        .faq-item p {
-            color: var(--color-ink-soft);
-        }
-
-        /* Author Byline */
-        .article-author {
-            display: flex;
-            align-items: center;
-            gap: var(--space-sm);
-            padding: var(--space-md) 0;
-            margin-top: var(--space-lg);
-            border-top: 1px solid rgba(13, 13, 13, 0.1);
-        }
-
-        .author-avatar {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-
-        .author-info {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .author-name {
-            font-weight: 600;
-            font-size: 1rem;
-            color: var(--color-ink);
-        }
-
-        .author-bio {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-        }
-
-        /* Related Posts */
-        .related-posts {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 var(--gutter) var(--space-lg);
-        }
-
-        .related-posts h2 {
-            font-family: var(--font-display);
-            font-size: 1.5rem;
-            font-weight: 400;
-            margin-bottom: var(--space-md);
-        }
-
-        .related-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: var(--space-sm);
-        }
-
-        .related-card {
-            background: var(--color-paper-warm);
-            padding: var(--space-sm) var(--space-md);
-            display: block;
-            transition: transform var(--duration-fast) var(--ease-out-expo);
-        }
-
-        .related-card:hover {
-            transform: translateY(-2px);
-        }
-
-        .related-card-title {
-            font-family: var(--font-display);
-            font-size: 1.1rem;
-            font-weight: 400;
-            line-height: 1.3;
-            color: var(--color-ink);
-            margin-bottom: 0.25rem;
-        }
-
-        .related-card-excerpt {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-            line-height: 1.5;
-        }
-
-        /* Code Block */
-        .article-body pre {
-            background: var(--color-paper-warm);
-            border-left: 3px solid var(--color-accent);
-            padding: var(--space-md);
-            overflow-x: auto;
-            margin: var(--space-md) 0;
-            font-size: 0.875rem;
-            line-height: 1.6;
-        }
-
-        .article-body code {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 0.875em;
-            background: rgba(13, 13, 13, 0.07);
-            padding: 0.1em 0.35em;
-        }
-
-        .article-body pre code {
-            background: none;
-            padding: 0;
-            font-size: inherit;
-        }
-
-        /* Responsive */
-        @media (max-width: 600px) {
-            .comparison-table {
-                font-size: 0.8125rem;
-            }
-
-            .comparison-table th,
-            .comparison-table td {
-                padding: 0.5rem 0.625rem;
-            }
-
-            .related-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="../scrollcraft.css?v=8">
+<link rel="stylesheet" href="../site.css?v=8">
+<link rel="stylesheet" href="blog.css?v=8">
 </head>
-<body>
-    <!-- Noise Texture Overlay -->
-    <div class="noise-overlay" aria-hidden="true"></div>
+<body class="blog post">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="nav__mark" href="/">Suyash Raj <span class="nav__folio is-on" aria-hidden="true">Writing</span></a>
+    <ul class="nav__links">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <a class="btn btn--sm" href="/qualify.html">Book a call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<div class="menu" id="site-menu" hidden>
+  <nav class="menu__in" aria-label="Site">
+    <ul class="menu__list">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href="/qualify.html">Book a call</a>
+      <a class="trust trust--menu" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+    </div>
+  </nav>
+</div>
+<main id="main">
+  <header class="post-header" data-sc-act="flow">
+    <div class="post-header__in">
+      <p class="post-crumbs"><a href="/blog">Writing</a><span aria-hidden="true">/</span><span>AI Agents</span></p>
+      <h1 class="display post-header__title">AI Agents vs Workflows: A Decision Guide for CTOs</h1>
+      <p class="post-header__dek">A five-question scorecard and a cost model you can rerun. Start with a workflow, add model calls where rules fail, and give an agent only the residue.</p>
+      <p class="post-byline"><span class="post-byline__name">Suyash Raj</span><span>November 12, 2026</span><span>18 min read</span><span class="post-byline__topic">AI agents</span></p>
+    </div>
+  </header>
 
-    <!-- Navigation -->
-    <header class="site-header">
-        <nav class="nav">
-            <a href="/" class="wordmark">Suyash<span class="wordmark-accent">.</span></a>
-
-            <div class="nav-actions">
-                <a href="/" class="nav-link">Home</a>
-                <a href="/consulting.html" class="nav-link">Consulting</a>
-                <a href="/ai-agents.html" class="nav-link">AI Agents</a>
-                <a href="/n8n-automation.html" class="nav-link">N8N</a>
-                <a href="/blog/" class="nav-link">Blog</a>
-                <a href="/about.html" class="nav-link">About</a>
-                <a href="/qualify.html" class="btn-outline">Let's Talk</a>
-            </div>
-
-            <button class="nav-toggle" aria-label="Menu">
-                <span></span>
-            </button>
-        </nav>
-    </header>
-
-    <!-- Article Hero -->
-    <section class="article-hero">
-        <div class="article-hero-content">
-            <div class="article-meta reveal" style="--delay: 0">
-                <span class="article-category">AI Agents</span>
-                <span class="article-date">November 12, 2026</span>
-                <span class="article-read-time">17 min read</span>
-            </div>
-            <h1 class="article-title reveal" style="--delay: 1">AI Agents vs Workflows: A Decision Guide for CTOs</h1>
-            <p class="article-subtitle reveal" style="--delay: 2">A five-question scorecard and a cost model you can rerun. Start with a workflow, add model calls where rules fail, and give an agent only the residue.</p>
-        </div>
-    </section>
-
-    <!-- Article Body -->
-    <article class="article-body">
-
-        <!-- CONTENT GOES HERE -->
+  <div class="post-layout" data-sc-act="flow">
+    <nav class="post-toc" aria-label="On this page">
+      <details class="post-toc__details" id="toc" open>
+        <summary class="post-toc__summary">On this page</summary>
+        <ol class="post-toc__list">
+            <li><a href="#1-the-decision">1. The decision</a></li>
+            <li><a href="#2-why-this-is-contested-not-settled">2. Why this is contested, not settled</a></li>
+            <li><a href="#3-the-options">3. The options</a></li>
+            <li><a href="#4-architecture-implications">4. Architecture implications</a></li>
+            <li><a href="#5-cost-the-model-the-assumptions-and-the-output">5. Cost: the model, the assumptions and the output</a></li>
+            <li><a href="#6-reliability-why-step-count-and-checkpoints-matter">6. Reliability: why step count and checkpoints matter</a></li>
+            <li><a href="#7-security-audit-and-compliance">7. Security, audit and compliance</a></li>
+            <li><a href="#8-operational-complexity">8. Operational complexity</a></li>
+            <li><a href="#9-scale-where-the-answer-flips">9. Scale: where the answer flips</a></li>
+            <li><a href="#10-decision-matrix-and-scorecard">10. Decision matrix and scorecard</a></li>
+            <li><a href="#11-recommendation-by-scenario">11. Recommendation by scenario</a></li>
+            <li><a href="#12-migration-path">12. Migration path</a></li>
+            <li><a href="#13-what-i-did-not-measure">13. What I did not measure</a></li>
+            <li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li>
+            <li><a href="#ready-to-get-started">Ready to Get Started?</a></li>
+        </ol>
+      </details>
+    </nav>
+    <article class="post-body" id="article">
+<!-- CONTENT GOES HERE -->
 <div class="definition-block">
 <p><strong>Short answer:</strong> start with a fixed workflow. Add a model call only at the steps where a rule cannot do the job, and move to an agent only when you cannot write the steps down before you see the input. On one email-triage task I priced a 2-call workflow at $0.0077 per run and a 6-turn tool-using agent at $0.0777, about 10 times more, at Anthropic's list prices on 12 November 2026. That is an estimate from a script, not a production bill. The script is below so you can change every assumption.</p>
 </div>
 
 <p><strong>Updated November 2026.</strong> I wrote and ran the cost model on 12 November 2026 with Python 3.12.3 on Ubuntu 24.04 (4 vCPUs, 7.6 GB RAM). Token prices come from Anthropic's pricing page, which I read the same day. The workflow and agent definitions come from Anthropic's "Building effective agents" post (19 December 2024). The adoption figures come from Gartner (25 June 2025) and Menlo Ventures (9 December 2025). I did not run a live agent for this post, so every cost and reliability number here is labelled as an estimate or as arithmetic.</p>
 
-<h2>1. The decision</h2>
+<h2 id="1-the-decision">1. The decision</h2>
 <p>The question a CTO actually asks is: "Does this task need an agent, or can a workflow with a few model calls do it?" The CTO owns the architecture, but the product owner who carries the cost of a wrong action should sign off on the answer. Three things usually force the question. A demo shows an agent doing something a workflow could do. A usage bill arrives and nobody can say which feature caused it. Or a reviewer asks "why did it do that?" and the only answer is the transcript.</p>
 
-<h2>2. Why this is contested, not settled</h2>
+<h2 id="2-why-this-is-contested-not-settled">2. Why this is contested, not settled</h2>
 <p>The vocabulary first, because teams use "agent" for both. <strong>Fact</strong>, per Anthropic: "Workflows are systems where LLMs and tools are orchestrated through predefined code paths. Agents, on the other hand, are systems where LLMs dynamically direct their own processes and tool usage, maintaining control over how they accomplish tasks." The same post says agents "trade latency and cost for better task performance" and tells you to consider "when this tradeoff makes sense." Source: <a href="https://www.anthropic.com/engineering/building-effective-agents" rel="noopener">Building effective agents</a>, 19 December 2024.</p>
 <p>Two outside data points show the market is still sorting this out, and they measure different things, so do not add them together.</p>
 <ul>
@@ -499,38 +206,38 @@
 </ul>
 <p>Read together: most production AI today is a workflow, and a large share of the agent projects that were started are expected to be stopped on cost, value or risk grounds. That does not say agents are a mistake. It says the default should be the cheaper, more predictable thing, with a reason written down for anything more autonomous.</p>
 
-<h2>3. The options</h2>
+<h2 id="3-the-options">3. The options</h2>
 <p>There are four real options. "Keep the manual process" is a fifth, and for low-volume tasks with expensive mistakes it is sometimes correct.</p>
-<div style="overflow-x:auto"><table class="comparison-table">
+<div style="overflow-x:auto"><div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
 <thead><tr><th>Option</th><th>What it commits you to</th><th>Typical shape</th></tr></thead>
 <tbody>
-<tr><td>A. Deterministic workflow</td><td>You write every rule. No model in the path.</td><td>Parse, validate, map fields, post to an API</td></tr>
-<tr><td>B. Workflow with model steps</td><td>The path is fixed in code. A model does language work inside named steps (classify, extract, draft). Anthropic's workflow patterns include prompt chaining, routing, parallelization and orchestrator-workers.</td><td>Classify an email, look up the order in code, draft a reply, update the ticket</td></tr>
-<tr><td>C. Bounded agent inside a workflow</td><td>One step lets a model choose tools in a loop, with a turn cap, a token cap and no write access without approval.</td><td>"Find why this order is stuck" as a read-only investigation step</td></tr>
-<tr><td>D. Open agent</td><td>The model plans the whole task and acts on it. You need a sandbox, evals and a spend limit before launch.</td><td>Multi-file code changes, open-ended research</td></tr>
+<tr><td data-label="Option">A. Deterministic workflow</td><td data-label="What it commits you to">You write every rule. No model in the path.</td><td data-label="Typical shape">Parse, validate, map fields, post to an API</td></tr>
+<tr><td data-label="Option">B. Workflow with model steps</td><td data-label="What it commits you to">The path is fixed in code. A model does language work inside named steps (classify, extract, draft). Anthropic's workflow patterns include prompt chaining, routing, parallelization and orchestrator-workers.</td><td data-label="Typical shape">Classify an email, look up the order in code, draft a reply, update the ticket</td></tr>
+<tr><td data-label="Option">C. Bounded agent inside a workflow</td><td data-label="What it commits you to">One step lets a model choose tools in a loop, with a turn cap, a token cap and no write access without approval.</td><td data-label="Typical shape">"Find why this order is stuck" as a read-only investigation step</td></tr>
+<tr><td data-label="Option">D. Open agent</td><td data-label="What it commits you to">The model plans the whole task and acts on it. You need a sandbox, evals and a spend limit before launch.</td><td data-label="Typical shape">Multi-file code changes, open-ended research</td></tr>
 </tbody>
-</table></div>
+</table></div></div>
 
-<h2>4. Architecture implications</h2>
+<h2 id="4-architecture-implications">4. Architecture implications</h2>
 <p>What you build differs more than the model call does. For a workflow you build an explicit state machine: a schema check at every step boundary, a retry policy per step, and fixed places to put a human approval. For an agent you build the tool layer, the credentials each tool runs with, a turn and token budget, trace logging that a reviewer can read, and an eval set that tells you whether last week's prompt change made things worse.</p>
 <p>The approval point deserves its own sentence, because it is where the two designs differ most. In a workflow the approval node is a step, so it runs every time. In an agent, "ask before writing" is something the model has to choose to do. In my <a href="/blog/ai-agent-approval-gate-placement.html">approval-gate lab on Postgres</a>, a policy written in the prompt stopped none of the 5 harmful tool calls once the model emitted them, while a broker and scoped database grants stopped all five. If you pick an agent, the gate belongs in the layer the agent cannot talk to. If the work runs for hours or days, also read my note on <a href="/blog/durable-execution-voice-agent-campaigns.html">durable execution</a>, because a loop that dies mid-run needs somewhere to resume from.</p>
 
-<h2>5. Cost: the model, the assumptions and the output</h2>
+<h2 id="5-cost-the-model-the-assumptions-and-the-output">5. Cost: the model, the assumptions and the output</h2>
 <p>I picked one task and priced it both ways: triage one inbound support email. Classify it, look up the order, draft a reply, update the ticket. The workflow makes 2 model calls and does the lookup and the ticket update in code. The agent is one model in a loop with 4 tools, and it re-sends the whole conversation on every turn, because that is how a tool-calling loop works.</p>
 <p><strong>Assumptions (all mine, not measured on a live system).</strong> Change them to match your task.</p>
-<div style="overflow-x:auto"><table class="comparison-table">
+<div style="overflow-x:auto"><div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
 <thead><tr><th>Input</th><th>Value</th><th>Basis</th></tr></thead>
 <tbody>
-<tr><td>Email plus instructions</td><td>1,200 tokens</td><td>Assumption</td></tr>
-<tr><td>Agent system prompt and 4 tool definitions</td><td>2,500 tokens</td><td>Assumption</td></tr>
-<tr><td>Agent output per turn</td><td>220 tokens</td><td>Assumption</td></tr>
-<tr><td>Each tool result added to history</td><td>450 tokens</td><td>Assumption</td></tr>
-<tr><td>Workflow call 1 (classify and extract)</td><td>1,200 in, 150 out, Claude Haiku 5.5</td><td>Assumption</td></tr>
-<tr><td>Workflow call 2 (draft reply)</td><td>2,000 in, 350 out, Claude Sonnet 5.5</td><td>Assumption</td></tr>
-<tr><td>Claude Sonnet 5.5 price</td><td>$2 in, $10 out, $0.10 cache read, per million tokens</td><td>Fact, Anthropic pricing page, read 12 Nov 2026</td></tr>
-<tr><td>Claude Haiku 5.5 price (prompts up to 100,000 tokens)</td><td>$0.10 in, $0.50 out, $0.01 cache read, per million tokens</td><td>Fact, same page and date</td></tr>
+<tr><td data-label="Input">Email plus instructions</td><td data-label="Value">1,200 tokens</td><td data-label="Basis">Assumption</td></tr>
+<tr><td data-label="Input">Agent system prompt and 4 tool definitions</td><td data-label="Value">2,500 tokens</td><td data-label="Basis">Assumption</td></tr>
+<tr><td data-label="Input">Agent output per turn</td><td data-label="Value">220 tokens</td><td data-label="Basis">Assumption</td></tr>
+<tr><td data-label="Input">Each tool result added to history</td><td data-label="Value">450 tokens</td><td data-label="Basis">Assumption</td></tr>
+<tr><td data-label="Input">Workflow call 1 (classify and extract)</td><td data-label="Value">1,200 in, 150 out, Claude Haiku 5.5</td><td data-label="Basis">Assumption</td></tr>
+<tr><td data-label="Input">Workflow call 2 (draft reply)</td><td data-label="Value">2,000 in, 350 out, Claude Sonnet 5.5</td><td data-label="Basis">Assumption</td></tr>
+<tr><td data-label="Input">Claude Sonnet 5.5 price</td><td data-label="Value">$2 in, $10 out, $0.10 cache read, per million tokens</td><td data-label="Basis">Fact, Anthropic pricing page, read 12 Nov 2026</td></tr>
+<tr><td data-label="Input">Claude Haiku 5.5 price (prompts up to 100,000 tokens)</td><td data-label="Value">$0.10 in, $0.50 out, $0.01 cache read, per million tokens</td><td data-label="Basis">Fact, same page and date</td></tr>
 </tbody>
-</table></div>
+</table></div></div>
 <p>Pricing source: <a href="https://platform.claude.com/docs/en/about-claude/pricing" rel="noopener">platform.claude.com/docs/en/about-claude/pricing</a>. List prices change, so re-read the page before you reuse the numbers.</p>
 <p>Here is the script exactly as I ran it:</p>
 <pre><code># Cost and reliability model: fixed workflow vs tool-loop agent, same task.
@@ -658,34 +365,34 @@ change code across a large repository    -&gt; bounded agent inside a workflow, 
 <p><strong>The dollar gap is small at low volume.</strong> At 1,000 runs a month the 6-turn agent costs about $70 more than the workflow. At 100,000 runs it is about $7,000 more, and at a million it is about $70,000. If you process a few hundred items a month, cost is not your argument for a workflow. Reliability, latency and audit are. The number of sequential model calls is a count, not an estimate: 2 for the workflow, 6 or more for the agent, and each one adds waiting time.</p>
 <p><strong>What this does not show.</strong> It does not show which design gets more tasks right. A workflow that misclassifies one email in ten is cheaper and worse. I have no success-rate data for this task, and I am not going to invent any. The next section covers why the structure still matters.</p>
 
-<h2>6. Reliability: why step count and checkpoints matter</h2>
+<h2 id="6-reliability-why-step-count-and-checkpoints-matter">6. Reliability: why step count and checkpoints matter</h2>
 <p>The table in the output is plain arithmetic: if each of n steps succeeds independently with probability p, the whole chain succeeds with probability p to the power n. At p = 0.95 an 8-step chain succeeds 66.3% of the time. At p = 0.99 a 12-step chain succeeds 88.6% of the time. Real failures are not independent, because one bad retrieval poisons the next five steps, so treat the table as a way to see the shape, not as a forecast for your system.</p>
 <p>Anthropic's own caution points the same way: "The autonomous nature of agents means higher costs, and the potential for compounding errors. We recommend extensive testing in sandboxed environments, along with the appropriate guardrails."</p>
 <p>The structural point is the one I would keep. A workflow has a fixed number of steps and named boundaries between them, so you can put a schema check, a retry or a human review at each boundary and measure each step's own failure rate. An agent has a variable number of steps per run and the boundaries are whatever the model decides they are. You can still add checks, but you are adding them around a path you did not write. My <a href="/blog/ai-agent-evals-builders.html">post on evaluating an agent before deployment</a> covers the release gate you need once you accept that.</p>
 
-<h2>7. Security, audit and compliance</h2>
+<h2 id="7-security-audit-and-compliance">7. Security, audit and compliance</h2>
 <p>Three questions matter more than any single regulation name. Can a reviewer reproduce why the system did what it did? Can a wrong action be undone? Does any single step combine untrusted input with write access? A workflow answers the first by construction: the same input takes the same path, and the model calls are recorded steps. An agent answers it only through its logs, and two runs on the same input can take different paths.</p>
 <p>I did not research jurisdiction-specific AI regulation for this post, and I am not giving legal advice. If your task falls under sector rules, ask your counsel which of them require reproducibility or human review. If they do, that requirement alone often decides the question for you, before any cost math.</p>
 
-<h2>8. Operational complexity</h2>
+<h2 id="8-operational-complexity">8. Operational complexity</h2>
 <p>After launch, a workflow costs you maintenance when an upstream API or a model version changes. An agent costs you that and also ongoing review: reading traces, tuning the tool descriptions, and re-running evals after each change, because a small wording change can alter which tools the model picks. Put a hard turn cap and a per-run spend cap in front of every agent. Without them, one confused run is your most expensive run.</p>
 
-<h2>9. Scale: where the answer flips</h2>
+<h2 id="9-scale-where-the-answer-flips">9. Scale: where the answer flips</h2>
 <p>Three things move the recommendation as you grow. <strong>Volume:</strong> at a few hundred runs a month the cost gap is noise; at hundreds of thousands it is a line item, as the monthly table above shows, and a line item that large raises the separate question of whether to <a href="/blog/self-hosted-llm-vs-api-break-even-cost-model.html">self-host the model or keep paying per token</a>. <strong>Input variety:</strong> if your inputs start falling outside the shapes your workflow handles, the share of runs that end in "other" rises, and that residue is the legitimate place for an agent. <strong>Error cost:</strong> as an agent gains write access, the approval gate and the audit trail stop being optional.</p>
 
-<h2>10. Decision matrix and scorecard</h2>
+<h2 id="10-decision-matrix-and-scorecard">10. Decision matrix and scorecard</h2>
 <p>I rated the four options on six dimensions. The reasons come first, so the table is not a bare list of opinions. Cost per run follows the model above: more model calls and a growing history mean more tokens. Reproducibility follows from whether the path is fixed in code. "Handles unseen inputs" is the one dimension where agents win outright, because a model can improvise where a rule cannot. Build effort counts the harness around the model (tool layer, caps, evals), which is why option C and D rate higher than B even though B has more rules to write. Every rating is my judgment (<strong>Recommendation</strong>), not a measurement.</p>
-<div style="overflow-x:auto"><table class="comparison-table">
+<div style="overflow-x:auto"><div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
 <thead><tr><th>Dimension</th><th>A. Deterministic</th><th>B. Workflow with model steps</th><th>C. Bounded agent in workflow</th><th>D. Open agent</th></tr></thead>
 <tbody>
-<tr><td>Cost per run</td><td>Lowest</td><td>Low</td><td>Medium to high</td><td>High, and variable</td></tr>
-<tr><td>Sequential model calls</td><td>0</td><td>Fixed, small</td><td>Fixed outside the loop, variable inside</td><td>Variable</td></tr>
-<tr><td>Reproducible and auditable</td><td>High</td><td>High</td><td>Medium</td><td>Low</td></tr>
-<tr><td>Handles unseen inputs</td><td>Low</td><td>Medium</td><td>Medium to high</td><td>High</td></tr>
-<tr><td>Build and harness effort</td><td>Medium (many rules)</td><td>Medium</td><td>High</td><td>Highest</td></tr>
-<tr><td>Worst-case failure</td><td>Rule gap, visible</td><td>Bad classification, caught by validators</td><td>Wasted loop, capped</td><td>Wrong action taken, needs a sandbox</td></tr>
+<tr><td data-label="Dimension">Cost per run</td><td data-label="A. Deterministic">Lowest</td><td data-label="B. Workflow with model steps">Low</td><td data-label="C. Bounded agent in workflow">Medium to high</td><td data-label="D. Open agent">High, and variable</td></tr>
+<tr><td data-label="Dimension">Sequential model calls</td><td data-label="A. Deterministic">0</td><td data-label="B. Workflow with model steps">Fixed, small</td><td data-label="C. Bounded agent in workflow">Fixed outside the loop, variable inside</td><td data-label="D. Open agent">Variable</td></tr>
+<tr><td data-label="Dimension">Reproducible and auditable</td><td data-label="A. Deterministic">High</td><td data-label="B. Workflow with model steps">High</td><td data-label="C. Bounded agent in workflow">Medium</td><td data-label="D. Open agent">Low</td></tr>
+<tr><td data-label="Dimension">Handles unseen inputs</td><td data-label="A. Deterministic">Low</td><td data-label="B. Workflow with model steps">Medium</td><td data-label="C. Bounded agent in workflow">Medium to high</td><td data-label="D. Open agent">High</td></tr>
+<tr><td data-label="Dimension">Build and harness effort</td><td data-label="A. Deterministic">Medium (many rules)</td><td data-label="B. Workflow with model steps">Medium</td><td data-label="C. Bounded agent in workflow">High</td><td data-label="D. Open agent">Highest</td></tr>
+<tr><td data-label="Dimension">Worst-case failure</td><td data-label="A. Deterministic">Rule gap, visible</td><td data-label="B. Workflow with model steps">Bad classification, caught by validators</td><td data-label="C. Bounded agent in workflow">Wasted loop, capped</td><td data-label="D. Open agent">Wrong action taken, needs a sandbox</td></tr>
 </tbody>
-</table></div>
+</table></div></div>
 
 <p>To make the matrix usable, I wrote it as five yes or no questions. This is the scorecard from the same script. It is a rule of thumb I wrote, not a validated instrument, and the four example tasks are generic illustrations, not client work.</p>
 <ol>
@@ -705,7 +412,7 @@ change code across a large repository    -&gt; bounded agent inside a workflow, 
           no  -&gt; D. agent in a sandbox, with evals and a spend cap</code></pre>
 <p>One caution on the scorecard: it routes irreversible actions toward more structure, not less, on purpose. Reversibility is the factor I would weigh above cost.</p>
 
-<h2>11. Recommendation by scenario</h2>
+<h2 id="11-recommendation-by-scenario">11. Recommendation by scenario</h2>
 <ul>
 <li><strong>High-volume document or form processing with stable formats:</strong> option A, with a model step only for fields a rule cannot read. What flips it: a new document layout every week.</li>
 <li><strong>Customer messages that need a classification and a drafted reply:</strong> option B. Keep the lookup and the write in code and put a person or a validator between the draft and the send. What flips it: more than a small share of messages end up in "other".</li>
@@ -713,7 +420,7 @@ change code across a large repository    -&gt; bounded agent inside a workflow, 
 <li><strong>Code or data changes across many files:</strong> option D in a sandbox, with a human merge step. What flips it: a deterministic codemod that already covers the change.</li>
 </ul>
 
-<h2>12. Migration path</h2>
+<h2 id="12-migration-path">12. Migration path</h2>
 <ol>
 <li>Write the workflow version first, even if you expect to replace it. It becomes your baseline for cost, latency and accuracy.</li>
 <li>Build an eval set of real inputs with reviewed expected outputs before you add autonomy. Without it you cannot tell an improvement from a regression.</li>
@@ -723,7 +430,7 @@ change code across a large repository    -&gt; bounded agent inside a workflow, 
 </ol>
 <p>If you want a second opinion on a specific task, I do this kind of architecture review as part of my <a href="/consulting.html">consulting work</a>, and the <a href="/ai-agents.html">AI agents page</a> describes what I build.</p>
 
-<h2>13. What I did not measure</h2>
+<h2 id="13-what-i-did-not-measure">13. What I did not measure</h2>
 <ul>
 <li>I did not run a live agent or workflow, so I have no task success rates, latencies or real token counts.</li>
 <li>The token sizes and turn counts are assumptions. Real tool results can be much larger than 450 tokens, which would widen the gap.</li>
@@ -735,7 +442,7 @@ change code across a large repository    -&gt; bounded agent inside a workflow, 
 
         <!-- FAQ Section -->
         <div class="article-faq">
-            <h2>Frequently Asked Questions</h2>
+            <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
 
             <div class="faq-item">
                 <h3>When should I use an AI agent instead of a workflow?</h3>
@@ -765,82 +472,66 @@ change code across a large repository    -&gt; bounded agent inside a workflow, 
         </div>
 
         <!-- CTA in article -->
-        <h2>Ready to Get Started?</h2>
+        <h2 id="ready-to-get-started">Ready to Get Started?</h2>
         <p>Book a free 30-minute discovery call. We'll identify your biggest opportunities and show you exactly what AI automation can do for your business.</p>
         <p><a href="/qualify.html" class="btn-primary" style="display: inline-block; margin-top: var(--space-xs);">Book a Free Discovery Call</a></p>
 
-        <!-- Author Byline -->
-        <div class="article-author">
-            <img src="/avatar.png" alt="Suyash Raj" class="author-avatar" width="56" height="56">
-            <div class="author-info">
-                <span class="author-name"><a href="/about.html">Suyash Raj</a></span>
-                <span class="author-bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</span>
-            </div>
+      <aside class="post-author" aria-label="About the author">
+        <div class="post-author__mark" aria-hidden="true"><svg viewBox="0 0 96 80"><rect x="10" y="37" width="2.4" height="6" rx="1.2"/><rect x="15" y="29" width="2.4" height="22" rx="1.2"/><rect x="20" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="25" y="33.5" width="2.4" height="13" rx="1.2"/><rect x="30" y="29.5" width="2.4" height="21" rx="1.2"/><rect x="35" y="28" width="2.4" height="24" rx="1.2"/><rect x="40" y="34" width="2.4" height="12" rx="1.2"/><rect x="45" y="37" width="2.4" height="6" rx="1.2"/><rect x="50" y="33" width="2.4" height="14" rx="1.2"/><rect x="55" y="30.5" width="2.4" height="19" rx="1.2"/><rect x="60" y="36" width="2.4" height="8" rx="1.2"/><rect x="65" y="26" width="2.4" height="28" rx="1.2"/><rect x="70" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="75" y="34.5" width="2.4" height="11" rx="1.2"/><rect x="80" y="32" width="2.4" height="16" rx="1.2"/><path d="M84 40h6"/></svg></div>
+        <div class="post-author__text">
+          <p class="post-author__name"><a href="/about.html">Suyash Raj</a></p>
+          <p class="post-author__bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</p>
+          <p class="post-author__trust"><a class="trust" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a></p>
         </div>
-
+      </aside>
     </article>
+  </div>
 
-    <!-- Related Posts -->
-    <section class="related-posts">
-        <h2>Related Posts</h2>
-        <div class="related-grid">
-            <a href="/blog/ai-agent-approval-gate-placement.html" class="related-card">
-                <h3 class="related-card-title">AI Agent Approval Gate: Where It Must Live (Tested)</h3>
-                <p class="related-card-excerpt">Where the human approval step has to sit once you give an agent write access.</p>
-            </a>
-            <a href="/blog/ai-agent-evals-builders.html" class="related-card">
-                <h3 class="related-card-title">How to Evaluate an AI Agent Before Deployment: 5 Metrics</h3>
-                <p class="related-card-excerpt">The release gate you need before an agent replaces a workflow step.</p>
-            </a>
-            <a href="/blog/agentic-ai-enterprise-2027.html" class="related-card">
-                <h3 class="related-card-title">Agentic AI in the Enterprise: A Grounded 2027 Outlook</h3>
-                <p class="related-card-excerpt">What the adoption data supports and what it does not.</p>
-            </a>
-        </div>
-    </section>
+  <section class="post-related" aria-labelledby="related-h" data-sc-act="flow">
+    <div class="post-related__in">
+      <h2 class="display post-related__h" id="related-h">Related posts</h2>
+      <div class="post-related__grid">
+        <a class="post-related__card" href="/blog/ai-agent-approval-gate-placement.html"><span class="post-related__title">AI Agent Approval Gate: Where It Must Live (Tested)</span><span class="post-related__dek">Where the human approval step has to sit once you give an agent write access.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/ai-agent-evals-builders.html"><span class="post-related__title">How to Evaluate an AI Agent Before Deployment: 5 Metrics</span><span class="post-related__dek">The release gate you need before an agent replaces a workflow step.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/agentic-ai-enterprise-2027.html"><span class="post-related__title">Agentic AI in the Enterprise: A Grounded 2027 Outlook</span><span class="post-related__dek">What the adoption data supports and what it does not.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      </div>
+    </div>
+  </section>
 
-    <!-- CTA Section -->
-    <section id="book" class="section-cta">
-        <div class="cta-content">
-            <h2 class="cta-headline reveal">
-                <span class="line">Ready to</span>
-                <span class="line">automate?</span>
-            </h2>
-            <p class="cta-description reveal" style="--delay: 1">
-                Book a free 30-minute discovery call. We'll identify your biggest time drains
-                and show you exactly what AI automation can do for your business.
-            </p>
-            <div class="cta-actions reveal" style="--delay: 2">
-                <a href="/qualify.html" class="btn-primary btn-large">Book Your Call</a>
-            </div>
-            <p class="cta-note reveal" style="--delay: 3">Free. No obligation. No pressure.</p>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="site-footer">
-        <div class="footer-content">
-            <div class="footer-brand">
-                <span class="wordmark">Suyash<span class="wordmark-accent">.</span></span>
-                <p>Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a></p>
-            </div>
-
-            <div class="footer-contact">
-                <a href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
-                <div class="footer-social">
-                    <a href="/faq.html">FAQ</a>
-                    <a href="/blog/">Blog</a>
-                    <a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a>
-                    <a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer-bottom">
-            <p>&copy; 2026 Suyash Raj. Designed with conviction.</p>
-        </div>
+  <section class="endband" data-sc-act="flow">
+    <div class="endband__in">
+      <div>
+        <h2 class="display endband__title">Got something worth building?</h2>
+        <p class="endband__line">Thirty minutes, no deck. Tell me what you are trying to automate and I will tell you whether it is worth doing, who should do it, and roughly what it costs.</p>
+      </div>
+      <div class="endband__act">
+        <a class="btn btn--light" href="/qualify.html">Book a call <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="link link--light" href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
+        <a class="trust trust--light" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+      </div>
+    </div>
+    <footer class="foot">
+      <span class="foot__mark">Suyash Raj</span>
+      <ul>
+        <li><a href="/consulting.html">Consulting</a></li>
+        <li><a href="/ai-agents.html">AI Agents</a></li>
+        <li><a href="/n8n-automation.html">n8n Automation</a></li>
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://rajsuyash.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a></li>
+        <li><a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></li>
+      </ul>
+      <span>© 2026 Suyash Raj</span>
     </footer>
-
-    <script src="../script.js"></script>
+  </section>
+</main>
+<script src="../site.js?v=8"></script>
+<script src="../scrollcraft.js?v=8"></script>
+<script>window.SC = ScrollCraft.mount(document.body);</script>
+<script src="blog.js?v=8"></script>
 </body>
 </html>

@@ -1,42 +1,27 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Primary SEO Meta Tags -->
-    <title>n8n OpenAI and Claude Integration: Setup and 6 Workflows</title>
-    <meta name="description" content="The native OpenAI node and the HTTP Request route to Anthropic Claude: API keys, prompt design, output parsing, and 6 workflows to build.">
-    <meta name="keywords" content="n8n openai integration, n8n claude integration, n8n ai workflow, n8n gpt automation, n8n ai node tutorial, best AI automation agency for small businesses">
-    <meta name="author" content="Suyash Raj">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://rajsuyash.com/blog/n8n-openai-claude-integration.html">
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="article">
-    <meta property="og:url" content="https://rajsuyash.com/blog/n8n-openai-claude-integration.html">
-    <meta property="og:title" content="n8n OpenAI and Claude Integration: Setup and 6 Workflows">
-    <meta property="og:description" content="The native OpenAI node and the HTTP Request route to Anthropic Claude: API keys, prompt design, output parsing, and 6 workflows to build.">
-    <meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
-    <meta property="og:site_name" content="Suyash Raj">
-    <meta property="article:published_time" content="2026-04-27">
-    <meta property="article:author" content="Suyash Raj">
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="n8n OpenAI and Claude Integration: Setup and 6 Workflows">
-    <meta name="twitter:description" content="The native OpenAI node and the HTTP Request route to Anthropic Claude: API keys, prompt design, output parsing, and 6 workflows to build.">
-    <meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="../styles.css?v=20261125a">
-
-    <!-- Article Schema -->
-    <script type="application/ld+json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>n8n OpenAI and Claude Integration: Setup and 6 Workflows</title>
+<meta name="description" content="The native OpenAI node and the HTTP Request route to Anthropic Claude: API keys, prompt design, output parsing, and 6 workflows to build.">
+<meta name="keywords" content="n8n openai integration, n8n claude integration, n8n ai workflow, n8n gpt automation, n8n ai node tutorial, best AI automation agency for small businesses">
+<meta name="author" content="Suyash Raj">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://rajsuyash.com/blog/n8n-openai-claude-integration.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajsuyash.com/blog/n8n-openai-claude-integration.html">
+<meta property="og:title" content="n8n OpenAI and Claude Integration: Setup and 6 Workflows">
+<meta property="og:description" content="The native OpenAI node and the HTTP Request route to Anthropic Claude: API keys, prompt design, output parsing, and 6 workflows to build.">
+<meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
+<meta property="og:site_name" content="Suyash Raj">
+<meta property="article:published_time" content="2026-04-27">
+<meta property="article:author" content="Suyash Raj">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="n8n OpenAI and Claude Integration: Setup and 6 Workflows">
+<meta name="twitter:description" content="The native OpenAI node and the HTTP Request route to Anthropic Claude: API keys, prompt design, output parsing, and 6 workflows to build.">
+<meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
+<script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "Article",
@@ -62,9 +47,7 @@
             "image": "https://rajsuyash.com/og-image.jpg"
         }
     </script>
-
-    <!-- FAQPage Schema -->
-    <script type="application/ld+json">
+<script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "FAQPage",
@@ -120,9 +103,7 @@
             ]
         }
     </script>
-
-    <!-- Breadcrumb Schema -->
-    <script type="application/ld+json">
+<script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
@@ -148,344 +129,90 @@
             ]
         }
     </script>
-
-    <style>
-        /* Blog Article Styles */
-        .article-hero {
-            padding: calc(var(--space-xl) + 4rem) var(--gutter) var(--space-lg);
-            text-align: center;
-        }
-
-        .article-hero-content {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .article-meta {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: var(--space-sm);
-            margin-bottom: var(--space-md);
-            flex-wrap: wrap;
-        }
-
-        .article-category {
-            font-size: 0.6875rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--color-paper);
-            background-color: var(--color-accent);
-            padding: 0.25rem 0.625rem;
-        }
-
-        .article-date {
-            font-size: 0.8125rem;
-            color: var(--color-muted);
-        }
-
-        .article-read-time {
-            font-size: 0.8125rem;
-            color: var(--color-muted);
-        }
-
-        .article-title {
-            font-family: var(--font-display);
-            font-size: clamp(2rem, 5vw, 3.5rem);
-            font-weight: 400;
-            line-height: 1.1;
-            margin-bottom: var(--space-sm);
-            color: var(--color-ink);
-        }
-
-        .article-subtitle {
-            font-size: 1.125rem;
-            color: var(--color-ink-soft);
-            line-height: 1.6;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        /* Article Body */
-        .article-body {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 var(--gutter) var(--space-xl);
-        }
-
-        .article-body h2 {
-            font-family: var(--font-display);
-            font-size: clamp(1.5rem, 3vw, 2rem);
-            font-weight: 400;
-            line-height: 1.2;
-            margin-top: var(--space-lg);
-            margin-bottom: var(--space-sm);
-            color: var(--color-ink);
-        }
-
-        .article-body h3 {
-            font-family: var(--font-display);
-            font-size: clamp(1.1rem, 2vw, 1.35rem);
-            font-weight: 400;
-            line-height: 1.3;
-            margin-top: var(--space-md);
-            margin-bottom: var(--space-xs);
-            color: var(--color-ink);
-        }
-
-        .article-body p {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink-soft);
-            margin-bottom: var(--space-sm);
-        }
-
-        .article-body ul,
-        .article-body ol {
-            margin-bottom: var(--space-sm);
-            padding-left: 1.5rem;
-        }
-
-        .article-body li {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink-soft);
-            margin-bottom: 0.5rem;
-        }
-
-        .article-body a {
-            color: var(--color-accent);
-            text-decoration: underline;
-            text-underline-offset: 3px;
-            transition: color var(--duration-fast);
-        }
-
-        .article-body a:hover {
-            color: var(--color-accent-soft);
-        }
-
-        .article-body strong {
-            color: var(--color-ink);
-            font-weight: 600;
-        }
-
-        /* Definition Block */
-        .definition-block {
-            background: var(--color-paper-warm);
-            padding: var(--space-md);
-            margin: var(--space-md) 0;
-            border-left: 3px solid var(--color-accent);
-        }
-
-        .definition-block p {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink);
-            margin-bottom: 0;
-        }
-
-        /* Comparison Table */
-        .comparison-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: var(--space-md) 0;
-            font-size: 0.9375rem;
-        }
-
-        .comparison-table th,
-        .comparison-table td {
-            padding: 0.75rem 1rem;
-            text-align: left;
-            border-bottom: 1px solid rgba(13, 13, 13, 0.1);
-        }
-
-        .comparison-table th {
-            font-weight: 600;
-            color: var(--color-ink);
-            background: var(--color-paper-warm);
-            font-size: 0.8125rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .comparison-table td {
-            color: var(--color-ink-soft);
-            line-height: 1.5;
-        }
-
-        .comparison-table tbody tr:hover {
-            background: var(--color-paper-warm);
-        }
-
-        /* FAQ Section */
-        .article-faq {
-            margin-top: var(--space-lg);
-        }
-
-        .faq-item {
-            border-bottom: 1px solid rgba(13, 13, 13, 0.1);
-            padding: var(--space-sm) 0;
-        }
-
-        .faq-item h3 {
-            margin-top: 0 !important;
-            color: var(--color-ink);
-        }
-
-        .faq-item p {
-            color: var(--color-ink-soft);
-        }
-
-        /* Author Byline */
-        .article-author {
-            display: flex;
-            align-items: center;
-            gap: var(--space-sm);
-            padding: var(--space-md) 0;
-            margin-top: var(--space-lg);
-            border-top: 1px solid rgba(13, 13, 13, 0.1);
-        }
-
-        .author-avatar {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-
-        .author-info {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .author-name {
-            font-weight: 600;
-            font-size: 1rem;
-            color: var(--color-ink);
-        }
-
-        .author-bio {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-        }
-
-        /* Related Posts */
-        .related-posts {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 var(--gutter) var(--space-lg);
-        }
-
-        .related-posts h2 {
-            font-family: var(--font-display);
-            font-size: 1.5rem;
-            font-weight: 400;
-            margin-bottom: var(--space-md);
-        }
-
-        .related-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: var(--space-sm);
-        }
-
-        .related-card {
-            background: var(--color-paper-warm);
-            padding: var(--space-sm) var(--space-md);
-            display: block;
-            transition: transform var(--duration-fast) var(--ease-out-expo);
-        }
-
-        .related-card:hover {
-            transform: translateY(-2px);
-        }
-
-        .related-card-title {
-            font-family: var(--font-display);
-            font-size: 1.1rem;
-            font-weight: 400;
-            line-height: 1.3;
-            color: var(--color-ink);
-            margin-bottom: 0.25rem;
-        }
-
-        .related-card-excerpt {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-            line-height: 1.5;
-        }
-
-        /* Responsive */
-        @media (max-width: 600px) {
-            .comparison-table {
-                font-size: 0.8125rem;
-            }
-
-            .comparison-table th,
-            .comparison-table td {
-                padding: 0.5rem 0.625rem;
-            }
-
-            .related-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="../scrollcraft.css?v=8">
+<link rel="stylesheet" href="../site.css?v=8">
+<link rel="stylesheet" href="blog.css?v=8">
 </head>
-<body>
-    <!-- Noise Texture Overlay -->
-    <div class="noise-overlay" aria-hidden="true"></div>
+<body class="blog post">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="nav__mark" href="/">Suyash Raj <span class="nav__folio is-on" aria-hidden="true">Writing</span></a>
+    <ul class="nav__links">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <a class="btn btn--sm" href="/qualify.html">Book a call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<div class="menu" id="site-menu" hidden>
+  <nav class="menu__in" aria-label="Site">
+    <ul class="menu__list">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href="/qualify.html">Book a call</a>
+      <a class="trust trust--menu" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+    </div>
+  </nav>
+</div>
+<main id="main">
+  <header class="post-header" data-sc-act="flow">
+    <div class="post-header__in">
+      <p class="post-crumbs"><a href="/blog">Writing</a><span aria-hidden="true">/</span><span>N8N Automation</span></p>
+      <h1 class="display post-header__title">N8N + OpenAI &amp; Claude Integration: Build AI-Powered Workflows (2026)</h1>
+      <p class="post-header__dek">Connect N8N to GPT-4o or Claude 3.5 and add language intelligence to any automation. This tutorial covers setup, prompt design, structured output, and six real workflow patterns you can deploy this week.</p>
+      <p class="post-byline"><span class="post-byline__name">Suyash Raj</span><span>April 27, 2026</span><span>11 min read</span><span class="post-byline__topic">n8n</span></p>
+    </div>
+  </header>
 
-    <!-- Navigation -->
-    <header class="site-header">
-        <nav class="nav">
-            <a href="/" class="wordmark">Suyash<span class="wordmark-accent">.</span></a>
-
-            <div class="nav-actions">
-                <a href="/" class="nav-link">Home</a>
-                <a href="/consulting.html" class="nav-link">Consulting</a>
-                <a href="/ai-agents.html" class="nav-link">AI Agents</a>
-                <a href="/n8n-automation.html" class="nav-link">N8N</a>
-                <a href="/blog/" class="nav-link">Blog</a>
-                <a href="/about.html" class="nav-link">About</a>
-                <a href="/qualify.html" class="btn-outline">Let's Talk</a>
-            </div>
-
-            <button class="nav-toggle" aria-label="Menu">
-                <span></span>
-            </button>
-        </nav>
-    </header>
-
-    <!-- Article Hero -->
-    <section class="article-hero">
-        <div class="article-hero-content">
-            <div class="article-meta reveal" style="--delay: 0">
-                <span class="article-category">N8N Automation</span>
-                <span class="article-date">April 27, 2026</span>
-                <span class="article-read-time">13 min read</span>
-            </div>
-            <h1 class="article-title reveal" style="--delay: 1">N8N + OpenAI &amp; Claude Integration: Build AI-Powered Workflows (2026)</h1>
-            <p class="article-subtitle reveal" style="--delay: 2">Connect N8N to GPT-4o or Claude 3.5 and add language intelligence to any automation. This tutorial covers setup, prompt design, structured output, and six real workflow patterns you can deploy this week.</p>
-        </div>
-    </section>
-
-    <!-- Article Body -->
-    <article class="article-body">
-
-        <p>Most N8N workflows move data: pull a record from one place, transform it, push it somewhere else. That works well for deterministic tasks. But when you need a workflow to <strong>understand</strong> text, <strong>classify</strong> intent, or <strong>generate</strong> a first draft of an email, deterministic logic falls short. That is where OpenAI and Anthropic Claude come in.</p>
+  <div class="post-layout" data-sc-act="flow">
+    <nav class="post-toc" aria-label="On this page">
+      <details class="post-toc__details" id="toc" open>
+        <summary class="post-toc__summary">On this page</summary>
+        <ol class="post-toc__list">
+            <li><a href="#two-ways-to-connect-n8n-to-ai-models">Two Ways to Connect N8N to AI Models</a></li>
+            <li><a href="#step-by-step-connecting-n8n-to-openai">Step-by-Step: Connecting N8N to OpenAI</a></li>
+            <li><a href="#step-by-step-connecting-n8n-to-anthropic-claude">Step-by-Step: Connecting N8N to Anthropic Claude</a></li>
+            <li><a href="#gpt-4o-vs-claude-3-5-sonnet-for-n8n-workflows">GPT-4o vs Claude 3.5 Sonnet for N8N Workflows</a></li>
+            <li><a href="#prompt-design-for-reliable-automation">Prompt Design for Reliable Automation</a></li>
+            <li><a href="#six-ai-workflow-patterns-for-small-businesses">Six AI Workflow Patterns for Small Businesses</a></li>
+            <li><a href="#what-this-looks-like-in-practice">What This Looks Like in Practice</a></li>
+            <li><a href="#production-checklist-before-going-live">Production Checklist Before Going Live</a></li>
+            <li><a href="#when-to-build-vs-when-to-hire">When to Build vs When to Hire</a></li>
+            <li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li>
+            <li><a href="#ready-to-get-started">Ready to Get Started?</a></li>
+        </ol>
+      </details>
+    </nav>
+    <article class="post-body" id="article">
+<p>Most N8N workflows move data: pull a record from one place, transform it, push it somewhere else. That works well for deterministic tasks. But when you need a workflow to <strong>understand</strong> text, <strong>classify</strong> intent, or <strong>generate</strong> a first draft of an email, deterministic logic falls short. That is where OpenAI and Anthropic Claude come in.</p>
 
         <p>This tutorial walks through exactly how to connect N8N to both providers, design prompts that return consistent structured output, and build six AI-powered workflow patterns that solve real business problems. No coding required for the core integration. A bit of JSON for the advanced patterns.</p>
 
         <p>Already comfortable with N8N basics? Good. If you are starting from scratch, read <a href="/blog/build-first-n8n-workflow.html">how to build your first N8N workflow</a> first, then come back here.</p>
 
-        <h2>Two Ways to Connect N8N to AI Models</h2>
+        <h2 id="two-ways-to-connect-n8n-to-ai-models">Two Ways to Connect N8N to AI Models</h2>
 
         <p>N8N gives you two integration paths depending on your version and use case.</p>
 
@@ -513,7 +240,7 @@
             <p><strong>Which should you use?</strong> Use the native OpenAI node when you want the fastest setup and GPT-4o is a good fit. Use the HTTP Request node or the AI Agent component when you need Claude's structured output, longer context window, or want to keep model choice flexible without reconfiguring credentials later.</p>
         </div>
 
-        <h2>Step-by-Step: Connecting N8N to OpenAI</h2>
+        <h2 id="step-by-step-connecting-n8n-to-openai">Step-by-Step: Connecting N8N to OpenAI</h2>
 
         <h3>Step 1: Create an OpenAI API Key</h3>
         <p>Log in to platform.openai.com, navigate to API Keys, and create a new secret key. Copy it immediately. OpenAI only shows it once.</p>
@@ -527,7 +254,7 @@
         <h3>Step 4: Parse the Output</h3>
         <p>The node returns the model's reply as a text string. Reference it downstream with <code>{{ $json.message.content }}</code>. If you ask the model to return JSON, use the Code node to parse it: <code>return JSON.parse($input.first().json.message.content)</code>.</p>
 
-        <h2>Step-by-Step: Connecting N8N to Anthropic Claude</h2>
+        <h2 id="step-by-step-connecting-n8n-to-anthropic-claude">Step-by-Step: Connecting N8N to Anthropic Claude</h2>
 
         <h3>Step 1: Get Your Anthropic API Key</h3>
         <p>Log in to console.anthropic.com, navigate to API Keys, and generate a key. Note the model IDs you plan to use: <code>claude-3-5-sonnet-20241022</code> for Claude 3.5 Sonnet or <code>claude-3-haiku-20240307</code> for the fastest/cheapest option.</p>
@@ -548,7 +275,7 @@
         <h3>Step 3: Build the Request Body</h3>
         <p>Set the Body Type to JSON and use an expression to build the payload:</p>
 
-        <pre style="background: var(--color-paper-warm); padding: 1rem; font-size: 0.875rem; overflow-x: auto; line-height: 1.6;">
+        <pre class="code">
 {
   "model": "claude-3-5-sonnet-20241022",
   "max_tokens": 1024,
@@ -565,11 +292,11 @@
         <h3>Step 4: Access the Response</h3>
         <p>Claude returns a JSON object. The generated text lives at <code>{{ $json.content[0].text }}</code>. Pass this to your next node, whether that is a Google Sheets write, a Slack message, an email send, or another processing step.</p>
 
-        <h2>GPT-4o vs Claude 3.5 Sonnet for N8N Workflows</h2>
+        <h2 id="gpt-4o-vs-claude-3-5-sonnet-for-n8n-workflows">GPT-4o vs Claude 3.5 Sonnet for N8N Workflows</h2>
 
         <p>Both models are capable. The differences matter at the margins, and which one you choose depends on your specific task.</p>
 
-        <table class="comparison-table">
+        <div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
             <thead>
                 <tr>
                     <th>Factor</th>
@@ -579,46 +306,46 @@
             </thead>
             <tbody>
                 <tr>
-                    <td>N8N native node</td>
-                    <td>Yes, built in</td>
-                    <td>Via AI Agent or HTTP Request</td>
+                    <td data-label="Factor">N8N native node</td>
+                    <td data-label="GPT-4o (OpenAI)">Yes, built in</td>
+                    <td data-label="Claude 3.5 Sonnet (Anthropic)">Via AI Agent or HTTP Request</td>
                 </tr>
                 <tr>
-                    <td>Context window</td>
-                    <td>128K tokens</td>
-                    <td>200K tokens</td>
+                    <td data-label="Factor">Context window</td>
+                    <td data-label="GPT-4o (OpenAI)">128K tokens</td>
+                    <td data-label="Claude 3.5 Sonnet (Anthropic)">200K tokens</td>
                 </tr>
                 <tr>
-                    <td>JSON output reliability</td>
-                    <td>Good (use response_format)</td>
-                    <td>Excellent (follows instructions tightly)</td>
+                    <td data-label="Factor">JSON output reliability</td>
+                    <td data-label="GPT-4o (OpenAI)">Good (use response_format)</td>
+                    <td data-label="Claude 3.5 Sonnet (Anthropic)">Excellent (follows instructions tightly)</td>
                 </tr>
                 <tr>
-                    <td>Speed (short prompts)</td>
-                    <td>Faster</td>
-                    <td>Slightly slower</td>
+                    <td data-label="Factor">Speed (short prompts)</td>
+                    <td data-label="GPT-4o (OpenAI)">Faster</td>
+                    <td data-label="Claude 3.5 Sonnet (Anthropic)">Slightly slower</td>
                 </tr>
                 <tr>
-                    <td>Input cost</td>
-                    <td>$5 / 1M tokens</td>
-                    <td>$3 / 1M tokens</td>
+                    <td data-label="Factor">Input cost</td>
+                    <td data-label="GPT-4o (OpenAI)">$5 / 1M tokens</td>
+                    <td data-label="Claude 3.5 Sonnet (Anthropic)">$3 / 1M tokens</td>
                 </tr>
                 <tr>
-                    <td>Output cost</td>
-                    <td>$15 / 1M tokens</td>
-                    <td>$15 / 1M tokens</td>
+                    <td data-label="Factor">Output cost</td>
+                    <td data-label="GPT-4o (OpenAI)">$15 / 1M tokens</td>
+                    <td data-label="Claude 3.5 Sonnet (Anthropic)">$15 / 1M tokens</td>
                 </tr>
                 <tr>
-                    <td>Best for</td>
-                    <td>Quick classification, routing, short drafts</td>
-                    <td>Long documents, complex drafts, reliable JSON</td>
+                    <td data-label="Factor">Best for</td>
+                    <td data-label="GPT-4o (OpenAI)">Quick classification, routing, short drafts</td>
+                    <td data-label="Claude 3.5 Sonnet (Anthropic)">Long documents, complex drafts, reliable JSON</td>
                 </tr>
             </tbody>
-        </table>
+        </table></div>
 
         <p>Most production N8N setups use GPT-4o for high-frequency, short-prompt tasks (classifying a lead takes 200 tokens) and Claude for lower-frequency but higher-stakes tasks (drafting a sales proposal from 10 pages of notes).</p>
 
-        <h2>Prompt Design for Reliable Automation</h2>
+        <h2 id="prompt-design-for-reliable-automation">Prompt Design for Reliable Automation</h2>
 
         <p>A workflow prompt is different from a chat prompt. In chat, you iterate. In a workflow, the output feeds the next node automatically. If the format breaks, the workflow breaks. These four principles keep your AI outputs consistent:</p>
 
@@ -634,7 +361,7 @@
         <h3>4. Validate the Output Before Passing It On</h3>
         <p>Add an IF node after the AI call to check that the output matches your expected shape. If the model returns something unexpected (it happens), route it to an error handler or a human review queue rather than letting corrupted data flow downstream. The <a href="/blog/n8n-error-handling-best-practices.html">N8N error handling guide</a> covers this pattern in detail.</p>
 
-        <h2>Six AI Workflow Patterns for Small Businesses</h2>
+        <h2 id="six-ai-workflow-patterns-for-small-businesses">Six AI Workflow Patterns for Small Businesses</h2>
 
         <h3>1. Lead Scoring from Inbound Form Submissions</h3>
         <p><strong>Trigger:</strong> Webhook from your contact form. <strong>AI node:</strong> Pass the prospect's message to GPT-4o with a prompt like "Score this sales inquiry from 1 to 10 based on budget signals, urgency, and specificity. Return JSON with keys: score, rationale." <strong>Downstream:</strong> IF score &gt; 7, add to high-priority CRM stage and notify the sales team via Slack. IF score &lt;= 7, add to nurture sequence.</p>
@@ -656,7 +383,7 @@
         <h3>6. Invoice and Document Data Extraction</h3>
         <p><strong>Trigger:</strong> New file in a Google Drive folder (invoice PDFs from vendors). <strong>Upstream:</strong> Use the Google Drive node to get the file, pass it through a PDF parser. <strong>AI node:</strong> Extract vendor name, invoice number, amount, due date, and line items. Return structured JSON. <strong>Downstream:</strong> Write to Google Sheets, create a bill in QuickBooks, and notify the finance team. This replaces manual data entry entirely.</p>
 
-        <h2>What This Looks Like in Practice</h2>
+        <h2 id="what-this-looks-like-in-practice">What This Looks Like in Practice</h2>
 
         <p>One of our clients, an outdoor kitchen appliance brand, was manually reviewing 200 to 300 customer inquiry emails per week to triage them between sales, support, and wholesale teams. We built a two-node N8N workflow: Gmail trigger + GPT-4o classification. The workflow now routes every email automatically, with the right team notified via Slack within 30 seconds of arrival.</p>
 
@@ -664,7 +391,7 @@
 
         <p>If you want to calculate what this kind of workflow would be worth for your business, the <a href="/roi-calculator.html">ROI calculator</a> gives you a concrete number in under two minutes.</p>
 
-        <h2>Production Checklist Before Going Live</h2>
+        <h2 id="production-checklist-before-going-live">Production Checklist Before Going Live</h2>
 
         <p>Before you activate an AI workflow for live traffic, run through this list:</p>
 
@@ -678,7 +405,7 @@
 
         <p>Not sure if your business is ready for AI workflow automation? The <a href="/tools/ai-readiness-assessment.html">AI readiness assessment</a> takes five minutes and tells you where you stand across data, processes, and team readiness.</p>
 
-        <h2>When to Build vs When to Hire</h2>
+        <h2 id="when-to-build-vs-when-to-hire">When to Build vs When to Hire</h2>
 
         <p>These workflow patterns are buildable by a technical founder or operations manager with a few days of N8N experience. The documentation is good, the node library covers most integrations, and the community forum is active.</p>
 
@@ -686,7 +413,7 @@
 
         <!-- FAQ Section -->
         <div class="article-faq">
-            <h2>Frequently Asked Questions</h2>
+            <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
 
             <div class="faq-item">
                 <h3>Does N8N have a built-in OpenAI node?</h3>
@@ -720,82 +447,66 @@
         </div>
 
         <!-- CTA in article -->
-        <h2>Ready to Get Started?</h2>
+        <h2 id="ready-to-get-started">Ready to Get Started?</h2>
         <p>Book a free 30-minute discovery call. We'll identify your biggest opportunities and show you exactly what AI automation can do for your business.</p>
         <p><a href="/qualify.html" class="btn-primary" style="display: inline-block; margin-top: var(--space-xs);">Book a Free Discovery Call</a></p>
 
-        <!-- Author Byline -->
-        <div class="article-author">
-            <img src="/avatar.png" alt="Suyash Raj" class="author-avatar" width="56" height="56">
-            <div class="author-info">
-                <span class="author-name"><a href="/about.html">Suyash Raj</a></span>
-                <span class="author-bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</span>
-            </div>
+      <aside class="post-author" aria-label="About the author">
+        <div class="post-author__mark" aria-hidden="true"><svg viewBox="0 0 96 80"><rect x="10" y="37" width="2.4" height="6" rx="1.2"/><rect x="15" y="29" width="2.4" height="22" rx="1.2"/><rect x="20" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="25" y="33.5" width="2.4" height="13" rx="1.2"/><rect x="30" y="29.5" width="2.4" height="21" rx="1.2"/><rect x="35" y="28" width="2.4" height="24" rx="1.2"/><rect x="40" y="34" width="2.4" height="12" rx="1.2"/><rect x="45" y="37" width="2.4" height="6" rx="1.2"/><rect x="50" y="33" width="2.4" height="14" rx="1.2"/><rect x="55" y="30.5" width="2.4" height="19" rx="1.2"/><rect x="60" y="36" width="2.4" height="8" rx="1.2"/><rect x="65" y="26" width="2.4" height="28" rx="1.2"/><rect x="70" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="75" y="34.5" width="2.4" height="11" rx="1.2"/><rect x="80" y="32" width="2.4" height="16" rx="1.2"/><path d="M84 40h6"/></svg></div>
+        <div class="post-author__text">
+          <p class="post-author__name"><a href="/about.html">Suyash Raj</a></p>
+          <p class="post-author__bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</p>
+          <p class="post-author__trust"><a class="trust" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a></p>
         </div>
-
+      </aside>
     </article>
+  </div>
 
-    <!-- Related Posts -->
-    <section class="related-posts">
-        <h2>Related Posts</h2>
-        <div class="related-grid">
-            <a href="/blog/build-first-n8n-workflow.html" class="related-card">
-                <h3 class="related-card-title">How to Build Your First N8N Workflow</h3>
-                <p class="related-card-excerpt">Start here: a complete beginner's guide to creating your first automation in N8N, from node setup to triggering your first run.</p>
-            </a>
-            <a href="/blog/n8n-http-request-node-tutorial.html" class="related-card">
-                <h3 class="related-card-title">N8N HTTP Request Node Tutorial: Connect Any API Without Code</h3>
-                <p class="related-card-excerpt">Master the HTTP Request node to connect N8N to any REST API, including AI providers, payment processors, and custom backends.</p>
-            </a>
-            <a href="/blog/n8n-error-handling-best-practices.html" class="related-card">
-                <h3 class="related-card-title">N8N Error Handling Best Practices: Build Bulletproof Workflows</h3>
-                <p class="related-card-excerpt">Learn how to add error branches, retry logic, and alerting to keep your N8N automations running reliably in production.</p>
-            </a>
-        </div>
-    </section>
+  <section class="post-related" aria-labelledby="related-h" data-sc-act="flow">
+    <div class="post-related__in">
+      <h2 class="display post-related__h" id="related-h">Related posts</h2>
+      <div class="post-related__grid">
+        <a class="post-related__card" href="/blog/build-first-n8n-workflow.html"><span class="post-related__title">How to Build Your First N8N Workflow</span><span class="post-related__dek">Start here: a complete beginner's guide to creating your first automation in N8N, from node setup to triggering your first run.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/n8n-http-request-node-tutorial.html"><span class="post-related__title">N8N HTTP Request Node Tutorial: Connect Any API Without Code</span><span class="post-related__dek">Master the HTTP Request node to connect N8N to any REST API, including AI providers, payment processors, and custom backends.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/n8n-error-handling-best-practices.html"><span class="post-related__title">N8N Error Handling Best Practices: Build Bulletproof Workflows</span><span class="post-related__dek">Learn how to add error branches, retry logic, and alerting to keep your N8N automations running reliably in production.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      </div>
+    </div>
+  </section>
 
-    <!-- CTA Section -->
-    <section id="book" class="section-cta">
-        <div class="cta-content">
-            <h2 class="cta-headline reveal">
-                <span class="line">Ready to</span>
-                <span class="line">automate?</span>
-            </h2>
-            <p class="cta-description reveal" style="--delay: 1">
-                Book a free 30-minute discovery call. We'll identify your biggest time drains
-                and show you exactly what AI automation can do for your business.
-            </p>
-            <div class="cta-actions reveal" style="--delay: 2">
-                <a href="/qualify.html" class="btn-primary btn-large">Book Your Call</a>
-            </div>
-            <p class="cta-note reveal" style="--delay: 3">Free. No obligation. No pressure.</p>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="site-footer">
-        <div class="footer-content">
-            <div class="footer-brand">
-                <span class="wordmark">Suyash<span class="wordmark-accent">.</span></span>
-                <p>Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a></p>
-            </div>
-
-            <div class="footer-contact">
-                <a href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
-                <div class="footer-social">
-                    <a href="/faq.html">FAQ</a>
-                    <a href="/blog">Blog</a>
-                    <a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a>
-                    <a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer-bottom">
-            <p>&copy; 2026 Suyash Raj. Designed with conviction.</p>
-        </div>
+  <section class="endband" data-sc-act="flow">
+    <div class="endband__in">
+      <div>
+        <h2 class="display endband__title">Got something worth building?</h2>
+        <p class="endband__line">Thirty minutes, no deck. Tell me what you are trying to automate and I will tell you whether it is worth doing, who should do it, and roughly what it costs.</p>
+      </div>
+      <div class="endband__act">
+        <a class="btn btn--light" href="/qualify.html">Book a call <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="link link--light" href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
+        <a class="trust trust--light" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+      </div>
+    </div>
+    <footer class="foot">
+      <span class="foot__mark">Suyash Raj</span>
+      <ul>
+        <li><a href="/consulting.html">Consulting</a></li>
+        <li><a href="/ai-agents.html">AI Agents</a></li>
+        <li><a href="/n8n-automation.html">n8n Automation</a></li>
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://rajsuyash.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a></li>
+        <li><a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></li>
+      </ul>
+      <span>© 2026 Suyash Raj</span>
     </footer>
-
-    <script src="../script.js"></script>
+  </section>
+</main>
+<script src="../site.js?v=8"></script>
+<script src="../scrollcraft.js?v=8"></script>
+<script>window.SC = ScrollCraft.mount(document.body);</script>
+<script src="blog.js?v=8"></script>
 </body>
 </html>

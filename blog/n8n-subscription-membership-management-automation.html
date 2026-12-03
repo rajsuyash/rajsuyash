@@ -1,42 +1,27 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Primary SEO Meta Tags -->
-    <title>n8n Subscription Management: Renewals and Dunning</title>
-    <meta name="description" content="Build n8n workflows for subscription renewals, dunning, plan changes, and churn prevention — without Zapier's per-task fees.">
-    <meta name="keywords" content="n8n subscription management, subscription automation n8n, stripe subscription workflow, membership management automation, n8n dunning workflow, saas automation n8n, best AI automation agency for small businesses">
-    <meta name="author" content="Suyash Raj">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://rajsuyash.com/blog/n8n-subscription-membership-management-automation.html">
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="article">
-    <meta property="og:url" content="https://rajsuyash.com/blog/n8n-subscription-membership-management-automation.html">
-    <meta property="og:title" content="n8n Subscription Management: Renewals and Dunning">
-    <meta property="og:description" content="Build n8n workflows for subscription renewals, dunning, plan changes, and churn prevention — without Zapier's per-task fees.">
-    <meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
-    <meta property="og:site_name" content="Suyash Raj">
-    <meta property="article:published_time" content="2026-09-07T00:00:00Z">
-    <meta property="article:author" content="Suyash Raj">
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="n8n Subscription Management: Renewals and Dunning">
-    <meta name="twitter:description" content="Build n8n workflows for subscription renewals, dunning, plan changes, and churn prevention — without Zapier's per-task fees.">
-    <meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="../styles.css?v=20261125a">
-
-    <!-- Article Schema -->
-    <script type="application/ld+json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>n8n Subscription Management: Renewals and Dunning</title>
+<meta name="description" content="Build n8n workflows for subscription renewals, dunning, plan changes, and churn prevention — without Zapier's per-task fees.">
+<meta name="keywords" content="n8n subscription management, subscription automation n8n, stripe subscription workflow, membership management automation, n8n dunning workflow, saas automation n8n, best AI automation agency for small businesses">
+<meta name="author" content="Suyash Raj">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://rajsuyash.com/blog/n8n-subscription-membership-management-automation.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajsuyash.com/blog/n8n-subscription-membership-management-automation.html">
+<meta property="og:title" content="n8n Subscription Management: Renewals and Dunning">
+<meta property="og:description" content="Build n8n workflows for subscription renewals, dunning, plan changes, and churn prevention — without Zapier's per-task fees.">
+<meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
+<meta property="og:site_name" content="Suyash Raj">
+<meta property="article:published_time" content="2026-09-07T00:00:00Z">
+<meta property="article:author" content="Suyash Raj">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="n8n Subscription Management: Renewals and Dunning">
+<meta name="twitter:description" content="Build n8n workflows for subscription renewals, dunning, plan changes, and churn prevention — without Zapier's per-task fees.">
+<meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
+<script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "Article",
@@ -62,9 +47,7 @@
             "image": "https://rajsuyash.com/og-image.jpg"
         }
     </script>
-
-    <!-- FAQPage Schema -->
-    <script type="application/ld+json">
+<script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "FAQPage",
@@ -112,9 +95,7 @@
             ]
         }
     </script>
-
-    <!-- Breadcrumb Schema -->
-    <script type="application/ld+json">
+<script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
@@ -140,338 +121,85 @@
             ]
         }
     </script>
-
-    <style>
-        /* Blog Article Styles */
-        .article-hero {
-            padding: calc(var(--space-xl) + 4rem) var(--gutter) var(--space-lg);
-            text-align: center;
-        }
-
-        .article-hero-content {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .article-meta {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: var(--space-sm);
-            margin-bottom: var(--space-md);
-            flex-wrap: wrap;
-        }
-
-        .article-category {
-            font-size: 0.6875rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--color-paper);
-            background-color: var(--color-accent);
-            padding: 0.25rem 0.625rem;
-        }
-
-        .article-date {
-            font-size: 0.8125rem;
-            color: var(--color-muted);
-        }
-
-        .article-read-time {
-            font-size: 0.8125rem;
-            color: var(--color-muted);
-        }
-
-        .article-title {
-            font-family: var(--font-display);
-            font-size: clamp(2rem, 5vw, 3.5rem);
-            font-weight: 400;
-            line-height: 1.1;
-            margin-bottom: var(--space-sm);
-            color: var(--color-ink);
-        }
-
-        .article-subtitle {
-            font-size: 1.125rem;
-            color: var(--color-ink-soft);
-            line-height: 1.6;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        /* Article Body */
-        .article-body {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 var(--gutter) var(--space-xl);
-        }
-
-        .article-body h2 {
-            font-family: var(--font-display);
-            font-size: clamp(1.5rem, 3vw, 2rem);
-            font-weight: 400;
-            line-height: 1.2;
-            margin-top: var(--space-lg);
-            margin-bottom: var(--space-sm);
-            color: var(--color-ink);
-        }
-
-        .article-body h3 {
-            font-family: var(--font-display);
-            font-size: clamp(1.1rem, 2vw, 1.35rem);
-            font-weight: 400;
-            line-height: 1.3;
-            margin-top: var(--space-md);
-            margin-bottom: var(--space-xs);
-            color: var(--color-ink);
-        }
-
-        .article-body p {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink-soft);
-            margin-bottom: var(--space-sm);
-        }
-
-        .article-body ul,
-        .article-body ol {
-            margin-bottom: var(--space-sm);
-            padding-left: 1.5rem;
-        }
-
-        .article-body li {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink-soft);
-            margin-bottom: 0.5rem;
-        }
-
-        .article-body a {
-            color: var(--color-accent);
-            text-decoration: underline;
-            text-underline-offset: 3px;
-            transition: color var(--duration-fast);
-        }
-
-        .article-body a:hover {
-            color: var(--color-accent-soft);
-        }
-
-        .article-body strong {
-            color: var(--color-ink);
-            font-weight: 600;
-        }
-
-        /* Definition Block */
-        .definition-block {
-            background: var(--color-paper-warm);
-            padding: var(--space-md);
-            margin: var(--space-md) 0;
-            border-left: 3px solid var(--color-accent);
-        }
-
-        .definition-block p {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink);
-            margin-bottom: 0;
-        }
-
-        /* Comparison Table */
-        .comparison-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: var(--space-md) 0;
-            font-size: 0.9375rem;
-        }
-
-        .comparison-table th,
-        .comparison-table td {
-            padding: 0.75rem 1rem;
-            text-align: left;
-            border-bottom: 1px solid rgba(13, 13, 13, 0.1);
-        }
-
-        .comparison-table th {
-            font-weight: 600;
-            color: var(--color-ink);
-            background: var(--color-paper-warm);
-            font-size: 0.8125rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .comparison-table td {
-            color: var(--color-ink-soft);
-            line-height: 1.5;
-        }
-
-        .comparison-table tbody tr:hover {
-            background: var(--color-paper-warm);
-        }
-
-        /* FAQ Section */
-        .article-faq {
-            margin-top: var(--space-lg);
-        }
-
-        .faq-item {
-            border-bottom: 1px solid rgba(13, 13, 13, 0.1);
-            padding: var(--space-sm) 0;
-        }
-
-        .faq-item h3 {
-            margin-top: 0 !important;
-            color: var(--color-ink);
-        }
-
-        .faq-item p {
-            color: var(--color-ink-soft);
-        }
-
-        /* Author Byline */
-        .article-author {
-            display: flex;
-            align-items: center;
-            gap: var(--space-sm);
-            padding: var(--space-md) 0;
-            margin-top: var(--space-lg);
-            border-top: 1px solid rgba(13, 13, 13, 0.1);
-        }
-
-        .author-avatar {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-
-        .author-info {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .author-name {
-            font-weight: 600;
-            font-size: 1rem;
-            color: var(--color-ink);
-        }
-
-        .author-bio {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-        }
-
-        /* Related Posts */
-        .related-posts {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 var(--gutter) var(--space-lg);
-        }
-
-        .related-posts h2 {
-            font-family: var(--font-display);
-            font-size: 1.5rem;
-            font-weight: 400;
-            margin-bottom: var(--space-md);
-        }
-
-        .related-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: var(--space-sm);
-        }
-
-        .related-card {
-            background: var(--color-paper-warm);
-            padding: var(--space-sm) var(--space-md);
-            display: block;
-            transition: transform var(--duration-fast) var(--ease-out-expo);
-        }
-
-        .related-card:hover {
-            transform: translateY(-2px);
-        }
-
-        .related-card-title {
-            font-family: var(--font-display);
-            font-size: 1.1rem;
-            font-weight: 400;
-            line-height: 1.3;
-            color: var(--color-ink);
-            margin-bottom: 0.25rem;
-        }
-
-        .related-card-excerpt {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-            line-height: 1.5;
-        }
-
-        /* Responsive */
-        @media (max-width: 600px) {
-            .comparison-table {
-                font-size: 0.8125rem;
-            }
-
-            .comparison-table th,
-            .comparison-table td {
-                padding: 0.5rem 0.625rem;
-            }
-
-            .related-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="../scrollcraft.css?v=8">
+<link rel="stylesheet" href="../site.css?v=8">
+<link rel="stylesheet" href="blog.css?v=8">
 </head>
-<body>
-    <!-- Noise Texture Overlay -->
-    <div class="noise-overlay" aria-hidden="true"></div>
+<body class="blog post">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="nav__mark" href="/">Suyash Raj <span class="nav__folio is-on" aria-hidden="true">Writing</span></a>
+    <ul class="nav__links">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <a class="btn btn--sm" href="/qualify.html">Book a call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<div class="menu" id="site-menu" hidden>
+  <nav class="menu__in" aria-label="Site">
+    <ul class="menu__list">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href="/qualify.html">Book a call</a>
+      <a class="trust trust--menu" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+    </div>
+  </nav>
+</div>
+<main id="main">
+  <header class="post-header" data-sc-act="flow">
+    <div class="post-header__in">
+      <p class="post-crumbs"><a href="/blog">Writing</a><span aria-hidden="true">/</span><span>N8N Automation</span></p>
+      <h1 class="display post-header__title">N8N Subscription Management Automation: Handle Renewals, Dunning, and Churn on Autopilot</h1>
+      <p class="post-header__dek">Most subscription businesses lose 5 to 15 percent of revenue to failed payments and manual follow-up. Here is how to build N8N workflows that handle every stage of the subscription lifecycle automatically.</p>
+      <p class="post-byline"><span class="post-byline__name">Suyash Raj</span><span>September 7, 2026</span><span>12 min read</span><span class="post-byline__topic">n8n</span></p>
+    </div>
+  </header>
 
-    <!-- Navigation -->
-    <header class="site-header">
-        <nav class="nav">
-            <a href="/" class="wordmark">Suyash<span class="wordmark-accent">.</span></a>
-
-            <div class="nav-actions">
-                <a href="/" class="nav-link">Home</a>
-                <a href="/consulting.html" class="nav-link">Consulting</a>
-                <a href="/ai-agents.html" class="nav-link">AI Agents</a>
-                <a href="/n8n-automation.html" class="nav-link">N8N</a>
-                <a href="/blog/" class="nav-link">Blog</a>
-                <a href="/about.html" class="nav-link">About</a>
-                <a href="/qualify.html" class="btn-outline">Let's Talk</a>
-            </div>
-
-            <button class="nav-toggle" aria-label="Menu">
-                <span></span>
-            </button>
-        </nav>
-    </header>
-
-    <!-- Article Hero -->
-    <section class="article-hero">
-        <div class="article-hero-content">
-            <div class="article-meta reveal" style="--delay: 0">
-                <span class="article-category">N8N Automation</span>
-                <span class="article-date">September 7, 2026</span>
-                <span class="article-read-time">10 min read</span>
-            </div>
-            <h1 class="article-title reveal" style="--delay: 1">N8N Subscription Management Automation: Handle Renewals, Dunning, and Churn on Autopilot</h1>
-            <p class="article-subtitle reveal" style="--delay: 2">Most subscription businesses lose 5 to 15 percent of revenue to failed payments and manual follow-up. Here is how to build N8N workflows that handle every stage of the subscription lifecycle automatically.</p>
-        </div>
-    </section>
-
-    <!-- Article Body -->
-    <article class="article-body">
-
-        <p>Subscription businesses face a specific operational problem that gets worse as they grow: the sheer volume of lifecycle events that need a response. A payment fails at 2am. A customer downgrades mid-cycle. An annual subscriber's card expires three days before renewal. A trial user never converts. Each of these events demands a fast, personalized response, and none of them should require a human to catch and handle manually.</p>
+  <div class="post-layout" data-sc-act="flow">
+    <nav class="post-toc" aria-label="On this page">
+      <details class="post-toc__details" id="toc" open>
+        <summary class="post-toc__summary">On this page</summary>
+        <ol class="post-toc__list">
+            <li><a href="#why-subscription-management-is-an-automation-problem-first">Why Subscription Management Is an Automation Problem First</a></li>
+            <li><a href="#connecting-stripe-to-n8n-the-foundation">Connecting Stripe to N8N: The Foundation</a></li>
+            <li><a href="#building-the-dunning-workflow-recovering-failed-payments">Building the Dunning Workflow: Recovering Failed Payments</a></li>
+            <li><a href="#renewal-reminder-workflows-reducing-surprise-churn">Renewal Reminder Workflows: Reducing Surprise Churn</a></li>
+            <li><a href="#plan-upgrade-and-downgrade-automation">Plan Upgrade and Downgrade Automation</a></li>
+            <li><a href="#trial-conversion-and-onboarding-automation">Trial Conversion and Onboarding Automation</a></li>
+            <li><a href="#manual-vs-n8n-automated-subscription-management">Manual vs. N8N Automated Subscription Management</a></li>
+            <li><a href="#real-results-what-automation-recovers">Real Results: What Automation Recovers</a></li>
+            <li><a href="#keeping-workflows-maintainable-as-you-scale">Keeping Workflows Maintainable as You Scale</a></li>
+            <li><a href="#what-to-build-first">What to Build First</a></li>
+            <li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li>
+            <li><a href="#ready-to-get-started">Ready to Get Started?</a></li>
+        </ol>
+      </details>
+    </nav>
+    <article class="post-body" id="article">
+<p>Subscription businesses face a specific operational problem that gets worse as they grow: the sheer volume of lifecycle events that need a response. A payment fails at 2am. A customer downgrades mid-cycle. An annual subscriber's card expires three days before renewal. A trial user never converts. Each of these events demands a fast, personalized response, and none of them should require a human to catch and handle manually.</p>
 
         <p>The average subscription business with a couple hundred active subscribers can manage this with a mix of email tool automations and manual checks. At 500 subscribers, the cracks start showing. At 2,000+, manual subscription management is a revenue leak with no ceiling.</p>
 
@@ -479,7 +207,7 @@
 
         <p>This guide covers the core subscription management workflows you should build, how to architect them in N8N, and what real-world results look like when you get them running.</p>
 
-        <h2>Why Subscription Management Is an Automation Problem First</h2>
+        <h2 id="why-subscription-management-is-an-automation-problem-first">Why Subscription Management Is an Automation Problem First</h2>
 
         <p>Before building anything, it helps to map the full lifecycle of a subscription. Every subscriber moves through a predictable set of states, and each transition between states is an automation opportunity.</p>
 
@@ -496,7 +224,7 @@
 
         <p>That is eight distinct trigger points, each requiring a different set of downstream actions across multiple tools. Building this manually in your email platform alone will hit its limits fast. N8N lets you treat each Stripe event as the authoritative source of truth and fan out to every downstream system from a single workflow.</p>
 
-        <h2>Connecting Stripe to N8N: The Foundation</h2>
+        <h2 id="connecting-stripe-to-n8n-the-foundation">Connecting Stripe to N8N: The Foundation</h2>
 
         <p>Every subscription management workflow in N8N starts with a Stripe event. There are two ways to receive these events: a Stripe webhook trigger node (real-time, event-driven) or a scheduled polling workflow (less common, useful for cases where webhooks are unavailable).</p>
 
@@ -513,7 +241,7 @@
 
         <p>If you are just getting started with N8N and Stripe together, the <a href="/blog/n8n-stripe-integration.html">N8N Stripe Integration guide</a> covers the authentication setup and node configuration in detail before you start building subscription-specific logic.</p>
 
-        <h2>Building the Dunning Workflow: Recovering Failed Payments</h2>
+        <h2 id="building-the-dunning-workflow-recovering-failed-payments">Building the Dunning Workflow: Recovering Failed Payments</h2>
 
         <p>Involuntary churn, where subscribers want to stay but their payment fails, is responsible for 20 to 40 percent of all subscription cancellations in most businesses. A well-structured dunning workflow recovers the majority of those accounts automatically.</p>
 
@@ -548,7 +276,7 @@
 
         <p>A complete dunning workflow typically recovers 25 to 45 percent of failed payments that would otherwise churn. The automation runs 24 hours a day, responds within seconds of the Stripe event, and never needs a human to monitor payment dashboards.</p>
 
-        <h2>Renewal Reminder Workflows: Reducing Surprise Churn</h2>
+        <h2 id="renewal-reminder-workflows-reducing-surprise-churn">Renewal Reminder Workflows: Reducing Surprise Churn</h2>
 
         <p>Annual subscribers churn at higher rates around renewal time, not because they dislike the product, but because they forgot the charge was coming or the value was not reinforced before the bill hit. A proactive renewal sequence fixes this.</p>
 
@@ -565,7 +293,7 @@
 
         <p>This two-touch approach gives subscribers time to act before the charge hits, reduces chargebacks, and demonstrates that your business pays attention to its customers. You can also include a link to your <a href="/roi-calculator.html">ROI calculator</a> in the 7-day email to help annual subscribers quantify the value they are renewing.</p>
 
-        <h2>Plan Upgrade and Downgrade Automation</h2>
+        <h2 id="plan-upgrade-and-downgrade-automation">Plan Upgrade and Downgrade Automation</h2>
 
         <p>Plan changes are one of the most operationally messy subscription events. When a customer upgrades, they expect immediate access to their new features. When they downgrade, they expect the change to take effect at the end of their billing cycle without losing existing access mid-period. Manual handling of either scenario creates support tickets and erodes trust.</p>
 
@@ -596,7 +324,7 @@
 
         <p>The win-back sequence for downgrades should connect to your <a href="/blog/n8n-customer-retention-reengagement-workflows.html">customer retention and re-engagement workflow</a> in N8N, which can handle the longer cadence of messages over time.</p>
 
-        <h2>Trial Conversion and Onboarding Automation</h2>
+        <h2 id="trial-conversion-and-onboarding-automation">Trial Conversion and Onboarding Automation</h2>
 
         <p>Trial conversion workflows are where subscription automation has the highest leverage. A well-timed onboarding sequence can move trial-to-paid conversion rates from 15 percent to 35 percent or higher for the right product category.</p>
 
@@ -610,9 +338,9 @@
 
         <p>When the trial converts to a paid plan, fire the full onboarding sequence: welcome email, setup checklist, a Day 3 check-in, and a Day 14 success check. Each of these should be orchestrated through N8N so you can add CRM updates, Slack notifications, and conditional branching without touching your email platform's limited logic.</p>
 
-        <h2>Manual vs. N8N Automated Subscription Management</h2>
+        <h2 id="manual-vs-n8n-automated-subscription-management">Manual vs. N8N Automated Subscription Management</h2>
 
-        <table class="comparison-table">
+        <div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
             <thead>
                 <tr>
                     <th>Task</th>
@@ -622,49 +350,49 @@
             </thead>
             <tbody>
                 <tr>
-                    <td>Failed payment response</td>
-                    <td>Check payment dashboard daily; email customer manually</td>
-                    <td>Fires within seconds of Stripe event; dunning sequence starts automatically</td>
+                    <td data-label="Task">Failed payment response</td>
+                    <td data-label="Manual Approach">Check payment dashboard daily; email customer manually</td>
+                    <td data-label="N8N Automated">Fires within seconds of Stripe event; dunning sequence starts automatically</td>
                 </tr>
                 <tr>
-                    <td>Renewal reminders</td>
-                    <td>Export renewal list weekly; send batch email</td>
-                    <td>Daily scheduled check; personalized emails sent 7 and 3 days before renewal</td>
+                    <td data-label="Task">Renewal reminders</td>
+                    <td data-label="Manual Approach">Export renewal list weekly; send batch email</td>
+                    <td data-label="N8N Automated">Daily scheduled check; personalized emails sent 7 and 3 days before renewal</td>
                 </tr>
                 <tr>
-                    <td>Plan upgrades</td>
-                    <td>Manual access provisioning; risk of delay</td>
-                    <td>Instant provisioning + CRM update + confirmation email within 30 seconds</td>
+                    <td data-label="Task">Plan upgrades</td>
+                    <td data-label="Manual Approach">Manual access provisioning; risk of delay</td>
+                    <td data-label="N8N Automated">Instant provisioning + CRM update + confirmation email within 30 seconds</td>
                 </tr>
                 <tr>
-                    <td>Cancellations</td>
-                    <td>No response or delayed win-back</td>
-                    <td>Immediate offboarding + 30-day re-engagement sequence triggered automatically</td>
+                    <td data-label="Task">Cancellations</td>
+                    <td data-label="Manual Approach">No response or delayed win-back</td>
+                    <td data-label="N8N Automated">Immediate offboarding + 30-day re-engagement sequence triggered automatically</td>
                 </tr>
                 <tr>
-                    <td>Trial end follow-up</td>
-                    <td>Same email to all trials regardless of engagement</td>
-                    <td>Activity-based branching; high and low engagement get different messages</td>
+                    <td data-label="Task">Trial end follow-up</td>
+                    <td data-label="Manual Approach">Same email to all trials regardless of engagement</td>
+                    <td data-label="N8N Automated">Activity-based branching; high and low engagement get different messages</td>
                 </tr>
                 <tr>
-                    <td>CRM accuracy</td>
-                    <td>Manual updates; frequent lag and errors</td>
-                    <td>Every Stripe event updates CRM in real time</td>
+                    <td data-label="Task">CRM accuracy</td>
+                    <td data-label="Manual Approach">Manual updates; frequent lag and errors</td>
+                    <td data-label="N8N Automated">Every Stripe event updates CRM in real time</td>
                 </tr>
                 <tr>
-                    <td>Team notifications</td>
-                    <td>Monitor Stripe dashboard manually or miss events</td>
-                    <td>Slack alerts fire for upgrades, churns, and high-value payment failures</td>
+                    <td data-label="Task">Team notifications</td>
+                    <td data-label="Manual Approach">Monitor Stripe dashboard manually or miss events</td>
+                    <td data-label="N8N Automated">Slack alerts fire for upgrades, churns, and high-value payment failures</td>
                 </tr>
                 <tr>
-                    <td>Cost (1,000 events/month)</td>
-                    <td>Staff time, errors, missed revenue</td>
-                    <td>Near zero; N8N self-hosted has no per-task fees</td>
+                    <td data-label="Task">Cost (1,000 events/month)</td>
+                    <td data-label="Manual Approach">Staff time, errors, missed revenue</td>
+                    <td data-label="N8N Automated">Near zero; N8N self-hosted has no per-task fees</td>
                 </tr>
             </tbody>
-        </table>
+        </table></div>
 
-        <h2>Real Results: What Automation Recovers</h2>
+        <h2 id="real-results-what-automation-recovers">Real Results: What Automation Recovers</h2>
 
         <p>When we built subscription and customer communication workflows for <a href="https://voxdonna.com/case-studies/le-marquier.html">Le Marquier</a>, the results showed what systematic automation does to operational overhead: an 80% cost reduction in customer-facing operational tasks and a 98% AI handling rate for routine customer interactions. The same principle applies to subscription management workflows. When every event gets an instant, consistent response without human intervention, both recovery rates and customer experience improve simultaneously.</p>
 
@@ -679,7 +407,7 @@
 
         <p>These are not hypothetical projections. They reflect what happens when you remove the delays and inconsistencies of manual processes and replace them with workflows that respond instantly to real events.</p>
 
-        <h2>Keeping Workflows Maintainable as You Scale</h2>
+        <h2 id="keeping-workflows-maintainable-as-you-scale">Keeping Workflows Maintainable as You Scale</h2>
 
         <p>Subscription management workflows have a tendency to grow. What starts as a dunning workflow becomes a full lifecycle system with ten or fifteen branches covering every edge case. A few practices keep this maintainable:</p>
 
@@ -693,7 +421,7 @@
 
         <p>If you want to assess where subscription management fits in your broader automation roadmap, the <a href="/tools/ai-readiness-assessment.html">AI readiness assessment</a> can help you prioritize which workflows to build first based on your current team size and operational bottlenecks.</p>
 
-        <h2>What to Build First</h2>
+        <h2 id="what-to-build-first">What to Build First</h2>
 
         <p>If you are starting from zero, build in this order:</p>
 
@@ -710,7 +438,7 @@
 
         <!-- FAQ Section -->
         <div class="article-faq">
-            <h2>Frequently Asked Questions</h2>
+            <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
 
             <div class="faq-item">
                 <h3>Can N8N integrate with Stripe for subscription management?</h3>
@@ -739,82 +467,66 @@
         </div>
 
         <!-- CTA in article -->
-        <h2>Ready to Get Started?</h2>
+        <h2 id="ready-to-get-started">Ready to Get Started?</h2>
         <p>Book a free 30-minute discovery call. We'll identify your biggest subscription management bottlenecks and show you exactly what N8N automation can recover for your business.</p>
         <p><a href="/qualify.html" class="btn-primary" style="display: inline-block; margin-top: var(--space-xs);">Book a Free Discovery Call</a></p>
 
-        <!-- Author Byline -->
-        <div class="article-author">
-            <img src="/avatar.png" alt="Suyash Raj" class="author-avatar" width="56" height="56">
-            <div class="author-info">
-                <span class="author-name"><a href="/about.html">Suyash Raj</a></span>
-                <span class="author-bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</span>
-            </div>
+      <aside class="post-author" aria-label="About the author">
+        <div class="post-author__mark" aria-hidden="true"><svg viewBox="0 0 96 80"><rect x="10" y="37" width="2.4" height="6" rx="1.2"/><rect x="15" y="29" width="2.4" height="22" rx="1.2"/><rect x="20" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="25" y="33.5" width="2.4" height="13" rx="1.2"/><rect x="30" y="29.5" width="2.4" height="21" rx="1.2"/><rect x="35" y="28" width="2.4" height="24" rx="1.2"/><rect x="40" y="34" width="2.4" height="12" rx="1.2"/><rect x="45" y="37" width="2.4" height="6" rx="1.2"/><rect x="50" y="33" width="2.4" height="14" rx="1.2"/><rect x="55" y="30.5" width="2.4" height="19" rx="1.2"/><rect x="60" y="36" width="2.4" height="8" rx="1.2"/><rect x="65" y="26" width="2.4" height="28" rx="1.2"/><rect x="70" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="75" y="34.5" width="2.4" height="11" rx="1.2"/><rect x="80" y="32" width="2.4" height="16" rx="1.2"/><path d="M84 40h6"/></svg></div>
+        <div class="post-author__text">
+          <p class="post-author__name"><a href="/about.html">Suyash Raj</a></p>
+          <p class="post-author__bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</p>
+          <p class="post-author__trust"><a class="trust" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a></p>
         </div>
-
+      </aside>
     </article>
+  </div>
 
-    <!-- Related Posts -->
-    <section class="related-posts">
-        <h2>Related Posts</h2>
-        <div class="related-grid">
-            <a href="/blog/n8n-stripe-integration.html" class="related-card">
-                <h3 class="related-card-title">N8N Stripe Integration: Automate Payments, Webhooks, and Revenue Operations</h3>
-                <p class="related-card-excerpt">Connect Stripe to N8N for real-time payment processing, webhook handling, and automated revenue workflows without per-task fees.</p>
-            </a>
-            <a href="/blog/n8n-email-marketing-automation.html" class="related-card">
-                <h3 class="related-card-title">N8N Email Marketing Automation: Build Sequences That Convert Without Paying Per Send</h3>
-                <p class="related-card-excerpt">Use N8N to build email sequences, drip campaigns, and behavioral triggers that plug into any email platform you already use.</p>
-            </a>
-            <a href="/blog/n8n-customer-retention-reengagement-workflows.html" class="related-card">
-                <h3 class="related-card-title">N8N Customer Retention Workflows: Automate Re-Engagement Before Churn Happens</h3>
-                <p class="related-card-excerpt">Build N8N workflows that detect at-risk customers and trigger targeted re-engagement sequences before you lose them.</p>
-            </a>
-        </div>
-    </section>
+  <section class="post-related" aria-labelledby="related-h" data-sc-act="flow">
+    <div class="post-related__in">
+      <h2 class="display post-related__h" id="related-h">Related posts</h2>
+      <div class="post-related__grid">
+        <a class="post-related__card" href="/blog/n8n-stripe-integration.html"><span class="post-related__title">N8N Stripe Integration: Automate Payments, Webhooks, and Revenue Operations</span><span class="post-related__dek">Connect Stripe to N8N for real-time payment processing, webhook handling, and automated revenue workflows without per-task fees.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/n8n-email-marketing-automation.html"><span class="post-related__title">N8N Email Marketing Automation: Build Sequences That Convert Without Paying Per Send</span><span class="post-related__dek">Use N8N to build email sequences, drip campaigns, and behavioral triggers that plug into any email platform you already use.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/n8n-customer-retention-reengagement-workflows.html"><span class="post-related__title">N8N Customer Retention Workflows: Automate Re-Engagement Before Churn Happens</span><span class="post-related__dek">Build N8N workflows that detect at-risk customers and trigger targeted re-engagement sequences before you lose them.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      </div>
+    </div>
+  </section>
 
-    <!-- CTA Section -->
-    <section id="book" class="section-cta">
-        <div class="cta-content">
-            <h2 class="cta-headline reveal">
-                <span class="line">Ready to</span>
-                <span class="line">automate?</span>
-            </h2>
-            <p class="cta-description reveal" style="--delay: 1">
-                Book a free 30-minute discovery call. We'll identify your biggest time drains
-                and show you exactly what AI automation can do for your business.
-            </p>
-            <div class="cta-actions reveal" style="--delay: 2">
-                <a href="/qualify.html" class="btn-primary btn-large">Book Your Call</a>
-            </div>
-            <p class="cta-note reveal" style="--delay: 3">Free. No obligation. No pressure.</p>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="site-footer">
-        <div class="footer-content">
-            <div class="footer-brand">
-                <span class="wordmark">Suyash<span class="wordmark-accent">.</span></span>
-                <p>Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a></p>
-            </div>
-
-            <div class="footer-contact">
-                <a href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
-                <div class="footer-social">
-                    <a href="/faq.html">FAQ</a>
-                    <a href="/blog">Blog</a>
-                    <a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a>
-                    <a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer-bottom">
-            <p>&copy; 2026 Suyash Raj. Designed with conviction.</p>
-        </div>
+  <section class="endband" data-sc-act="flow">
+    <div class="endband__in">
+      <div>
+        <h2 class="display endband__title">Got something worth building?</h2>
+        <p class="endband__line">Thirty minutes, no deck. Tell me what you are trying to automate and I will tell you whether it is worth doing, who should do it, and roughly what it costs.</p>
+      </div>
+      <div class="endband__act">
+        <a class="btn btn--light" href="/qualify.html">Book a call <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="link link--light" href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
+        <a class="trust trust--light" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+      </div>
+    </div>
+    <footer class="foot">
+      <span class="foot__mark">Suyash Raj</span>
+      <ul>
+        <li><a href="/consulting.html">Consulting</a></li>
+        <li><a href="/ai-agents.html">AI Agents</a></li>
+        <li><a href="/n8n-automation.html">n8n Automation</a></li>
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://rajsuyash.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a></li>
+        <li><a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></li>
+      </ul>
+      <span>© 2026 Suyash Raj</span>
     </footer>
-
-    <script src="../script.js"></script>
+  </section>
+</main>
+<script src="../site.js?v=8"></script>
+<script src="../scrollcraft.js?v=8"></script>
+<script>window.SC = ScrollCraft.mount(document.body);</script>
+<script src="blog.js?v=8"></script>
 </body>
 </html>

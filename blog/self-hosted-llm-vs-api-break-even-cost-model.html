@@ -1,42 +1,27 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Primary SEO Meta Tags -->
-    <title>Self-Hosted LLM vs API: A Break-Even Cost Model for CTOs</title>
-    <meta name="description" content="When does self-hosting an LLM beat an API? A rerunnable model: one H100 beats a $4/M API near 0.7-1.2B tokens a month, never a cheap 70B API.">
-    <meta name="keywords" content="self-hosted llm vs api, self host llm break even, private llm deployment, llm api vs self hosting cost, llm cost calculator, h100 llm cost per million tokens">
-    <meta name="author" content="Suyash Raj">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://rajsuyash.com/blog/self-hosted-llm-vs-api-break-even-cost-model.html">
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="article">
-    <meta property="og:url" content="https://rajsuyash.com/blog/self-hosted-llm-vs-api-break-even-cost-model.html">
-    <meta property="og:title" content="Self-Hosted LLM vs API: A Break-Even Cost Model for CTOs">
-    <meta property="og:description" content="When does self-hosting an LLM beat an API? A rerunnable model: one H100 beats a $4/M API near 0.7-1.2B tokens a month, never a cheap 70B API.">
-    <meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
-    <meta property="og:site_name" content="Suyash Raj">
-    <meta property="article:published_time" content="2026-11-16">
-    <meta property="article:author" content="Suyash Raj">
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Self-Hosted LLM vs API: A Break-Even Cost Model for CTOs">
-    <meta name="twitter:description" content="When does self-hosting an LLM beat an API? A rerunnable model: one H100 beats a $4/M API near 0.7-1.2B tokens a month, never a cheap 70B API.">
-    <meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="../styles.css?v=20261125a">
-
-    <!-- Article Schema -->
-    <script type="application/ld+json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Self-Hosted LLM vs API: A Break-Even Cost Model for CTOs</title>
+<meta name="description" content="When does self-hosting an LLM beat an API? A rerunnable model: one H100 beats a $4/M API near 0.7-1.2B tokens a month, never a cheap 70B API.">
+<meta name="keywords" content="self-hosted llm vs api, self host llm break even, private llm deployment, llm api vs self hosting cost, llm cost calculator, h100 llm cost per million tokens">
+<meta name="author" content="Suyash Raj">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://rajsuyash.com/blog/self-hosted-llm-vs-api-break-even-cost-model.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajsuyash.com/blog/self-hosted-llm-vs-api-break-even-cost-model.html">
+<meta property="og:title" content="Self-Hosted LLM vs API: A Break-Even Cost Model for CTOs">
+<meta property="og:description" content="When does self-hosting an LLM beat an API? A rerunnable model: one H100 beats a $4/M API near 0.7-1.2B tokens a month, never a cheap 70B API.">
+<meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
+<meta property="og:site_name" content="Suyash Raj">
+<meta property="article:published_time" content="2026-11-16">
+<meta property="article:author" content="Suyash Raj">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Self-Hosted LLM vs API: A Break-Even Cost Model for CTOs">
+<meta name="twitter:description" content="When does self-hosting an LLM beat an API? A rerunnable model: one H100 beats a $4/M API near 0.7-1.2B tokens a month, never a cheap 70B API.">
+<meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
+<script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "Article",
@@ -62,9 +47,7 @@
         "image": "https://rajsuyash.com/og-image.jpg"
     }
     </script>
-
-    <!-- FAQPage Schema -->
-    <script type="application/ld+json">
+<script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -112,9 +95,7 @@
         ]
     }
     </script>
-
-    <!-- Breadcrumb Schema -->
-    <script type="application/ld+json">
+<script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
@@ -140,408 +121,133 @@
         ]
     }
     </script>
-
-    <style>
-        /* Blog Article Styles */
-        .article-hero {
-            padding: calc(var(--space-xl) + 4rem) var(--gutter) var(--space-lg);
-            text-align: center;
-        }
-
-        .article-hero-content {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .article-meta {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: var(--space-sm);
-            margin-bottom: var(--space-md);
-            flex-wrap: wrap;
-        }
-
-        .article-category {
-            font-size: 0.6875rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--color-paper);
-            background-color: var(--color-accent);
-            padding: 0.25rem 0.625rem;
-        }
-
-        .article-date {
-            font-size: 0.8125rem;
-            color: var(--color-muted);
-        }
-
-        .article-read-time {
-            font-size: 0.8125rem;
-            color: var(--color-muted);
-        }
-
-        .article-title {
-            font-family: var(--font-display);
-            font-size: clamp(2rem, 5vw, 3.5rem);
-            font-weight: 400;
-            line-height: 1.1;
-            margin-bottom: var(--space-sm);
-            color: var(--color-ink);
-        }
-
-        .article-subtitle {
-            font-size: 1.125rem;
-            color: var(--color-ink-soft);
-            line-height: 1.6;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        /* Article Body */
-        .article-body {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 var(--gutter) var(--space-xl);
-        }
-
-        .article-body h2 {
-            font-family: var(--font-display);
-            font-size: clamp(1.5rem, 3vw, 2rem);
-            font-weight: 400;
-            line-height: 1.2;
-            margin-top: var(--space-lg);
-            margin-bottom: var(--space-sm);
-            color: var(--color-ink);
-        }
-
-        .article-body h3 {
-            font-family: var(--font-display);
-            font-size: clamp(1.1rem, 2vw, 1.35rem);
-            font-weight: 400;
-            line-height: 1.3;
-            margin-top: var(--space-md);
-            margin-bottom: var(--space-xs);
-            color: var(--color-ink);
-        }
-
-        .article-body p {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink-soft);
-            margin-bottom: var(--space-sm);
-        }
-
-        .article-body ul,
-        .article-body ol {
-            margin-bottom: var(--space-sm);
-            padding-left: 1.5rem;
-        }
-
-        .article-body li {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink-soft);
-            margin-bottom: 0.5rem;
-        }
-
-        .article-body a {
-            color: var(--color-accent);
-            text-decoration: underline;
-            text-underline-offset: 3px;
-            transition: color var(--duration-fast);
-        }
-
-        .article-body a:hover {
-            color: var(--color-accent-soft);
-        }
-
-        .article-body strong {
-            color: var(--color-ink);
-            font-weight: 600;
-        }
-
-        /* Definition Block */
-        .definition-block {
-            background: var(--color-paper-warm);
-            padding: var(--space-md);
-            margin: var(--space-md) 0;
-            border-left: 3px solid var(--color-accent);
-        }
-
-        .definition-block p {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink);
-            margin-bottom: 0;
-        }
-
-        /* Comparison Table */
-        .comparison-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: var(--space-md) 0;
-            font-size: 0.9375rem;
-        }
-
-        .comparison-table th,
-        .comparison-table td {
-            padding: 0.75rem 1rem;
-            text-align: left;
-            border-bottom: 1px solid rgba(13, 13, 13, 0.1);
-        }
-
-        .comparison-table th {
-            font-weight: 600;
-            color: var(--color-ink);
-            background: var(--color-paper-warm);
-            font-size: 0.8125rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .comparison-table td {
-            color: var(--color-ink-soft);
-            line-height: 1.5;
-        }
-
-        .comparison-table tbody tr:hover {
-            background: var(--color-paper-warm);
-        }
-
-        /* FAQ Section */
-        .article-faq {
-            margin-top: var(--space-lg);
-        }
-
-        .faq-item {
-            border-bottom: 1px solid rgba(13, 13, 13, 0.1);
-            padding: var(--space-sm) 0;
-        }
-
-        .faq-item h3 {
-            margin-top: 0 !important;
-            color: var(--color-ink);
-        }
-
-        .faq-item p {
-            color: var(--color-ink-soft);
-        }
-
-        /* Author Byline */
-        .article-author {
-            display: flex;
-            align-items: center;
-            gap: var(--space-sm);
-            padding: var(--space-md) 0;
-            margin-top: var(--space-lg);
-            border-top: 1px solid rgba(13, 13, 13, 0.1);
-        }
-
-        .author-avatar {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-
-        .author-info {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .author-name {
-            font-weight: 600;
-            font-size: 1rem;
-            color: var(--color-ink);
-        }
-
-        .author-bio {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-        }
-
-        /* Related Posts */
-        .related-posts {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 var(--gutter) var(--space-lg);
-        }
-
-        .related-posts h2 {
-            font-family: var(--font-display);
-            font-size: 1.5rem;
-            font-weight: 400;
-            margin-bottom: var(--space-md);
-        }
-
-        .related-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: var(--space-sm);
-        }
-
-        .related-card {
-            background: var(--color-paper-warm);
-            padding: var(--space-sm) var(--space-md);
-            display: block;
-            transition: transform var(--duration-fast) var(--ease-out-expo);
-        }
-
-        .related-card:hover {
-            transform: translateY(-2px);
-        }
-
-        .related-card-title {
-            font-family: var(--font-display);
-            font-size: 1.1rem;
-            font-weight: 400;
-            line-height: 1.3;
-            color: var(--color-ink);
-            margin-bottom: 0.25rem;
-        }
-
-        .related-card-excerpt {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-            line-height: 1.5;
-        }
-
-        /* Code Block */
-        .article-body pre {
-            background: var(--color-paper-warm);
-            border-left: 3px solid var(--color-accent);
-            padding: var(--space-md);
-            overflow-x: auto;
-            margin: var(--space-md) 0;
-            font-size: 0.875rem;
-            line-height: 1.6;
-        }
-
-        .article-body code {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 0.875em;
-            background: rgba(13, 13, 13, 0.07);
-            padding: 0.1em 0.35em;
-        }
-
-        .article-body pre code {
-            background: none;
-            padding: 0;
-            font-size: inherit;
-        }
-
-        /* Responsive */
-        @media (max-width: 600px) {
-            .comparison-table {
-                font-size: 0.8125rem;
-            }
-
-            .comparison-table th,
-            .comparison-table td {
-                padding: 0.5rem 0.625rem;
-            }
-
-            .related-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="../scrollcraft.css?v=8">
+<link rel="stylesheet" href="../site.css?v=8">
+<link rel="stylesheet" href="blog.css?v=8">
 </head>
-<body>
-    <!-- Noise Texture Overlay -->
-    <div class="noise-overlay" aria-hidden="true"></div>
+<body class="blog post">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="nav__mark" href="/">Suyash Raj <span class="nav__folio is-on" aria-hidden="true">Writing</span></a>
+    <ul class="nav__links">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <a class="btn btn--sm" href="/qualify.html">Book a call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<div class="menu" id="site-menu" hidden>
+  <nav class="menu__in" aria-label="Site">
+    <ul class="menu__list">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href="/qualify.html">Book a call</a>
+      <a class="trust trust--menu" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+    </div>
+  </nav>
+</div>
+<main id="main">
+  <header class="post-header" data-sc-act="flow">
+    <div class="post-header__in">
+      <p class="post-crumbs"><a href="/blog">Writing</a><span aria-hidden="true">/</span><span>AI Infrastructure</span></p>
+      <h1 class="display post-header__title">Self-Hosted LLM vs API: A Break-Even Cost Model for CTOs</h1>
+      <p class="post-header__dek">A cost model you can rerun, priced on 16 November 2026. Self-hosting beats a frontier API only under steady load, and never beats a cheap hosted 70B model.</p>
+      <p class="post-byline"><span class="post-byline__name">Suyash Raj</span><span>November 16, 2026</span><span>20 min read</span><span class="post-byline__topic">AI agents</span></p>
+    </div>
+  </header>
 
-    <!-- Navigation -->
-    <header class="site-header">
-        <nav class="nav">
-            <a href="/" class="wordmark">Suyash<span class="wordmark-accent">.</span></a>
-
-            <div class="nav-actions">
-                <a href="/" class="nav-link">Home</a>
-                <a href="/consulting.html" class="nav-link">Consulting</a>
-                <a href="/ai-agents.html" class="nav-link">AI Agents</a>
-                <a href="/n8n-automation.html" class="nav-link">N8N</a>
-                <a href="/blog/" class="nav-link">Blog</a>
-                <a href="/about.html" class="nav-link">About</a>
-                <a href="/qualify.html" class="btn-outline">Let's Talk</a>
-            </div>
-
-            <button class="nav-toggle" aria-label="Menu">
-                <span></span>
-            </button>
-        </nav>
-    </header>
-
-    <!-- Article Hero -->
-    <section class="article-hero">
-        <div class="article-hero-content">
-            <div class="article-meta reveal" style="--delay: 0">
-                <span class="article-category">AI Infrastructure</span>
-                <span class="article-date">November 16, 2026</span>
-                <span class="article-read-time">17 min read</span>
-            </div>
-            <h1 class="article-title reveal" style="--delay: 1">Self-Hosted LLM vs API: A Break-Even Cost Model for CTOs</h1>
-            <p class="article-subtitle reveal" style="--delay: 2">A cost model you can rerun, priced on 16 November 2026. Self-hosting beats a frontier API only under steady load, and never beats a cheap hosted 70B model.</p>
-        </div>
-    </section>
-
-    <!-- Article Body -->
-    <article class="article-body">
-
+  <div class="post-layout" data-sc-act="flow">
+    <nav class="post-toc" aria-label="On this page">
+      <details class="post-toc__details" id="toc" open>
+        <summary class="post-toc__summary">On this page</summary>
+        <ol class="post-toc__list">
+            <li><a href="#1-the-decision">1. The decision</a></li>
+            <li><a href="#2-why-this-is-contested-not-settled">2. Why this is contested, not settled</a></li>
+            <li><a href="#3-the-options">3. The options</a></li>
+            <li><a href="#4-architecture-implications">4. Architecture implications</a></li>
+            <li><a href="#5-cost-the-model-the-assumptions-and-the-output">5. Cost: the model, the assumptions and the output</a></li>
+            <li><a href="#6-security-compliance-and-the-data-boundary">6. Security, compliance and the data boundary</a></li>
+            <li><a href="#7-operational-complexity">7. Operational complexity</a></li>
+            <li><a href="#8-scale-where-the-answer-flips">8. Scale: where the answer flips</a></li>
+            <li><a href="#9-decision-matrix-and-scorecard">9. Decision matrix and scorecard</a></li>
+            <li><a href="#10-recommendation-by-scenario">10. Recommendation by scenario</a></li>
+            <li><a href="#11-migration-path">11. Migration path</a></li>
+            <li><a href="#12-what-i-did-not-measure">12. What I did not measure</a></li>
+            <li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li>
+            <li><a href="#ready-to-get-started">Ready to Get Started?</a></li>
+        </ol>
+      </details>
+    </nav>
+    <article class="post-body" id="article">
 <div class="definition-block">
 <p><strong>Short answer:</strong> a rented H100 beats a frontier-priced API (about $4 per million tokens blended) only when the GPU stays busy. On my model that point is roughly 0.7 to 1.2 billion tokens a month on one GPU, which is 19 to 31 percent of the GPU's benchmarked capacity. Against a hosted open-weight 70B API at about $0.155 per million tokens, a rented H100 never breaks even at any volume. If your reason to self-host is cost, first test whether a cheaper hosted model passes your evals. If your reason is that prompts cannot leave your network, price it as a boundary, not as a saving.</p>
 </div>
 
 <p><strong>Updated November 2026.</strong> I read every price on this page on 16 November 2026 and ran the model the same day with Python 3.12.3 on Ubuntu 24.04. I did not rent a GPU, so I measured no throughput and no latency. The throughput figures come from a published benchmark and are labelled as such. Everything I computed is labelled as an estimate, and the script is below so you can change every assumption.</p>
 
-<h2>1. The decision</h2>
+<h2 id="1-the-decision">1. The decision</h2>
 <p>The question a CTO actually asks is: "Should we run our own model server for this workload, or keep paying a provider per token?" The CTO owns the architecture and the CFO owns the budget line, so it is a joint decision. Three things usually force it. A monthly API bill that nobody expected. A security or contract review that says prompts may not go to a third party. Or a provider changing a price or retiring a model.</p>
 <p>"Self-hosting" covers several different arrangements, and most of the confusion in this debate comes from mixing them. I use five terms in this guide: a frontier API, a hosted open-weight API, rented GPUs in your own cloud account, owned or on-premises GPUs, and an air-gapped deployment. Section 3 separates them.</p>
 
-<h2>2. Why this is contested, not settled</h2>
+<h2 id="2-why-this-is-contested-not-settled">2. Why this is contested, not settled</h2>
 <p>Cost arguments for self-hosting usually quote the price of a GPU hour or the cost per token at full load. Neither number tells you what you will pay, because the bill is mostly fixed: you pay for the GPU whether or not anyone sends a request.</p>
 <p>The best public evidence on how busy GPUs actually are comes from Cast AI's 2026 State of Kubernetes Optimization report. Cast AI reports that average GPU utilization was 5 percent across the clusters it analysed, measured before any optimization, and 49 percent in the best case it found, a fleet of 136 H200 GPUs (<a href="https://cast.ai/blog/2026-state-of-kubernetes-resource-optimization-cpu-at-8-memory-at-20-and-getting-worse" target="_blank" rel="noopener">Cast AI blog</a>, <a href="https://cast.ai/press-release/2026-state-of-kubernetes-optimization-report" target="_blank" rel="noopener">press release</a>).</p>
 <p>Read that figure with its limits. It is a vendor study of clusters that use Cast AI's product. It measures GPU utilization on Kubernetes across all workloads, not LLM inference specifically. It does not say what an inference server would score. I use 5 percent below only as a stress point on a curve, never as a forecast for your system.</p>
 <p>GPU prices are also moving. Cast AI reports that AWS raised H200 Capacity Block prices by 15 percent in January 2026. A model with a stated price date and a one-line change is more useful than a number in a slide.</p>
 
-<h2>3. The options</h2>
+<h2 id="3-the-options">3. The options</h2>
 <p>These are the real choices, including the one that costs nothing to pick today.</p>
-<div style="overflow-x:auto"><table class="comparison-table">
+<div style="overflow-x:auto"><div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
 <thead><tr><th>Option</th><th>Where prompts go</th><th>What it commits you to</th></tr></thead>
 <tbody>
-<tr><td>A. Frontier API</td><td>The model provider</td><td>Per-token bills at list price, no servers, exposure to the provider's price and model-retirement decisions.</td></tr>
-<tr><td>B. Hosted open-weight API</td><td>A hosting provider (a different company from the model's author)</td><td>Per-token bills at a much lower list price, still no servers, and a second vendor to review for data handling.</td></tr>
-<tr><td>C. Rented GPUs in your cloud account</td><td>Your own cloud tenancy</td><td>A fixed monthly GPU bill, a serving engine you run, and capacity planning.</td></tr>
-<tr><td>D. Owned or on-premises GPUs</td><td>Your own network</td><td>Capital cost, hardware lifecycle, power and cooling, and the same serving work as C.</td></tr>
-<tr><td>E. Air-gapped</td><td>A network with no outbound path</td><td>Option D plus offline model and software updates. This is a compliance tier, not a cost tier.</td></tr>
-<tr><td>F. Hybrid or defer</td><td>Split by workload</td><td>Two cost models and a routing layer, or staying on A or B until a volume trigger fires.</td></tr>
-</tbody></table></div>
+<tr><td data-label="Option">A. Frontier API</td><td data-label="Where prompts go">The model provider</td><td data-label="What it commits you to">Per-token bills at list price, no servers, exposure to the provider's price and model-retirement decisions.</td></tr>
+<tr><td data-label="Option">B. Hosted open-weight API</td><td data-label="Where prompts go">A hosting provider (a different company from the model's author)</td><td data-label="What it commits you to">Per-token bills at a much lower list price, still no servers, and a second vendor to review for data handling.</td></tr>
+<tr><td data-label="Option">C. Rented GPUs in your cloud account</td><td data-label="Where prompts go">Your own cloud tenancy</td><td data-label="What it commits you to">A fixed monthly GPU bill, a serving engine you run, and capacity planning.</td></tr>
+<tr><td data-label="Option">D. Owned or on-premises GPUs</td><td data-label="Where prompts go">Your own network</td><td data-label="What it commits you to">Capital cost, hardware lifecycle, power and cooling, and the same serving work as C.</td></tr>
+<tr><td data-label="Option">E. Air-gapped</td><td data-label="Where prompts go">A network with no outbound path</td><td data-label="What it commits you to">Option D plus offline model and software updates. This is a compliance tier, not a cost tier.</td></tr>
+<tr><td data-label="Option">F. Hybrid or defer</td><td data-label="Where prompts go">Split by workload</td><td data-label="What it commits you to">Two cost models and a routing layer, or staying on A or B until a volume trigger fires.</td></tr>
+</tbody></table></div></div>
 <p>Self-hosted, private-network and air-gapped are different postures. Self-hosting says who runs the server. Private network says where the traffic flows. Air-gapped says nothing can leave. A deployment can be self-hosted and still call out to a public package index at startup, so ask which of the three a requirement actually means before you price anything.</p>
 
-<h2>4. Architecture implications</h2>
+<h2 id="4-architecture-implications">4. Architecture implications</h2>
 <p>Options C to E need a model server. In the benchmarks I use below that is vLLM serving Llama 3.3 70B in FP8, which keeps the weights at about 70 GB and fits on a single 80 GB H100 "with careful tuning", according to <a href="https://www.spheron.network/blog/vllm-vs-tensorrt-llm-vs-sglang-benchmarks" target="_blank" rel="noopener">Spheron's benchmark write-up</a>. Fitting is not the same as comfortable: the memory left for the KV cache limits how many requests the GPU can hold at once, so a production setup often uses two GPUs for spare capacity even when one would carry the average load.</p>
 <p>Spheron also reports that vLLM took about 62 seconds to cold start in its test, and TensorRT-LLM about 28 minutes to build its first engine. If your plan includes scaling to zero overnight, those start-up times decide whether that plan works.</p>
 <p>Moving from an API to a self-hosted model is also a model change. Nobody should do it without re-running their own evals on the new model. I cover the evaluation side in <a href="/blog/ai-agent-evals-builders.html">How to Evaluate an AI Agent Before Deployment</a>. A token-price comparison between two models of different capability is only a price comparison, and I say so again in the cost section.</p>
 
-<h2>5. Cost: the model, the assumptions and the output</h2>
+<h2 id="5-cost-the-model-the-assumptions-and-the-output">5. Cost: the model, the assumptions and the output</h2>
 <p><strong>Prices, all read on 16 November 2026 (vendor-reported):</strong></p>
-<div style="overflow-x:auto"><table class="comparison-table">
+<div style="overflow-x:auto"><div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
 <thead><tr><th>Item</th><th>Price</th><th>Source</th></tr></thead>
 <tbody>
-<tr><td>Claude Sonnet 5.5, input / output</td><td>$2 / $10 per million tokens</td><td><a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Anthropic pricing</a></td></tr>
-<tr><td>Claude Haiku 5.5, input / output</td><td>$0.10 / $0.50 per million tokens (prompts up to 100,000 tokens)</td><td>Anthropic pricing</td></tr>
-<tr><td>Llama 3.3 70B Instruct Turbo, input / output</td><td>$0.10 / $0.32 per million tokens</td><td><a href="https://deepinfra.com/pricing" target="_blank" rel="noopener">DeepInfra pricing</a></td></tr>
-<tr><td>DeepSeek V4 Flash, input / output</td><td>$0.09 / $0.18 per million tokens</td><td>DeepInfra pricing</td></tr>
-<tr><td>H100 SXM rental</td><td>$3.99 to $4.29 per GPU-hour (Lambda, by instance size); $3.99 (RunPod Secure Cloud), from $2.69 (RunPod Community Cloud)</td><td><a href="https://lambda.ai/pricing" target="_blank" rel="noopener">Lambda</a>, <a href="https://www.runpod.io/pricing" target="_blank" rel="noopener">RunPod</a></td></tr>
-<tr><td>H100 at two other price points</td><td>$2.00 "retail" and $1.17 "owning at large hyperscaler volume" per GPU-hour</td><td>SemiAnalysis, via InferenceX (below)</td></tr>
-</tbody></table></div>
+<tr><td data-label="Item">Claude Sonnet 5.5, input / output</td><td data-label="Price">$2 / $10 per million tokens</td><td data-label="Source"><a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Anthropic pricing</a></td></tr>
+<tr><td data-label="Item">Claude Haiku 5.5, input / output</td><td data-label="Price">$0.10 / $0.50 per million tokens (prompts up to 100,000 tokens)</td><td data-label="Source">Anthropic pricing</td></tr>
+<tr><td data-label="Item">Llama 3.3 70B Instruct Turbo, input / output</td><td data-label="Price">$0.10 / $0.32 per million tokens</td><td data-label="Source"><a href="https://deepinfra.com/pricing" target="_blank" rel="noopener">DeepInfra pricing</a></td></tr>
+<tr><td data-label="Item">DeepSeek V4 Flash, input / output</td><td data-label="Price">$0.09 / $0.18 per million tokens</td><td data-label="Source">DeepInfra pricing</td></tr>
+<tr><td data-label="Item">H100 SXM rental</td><td data-label="Price">$3.99 to $4.29 per GPU-hour (Lambda, by instance size); $3.99 (RunPod Secure Cloud), from $2.69 (RunPod Community Cloud)</td><td data-label="Source"><a href="https://lambda.ai/pricing" target="_blank" rel="noopener">Lambda</a>, <a href="https://www.runpod.io/pricing" target="_blank" rel="noopener">RunPod</a></td></tr>
+<tr><td data-label="Item">H100 at two other price points</td><td data-label="Price">$2.00 "retail" and $1.17 "owning at large hyperscaler volume" per GPU-hour</td><td data-label="Source">SemiAnalysis, via InferenceX (below)</td></tr>
+</tbody></table></div></div>
 <p><strong>Throughput anchor (third-party benchmark, not mine):</strong> <a href="https://inferencex.semianalysis.com/run/llama-3-3-70b-on-h100" target="_blank" rel="noopener">SemiAnalysis's InferenceX</a> reports Llama 3.3 70B in FP8 on vLLM and one H100 at 2,056 tokens per second per GPU when each user gets 30 tokens per second, 1,496 at 50, and 923 at 75. The workload was 8,000 input tokens and 1,000 output tokens per request, and the runs are dated 29 October 2025. I use 1,496 as the base case, 2,056 as the high case, and 460 as a stress case. The 460 comes from <a href="https://cerebrium.ai/resources/4-bit-llm-inference-on-h100" target="_blank" rel="noopener">an undated Cerebrium page</a> reporting 460 tokens per second for Llama 3.1 70B FP8 on one H100 at batch size 64. It is a different model version on a different workload, so I treat it as "a quarter of the base case, if your prompts hurt", not as a measurement.</p>
 <p>Two other published numbers do not fit the same column, and I do not convert them. Spheron reports 1,850 output tokens per second for vLLM at 50 concurrent requests on prompts averaging 512 input and 256 output tokens. That counts output tokens only on short prompts. InferenceX counts total tokens on long prompts. Different workloads give different numbers on the same GPU, which is the main reason to measure your own.</p>
 <p><strong>My assumptions (estimates, change them):</strong> a 75 percent input and 25 percent output token mix; a GPU rented 24 hours a day for 730 hours a month; one GPU as the minimum fleet, and two as the case with a spare; and, where I say "with ops", $2,000 a month for engineering time, which is 20 hours at $100 an hour. That last number is my guess, not a measurement. Replace it with your own.</p>
@@ -666,32 +372,32 @@ if __name__ == "__main__":
 <p><strong>Redundancy doubles the floor.</strong> With a spare GPU the monthly floor is $5,825. At 100 million tokens a day two GPUs would be 38 percent busy.</p>
 <p><strong>What the API side leaves out.</strong> Anthropic's page also lists batch prices of $1 and $5 per million tokens for Sonnet 5.5, half the standard rate, and cache hits at $0.10 per million. Workloads that can batch or reuse long prompts get cheaper than the $4.00 I use, which pushes every break-even above to the right. I did not model either.</p>
 
-<h2>6. Security, compliance and the data boundary</h2>
+<h2 id="6-security-compliance-and-the-data-boundary">6. Security, compliance and the data boundary</h2>
 <p>For some workloads the cost model does not decide anything. If prompts contain data that your contracts or your regulator say cannot go to a third party, the choice is among options C, D and E, and the cost table tells you what to budget: about $5,825 a month for two rented GPUs before ops cost, at the prices above. That is the price of the boundary.</p>
 <p>Option B does not satisfy a rule that data must stay with one vendor or inside your tenancy. A hosted open-weight API means a second company handles your prompts. Check each provider's data-handling and retention terms in the contract, not in a feature table. I am not a lawyer and I have not reviewed any provider's contract for this guide.</p>
 <p>An installation that works is not a security review. Self-hosting moves responsibility for patching, access control, logging and prompt-injection defences onto your team. If the model server will drive tools, see my test of <a href="/blog/ai-agent-approval-gate-placement.html">where an approval gate must live</a>.</p>
 
-<h2>7. Operational complexity</h2>
+<h2 id="7-operational-complexity">7. Operational complexity</h2>
 <p>An API gives you a status page. A model server gives you an on-call rotation. Self-hosting adds GPU capacity planning, serving-engine upgrades and their open issues, quantization checks, model-version pinning, and a plan for a node that fails at 2 a.m. The $2,000 "ops" line in my model is a placeholder for that work. If you have no one who has run a GPU service before, expect the first month to cost more than the model says.</p>
 <p>My <a href="/blog/openclaw-self-hosting-deployment-guide.html">OpenClaw self-hosting guide</a> covers running an agent runtime on your own server. It does not cover the model server this guide prices. They are separate layers.</p>
 
-<h2>8. Scale: where the answer flips</h2>
+<h2 id="8-scale-where-the-answer-flips">8. Scale: where the answer flips</h2>
 <p>Under about 300 million tokens a month, every API in the table is cheaper than one list-price GPU. Between roughly 700 million and 1.2 billion tokens a month, self-hosting starts to beat a $4-per-million frontier API, but only if a 70B-class model is good enough for the job, and only if the load is steady. Above several billion tokens a month, a steady high-load fleet gets cheaper per token than the $4 API, though it still does not undercut a cheap hosted open-weight API at list GPU prices.</p>
 <p>Volume is not the only variable. A workload that sends the same long prefix every time can lean on provider caching. A workload with a daily peak and a long quiet period leaves you paying for idle GPUs. A workload that grows 10 times in a quarter makes any fixed capacity plan wrong.</p>
 
-<h2>9. Decision matrix and scorecard</h2>
+<h2 id="9-decision-matrix-and-scorecard">9. Decision matrix and scorecard</h2>
 <p>I scored each option from 1 to 5, where 5 is best for the buyer. The scores are my judgment, and the reasoning follows each dimension, because a bare matrix is a listicle.</p>
 <p><strong>Cost at under 300M tokens a month:</strong> APIs win because there is no fixed bill. <strong>Cost at several billion tokens a month with steady load:</strong> C and D win against frontier prices, but not against cheap hosted models. <strong>Data boundary:</strong> only C, D and E keep prompts in your control. <strong>Operational burden:</strong> A and B have none, C and D carry the serving work, E adds offline updates. <strong>Time to value:</strong> an API works today, a model server takes weeks. <strong>Price and lock-in risk:</strong> self-hosting removes per-token price risk and adds GPU price risk.</p>
-<div style="overflow-x:auto"><table class="comparison-table">
+<div style="overflow-x:auto"><div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
 <thead><tr><th>Dimension</th><th>A. Frontier API</th><th>B. Hosted open-weight API</th><th>C. Rented GPUs</th><th>D. Owned GPUs</th><th>E. Air-gapped</th></tr></thead>
 <tbody>
-<tr><td>Cost under 300M tokens/month</td><td>4</td><td>5</td><td>1</td><td>1</td><td>1</td></tr>
-<tr><td>Cost at billions of tokens, steady load</td><td>2</td><td>4</td><td>3</td><td>4</td><td>3</td></tr>
-<tr><td>Data boundary</td><td>1</td><td>2</td><td>4</td><td>5</td><td>5</td></tr>
-<tr><td>Operational burden (5 = none)</td><td>5</td><td>5</td><td>2</td><td>1</td><td>1</td></tr>
-<tr><td>Time to value</td><td>5</td><td>5</td><td>2</td><td>1</td><td>1</td></tr>
-<tr><td>Price and lock-in risk</td><td>2</td><td>3</td><td>3</td><td>4</td><td>4</td></tr>
-</tbody></table></div>
+<tr><td data-label="Dimension">Cost under 300M tokens/month</td><td data-label="A. Frontier API">4</td><td data-label="B. Hosted open-weight API">5</td><td data-label="C. Rented GPUs">1</td><td data-label="D. Owned GPUs">1</td><td data-label="E. Air-gapped">1</td></tr>
+<tr><td data-label="Dimension">Cost at billions of tokens, steady load</td><td data-label="A. Frontier API">2</td><td data-label="B. Hosted open-weight API">4</td><td data-label="C. Rented GPUs">3</td><td data-label="D. Owned GPUs">4</td><td data-label="E. Air-gapped">3</td></tr>
+<tr><td data-label="Dimension">Data boundary</td><td data-label="A. Frontier API">1</td><td data-label="B. Hosted open-weight API">2</td><td data-label="C. Rented GPUs">4</td><td data-label="D. Owned GPUs">5</td><td data-label="E. Air-gapped">5</td></tr>
+<tr><td data-label="Dimension">Operational burden (5 = none)</td><td data-label="A. Frontier API">5</td><td data-label="B. Hosted open-weight API">5</td><td data-label="C. Rented GPUs">2</td><td data-label="D. Owned GPUs">1</td><td data-label="E. Air-gapped">1</td></tr>
+<tr><td data-label="Dimension">Time to value</td><td data-label="A. Frontier API">5</td><td data-label="B. Hosted open-weight API">5</td><td data-label="C. Rented GPUs">2</td><td data-label="D. Owned GPUs">1</td><td data-label="E. Air-gapped">1</td></tr>
+<tr><td data-label="Dimension">Price and lock-in risk</td><td data-label="A. Frontier API">2</td><td data-label="B. Hosted open-weight API">3</td><td data-label="C. Rented GPUs">3</td><td data-label="D. Owned GPUs">4</td><td data-label="E. Air-gapped">4</td></tr>
+</tbody></table></div></div>
 <p>A short scorecard to apply before opening the script. Answer yes or no.</p>
 <pre><code>1. Must prompts stay inside your own network or cloud tenancy?
    yes -&gt; options C, D or E. Budget the fixed floor (section 5, 4b). Stop here.
@@ -703,7 +409,7 @@ if __name__ == "__main__":
    no  -&gt; stay on B (or A). Revisit with 30 days of measured traffic.
    yes -&gt; pilot C on one stable workload with hourly billing, and measure real tokens/s.</code></pre>
 
-<h2>10. Recommendation by scenario</h2>
+<h2 id="10-recommendation-by-scenario">10. Recommendation by scenario</h2>
 <p>There is no universal answer. These are five scenarios and what I would do in each, with the one factor that would flip it.</p>
 <ul>
 <li><strong>Product team, under 300M tokens a month, no data constraint.</strong> Use an API. If a frontier model is required, pay for it; if a 70B-class model passes your evals, use option B. Flip factor: a data-handling requirement appears.</li>
@@ -713,7 +419,7 @@ if __name__ == "__main__":
 <li><strong>Bursty or unknown demand.</strong> Stay on an API and instrument it. Flip factor: 30 days of traffic data that show a steady floor of load.</li>
 </ul>
 
-<h2>11. Migration path</h2>
+<h2 id="11-migration-path">11. Migration path</h2>
 <ol>
 <li><strong>Measure first.</strong> For 30 days, log tokens in and out per feature per day, plus peak concurrent requests. Without those four numbers every figure in this guide is a guess about your system.</li>
 <li><strong>Run your evals on a cheaper model.</strong> This is the step that changes the answer most often, and it costs a few dollars on option B.</li>
@@ -723,7 +429,7 @@ if __name__ == "__main__":
 </ol>
 <p>If you want a second opinion on a specific workload, I do this kind of architecture review in my <a href="/consulting.html">consulting work</a>, and the <a href="/ai-agents.html">AI agents page</a> describes what I build. For the spend side, the <a href="/roi-calculator.html">ROI calculator</a> and the <a href="/tools/ai-readiness-assessment.html">AI readiness assessment</a> are the quick versions. If your token volume comes from agent loops, my <a href="/blog/ai-agents-vs-workflows-decision-guide.html">agents vs workflows cost model</a> shows why a tool-calling agent can use several times the tokens of a fixed workflow, which moves your volume number.</p>
 
-<h2>12. What I did not measure</h2>
+<h2 id="12-what-i-did-not-measure">12. What I did not measure</h2>
 <ul>
 <li>I did not rent a GPU, so I measured no throughput, latency or reliability. All throughput figures are third-party benchmarks with different workloads and dates.</li>
 <li>The InferenceX runs are from 29 October 2025. Engine and model versions have moved since.</li>
@@ -737,7 +443,7 @@ if __name__ == "__main__":
 
         <!-- FAQ Section -->
         <div class="article-faq">
-            <h2>Frequently Asked Questions</h2>
+            <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
 
             <div class="faq-item">
                 <h3>When does self-hosting an LLM become cheaper than an API?</h3>
@@ -767,82 +473,66 @@ if __name__ == "__main__":
         </div>
 
         <!-- CTA in article -->
-        <h2>Ready to Get Started?</h2>
+        <h2 id="ready-to-get-started">Ready to Get Started?</h2>
         <p>Book a free 30-minute discovery call. We'll identify your biggest opportunities and show you exactly what AI automation can do for your business.</p>
         <p><a href="/qualify.html" class="btn-primary" style="display: inline-block; margin-top: var(--space-xs);">Book a Free Discovery Call</a></p>
 
-        <!-- Author Byline -->
-        <div class="article-author">
-            <img src="/avatar.png" alt="Suyash Raj" class="author-avatar" width="56" height="56">
-            <div class="author-info">
-                <span class="author-name"><a href="/about.html">Suyash Raj</a></span>
-                <span class="author-bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</span>
-            </div>
+      <aside class="post-author" aria-label="About the author">
+        <div class="post-author__mark" aria-hidden="true"><svg viewBox="0 0 96 80"><rect x="10" y="37" width="2.4" height="6" rx="1.2"/><rect x="15" y="29" width="2.4" height="22" rx="1.2"/><rect x="20" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="25" y="33.5" width="2.4" height="13" rx="1.2"/><rect x="30" y="29.5" width="2.4" height="21" rx="1.2"/><rect x="35" y="28" width="2.4" height="24" rx="1.2"/><rect x="40" y="34" width="2.4" height="12" rx="1.2"/><rect x="45" y="37" width="2.4" height="6" rx="1.2"/><rect x="50" y="33" width="2.4" height="14" rx="1.2"/><rect x="55" y="30.5" width="2.4" height="19" rx="1.2"/><rect x="60" y="36" width="2.4" height="8" rx="1.2"/><rect x="65" y="26" width="2.4" height="28" rx="1.2"/><rect x="70" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="75" y="34.5" width="2.4" height="11" rx="1.2"/><rect x="80" y="32" width="2.4" height="16" rx="1.2"/><path d="M84 40h6"/></svg></div>
+        <div class="post-author__text">
+          <p class="post-author__name"><a href="/about.html">Suyash Raj</a></p>
+          <p class="post-author__bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</p>
+          <p class="post-author__trust"><a class="trust" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a></p>
         </div>
-
+      </aside>
     </article>
+  </div>
 
-    <!-- Related Posts -->
-    <section class="related-posts">
-        <h2>Related Posts</h2>
-        <div class="related-grid">
-            <a href="/blog/ai-agents-vs-workflows-decision-guide.html" class="related-card">
-                <h3 class="related-card-title">AI Agents vs Workflows: A Decision Guide for CTOs</h3>
-                <p class="related-card-excerpt">A rerunnable cost model for why an agent loop uses more tokens than a fixed workflow.</p>
-            </a>
-            <a href="/blog/ai-agent-evals-builders.html" class="related-card">
-                <h3 class="related-card-title">How to Evaluate an AI Agent Before Deployment: 5 Metrics</h3>
-                <p class="related-card-excerpt">The eval gate to pass before you swap a frontier model for a cheaper one.</p>
-            </a>
-            <a href="/blog/openclaw-self-hosting-deployment-guide.html" class="related-card">
-                <h3 class="related-card-title">OpenClaw Self-Hosting Guide: Tested on 2026.10.5</h3>
-                <p class="related-card-excerpt">Hosting the agent runtime on your own server, the layer above the model.</p>
-            </a>
-        </div>
-    </section>
+  <section class="post-related" aria-labelledby="related-h" data-sc-act="flow">
+    <div class="post-related__in">
+      <h2 class="display post-related__h" id="related-h">Related posts</h2>
+      <div class="post-related__grid">
+        <a class="post-related__card" href="/blog/ai-agents-vs-workflows-decision-guide.html"><span class="post-related__title">AI Agents vs Workflows: A Decision Guide for CTOs</span><span class="post-related__dek">A rerunnable cost model for why an agent loop uses more tokens than a fixed workflow.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/ai-agent-evals-builders.html"><span class="post-related__title">How to Evaluate an AI Agent Before Deployment: 5 Metrics</span><span class="post-related__dek">The eval gate to pass before you swap a frontier model for a cheaper one.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/openclaw-self-hosting-deployment-guide.html"><span class="post-related__title">OpenClaw Self-Hosting Guide: Tested on 2026.10.5</span><span class="post-related__dek">Hosting the agent runtime on your own server, the layer above the model.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      </div>
+    </div>
+  </section>
 
-    <!-- CTA Section -->
-    <section id="book" class="section-cta">
-        <div class="cta-content">
-            <h2 class="cta-headline reveal">
-                <span class="line">Ready to</span>
-                <span class="line">automate?</span>
-            </h2>
-            <p class="cta-description reveal" style="--delay: 1">
-                Book a free 30-minute discovery call. We'll identify your biggest time drains
-                and show you exactly what AI automation can do for your business.
-            </p>
-            <div class="cta-actions reveal" style="--delay: 2">
-                <a href="/qualify.html" class="btn-primary btn-large">Book Your Call</a>
-            </div>
-            <p class="cta-note reveal" style="--delay: 3">Free. No obligation. No pressure.</p>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="site-footer">
-        <div class="footer-content">
-            <div class="footer-brand">
-                <span class="wordmark">Suyash<span class="wordmark-accent">.</span></span>
-                <p>Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a></p>
-            </div>
-
-            <div class="footer-contact">
-                <a href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
-                <div class="footer-social">
-                    <a href="/faq.html">FAQ</a>
-                    <a href="/blog/">Blog</a>
-                    <a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a>
-                    <a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer-bottom">
-            <p>&copy; 2026 Suyash Raj. Designed with conviction.</p>
-        </div>
+  <section class="endband" data-sc-act="flow">
+    <div class="endband__in">
+      <div>
+        <h2 class="display endband__title">Got something worth building?</h2>
+        <p class="endband__line">Thirty minutes, no deck. Tell me what you are trying to automate and I will tell you whether it is worth doing, who should do it, and roughly what it costs.</p>
+      </div>
+      <div class="endband__act">
+        <a class="btn btn--light" href="/qualify.html">Book a call <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="link link--light" href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
+        <a class="trust trust--light" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+      </div>
+    </div>
+    <footer class="foot">
+      <span class="foot__mark">Suyash Raj</span>
+      <ul>
+        <li><a href="/consulting.html">Consulting</a></li>
+        <li><a href="/ai-agents.html">AI Agents</a></li>
+        <li><a href="/n8n-automation.html">n8n Automation</a></li>
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://rajsuyash.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a></li>
+        <li><a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></li>
+      </ul>
+      <span>© 2026 Suyash Raj</span>
     </footer>
-
-    <script src="../script.js"></script>
+  </section>
+</main>
+<script src="../site.js?v=8"></script>
+<script src="../scrollcraft.js?v=8"></script>
+<script>window.SC = ScrollCraft.mount(document.body);</script>
+<script src="blog.js?v=8"></script>
 </body>
 </html>

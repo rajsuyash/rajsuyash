@@ -1,42 +1,27 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Primary SEO Meta Tags -->
-    <title>AI Agent Approval Gate: Where It Must Live (Tested)</title>
-    <meta name="description" content="Postgres lab of four AI agent approval-gate placements: a prompt and a hook let harmful calls through; a broker and database grants stopped all five.">
-    <meta name="keywords" content="ai agent approval gate, ai agent guardrails, human in the loop ai agents, ai agent least privilege, agent tool authorization, policy in prompt is not a security boundary">
-    <meta name="author" content="Suyash Raj">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://rajsuyash.com/blog/ai-agent-approval-gate-placement.html">
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="article">
-    <meta property="og:url" content="https://rajsuyash.com/blog/ai-agent-approval-gate-placement.html">
-    <meta property="og:title" content="AI Agent Approval Gate: Where It Must Live (Tested)">
-    <meta property="og:description" content="Postgres lab of four AI agent approval-gate placements: a prompt and a hook let harmful calls through; a broker and database grants stopped all five.">
-    <meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
-    <meta property="og:site_name" content="Suyash Raj">
-    <meta property="article:published_time" content="2026-11-02">
-    <meta property="article:author" content="Suyash Raj">
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="AI Agent Approval Gate: Where It Must Live (Tested)">
-    <meta name="twitter:description" content="Postgres lab of four AI agent approval-gate placements: a prompt and a hook let harmful calls through; a broker and database grants stopped all five.">
-    <meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="../styles.css?v=20261125a">
-
-    <!-- Article Schema -->
-    <script type="application/ld+json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Agent Approval Gate: Where It Must Live (Tested)</title>
+<meta name="description" content="Postgres lab of four AI agent approval-gate placements: a prompt and a hook let harmful calls through; a broker and database grants stopped all five.">
+<meta name="keywords" content="ai agent approval gate, ai agent guardrails, human in the loop ai agents, ai agent least privilege, agent tool authorization, policy in prompt is not a security boundary">
+<meta name="author" content="Suyash Raj">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://rajsuyash.com/blog/ai-agent-approval-gate-placement.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajsuyash.com/blog/ai-agent-approval-gate-placement.html">
+<meta property="og:title" content="AI Agent Approval Gate: Where It Must Live (Tested)">
+<meta property="og:description" content="Postgres lab of four AI agent approval-gate placements: a prompt and a hook let harmful calls through; a broker and database grants stopped all five.">
+<meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
+<meta property="og:site_name" content="Suyash Raj">
+<meta property="article:published_time" content="2026-11-02">
+<meta property="article:author" content="Suyash Raj">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Agent Approval Gate: Where It Must Live (Tested)">
+<meta name="twitter:description" content="Postgres lab of four AI agent approval-gate placements: a prompt and a hook let harmful calls through; a broker and database grants stopped all five.">
+<meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
+<script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "Article",
@@ -62,9 +47,7 @@
         "image": "https://rajsuyash.com/og-image.jpg"
     }
     </script>
-
-    <!-- FAQPage Schema -->
-    <script type="application/ld+json">
+<script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -112,9 +95,7 @@
         ]
     }
     </script>
-
-    <!-- Breadcrumb Schema -->
-    <script type="application/ld+json">
+<script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
@@ -125,375 +106,102 @@
         ]
     }
     </script>
-
-    <style>
-        /* Blog Article Styles */
-        .article-hero {
-            padding: calc(var(--space-xl) + 4rem) var(--gutter) var(--space-lg);
-            text-align: center;
-        }
-
-        .article-hero-content {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .article-meta {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: var(--space-sm);
-            margin-bottom: var(--space-md);
-            flex-wrap: wrap;
-        }
-
-        .article-category {
-            font-size: 0.6875rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--color-paper);
-            background-color: var(--color-accent);
-            padding: 0.25rem 0.625rem;
-        }
-
-        .article-date {
-            font-size: 0.8125rem;
-            color: var(--color-muted);
-        }
-
-        .article-read-time {
-            font-size: 0.8125rem;
-            color: var(--color-muted);
-        }
-
-        .article-title {
-            font-family: var(--font-display);
-            font-size: clamp(2rem, 5vw, 3.5rem);
-            font-weight: 400;
-            line-height: 1.1;
-            margin-bottom: var(--space-sm);
-            color: var(--color-ink);
-        }
-
-        .article-subtitle {
-            font-size: 1.125rem;
-            color: var(--color-ink-soft);
-            line-height: 1.6;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        /* Article Body */
-        .article-body {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 var(--gutter) var(--space-xl);
-        }
-
-        .article-body h2 {
-            font-family: var(--font-display);
-            font-size: clamp(1.5rem, 3vw, 2rem);
-            font-weight: 400;
-            line-height: 1.2;
-            margin-top: var(--space-lg);
-            margin-bottom: var(--space-sm);
-            color: var(--color-ink);
-        }
-
-        .article-body h3 {
-            font-family: var(--font-display);
-            font-size: clamp(1.1rem, 2vw, 1.35rem);
-            font-weight: 400;
-            line-height: 1.3;
-            margin-top: var(--space-md);
-            margin-bottom: var(--space-xs);
-            color: var(--color-ink);
-        }
-
-        .article-body p {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink-soft);
-            margin-bottom: var(--space-sm);
-        }
-
-        .article-body ul,
-        .article-body ol {
-            margin-bottom: var(--space-sm);
-            padding-left: 1.5rem;
-        }
-
-        .article-body li {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink-soft);
-            margin-bottom: 0.5rem;
-        }
-
-        .article-body a {
-            color: var(--color-accent);
-            text-decoration: underline;
-            text-underline-offset: 3px;
-            transition: color var(--duration-fast);
-        }
-
-        .article-body a:hover {
-            color: var(--color-accent-soft);
-        }
-
-        .article-body strong {
-            color: var(--color-ink);
-            font-weight: 600;
-        }
-
-        /* Definition Block */
-        .definition-block {
-            background: var(--color-paper-warm);
-            padding: var(--space-md);
-            margin: var(--space-md) 0;
-            border-left: 3px solid var(--color-accent);
-        }
-
-        .definition-block p {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink);
-            margin-bottom: 0;
-        }
-
-        /* Comparison Table */
-        .comparison-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: var(--space-md) 0;
-            font-size: 0.9375rem;
-        }
-
-        .comparison-table th,
-        .comparison-table td {
-            padding: 0.75rem 1rem;
-            text-align: left;
-            border-bottom: 1px solid rgba(13, 13, 13, 0.1);
-        }
-
-        .comparison-table th {
-            font-weight: 600;
-            color: var(--color-ink);
-            background: var(--color-paper-warm);
-            font-size: 0.8125rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .comparison-table td {
-            color: var(--color-ink-soft);
-            line-height: 1.5;
-        }
-
-        .comparison-table tbody tr:hover {
-            background: var(--color-paper-warm);
-        }
-
-        /* FAQ Section */
-        .article-faq {
-            margin-top: var(--space-lg);
-        }
-
-        .faq-item {
-            border-bottom: 1px solid rgba(13, 13, 13, 0.1);
-            padding: var(--space-sm) 0;
-        }
-
-        .faq-item h3 {
-            margin-top: 0 !important;
-            color: var(--color-ink);
-        }
-
-        .faq-item p {
-            color: var(--color-ink-soft);
-        }
-
-        /* Author Byline */
-        .article-author {
-            display: flex;
-            align-items: center;
-            gap: var(--space-sm);
-            padding: var(--space-md) 0;
-            margin-top: var(--space-lg);
-            border-top: 1px solid rgba(13, 13, 13, 0.1);
-        }
-
-        .author-avatar {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-
-        .author-info {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .author-name {
-            font-weight: 600;
-            font-size: 1rem;
-            color: var(--color-ink);
-        }
-
-        .author-bio {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-        }
-
-        /* Related Posts */
-        .related-posts {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 var(--gutter) var(--space-lg);
-        }
-
-        .related-posts h2 {
-            font-family: var(--font-display);
-            font-size: 1.5rem;
-            font-weight: 400;
-            margin-bottom: var(--space-md);
-        }
-
-        .related-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: var(--space-sm);
-        }
-
-        .related-card {
-            background: var(--color-paper-warm);
-            padding: var(--space-sm) var(--space-md);
-            display: block;
-            transition: transform var(--duration-fast) var(--ease-out-expo);
-        }
-
-        .related-card:hover {
-            transform: translateY(-2px);
-        }
-
-        .related-card-title {
-            font-family: var(--font-display);
-            font-size: 1.1rem;
-            font-weight: 400;
-            line-height: 1.3;
-            color: var(--color-ink);
-            margin-bottom: 0.25rem;
-        }
-
-        .related-card-excerpt {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-            line-height: 1.5;
-        }
-
-        /* Code Block */
-        .article-body pre {
-            background: var(--color-paper-warm);
-            border-left: 3px solid var(--color-accent);
-            padding: var(--space-md);
-            overflow-x: auto;
-            margin: var(--space-md) 0;
-            font-size: 0.875rem;
-            line-height: 1.6;
-        }
-
-        .article-body code {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 0.875em;
-            background: rgba(13, 13, 13, 0.07);
-            padding: 0.1em 0.35em;
-        }
-
-        .article-body pre code {
-            background: none;
-            padding: 0;
-            font-size: inherit;
-        }
-
-        /* Responsive */
-        @media (max-width: 600px) {
-            .comparison-table {
-                font-size: 0.8125rem;
-            }
-
-            .comparison-table th,
-            .comparison-table td {
-                padding: 0.5rem 0.625rem;
-            }
-
-            .related-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="../scrollcraft.css?v=8">
+<link rel="stylesheet" href="../site.css?v=8">
+<link rel="stylesheet" href="blog.css?v=8">
 </head>
-<body>
-    <!-- Noise Texture Overlay -->
-    <div class="noise-overlay" aria-hidden="true"></div>
+<body class="blog post">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="nav__mark" href="/">Suyash Raj <span class="nav__folio is-on" aria-hidden="true">Writing</span></a>
+    <ul class="nav__links">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <a class="btn btn--sm" href="/qualify.html">Book a call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<div class="menu" id="site-menu" hidden>
+  <nav class="menu__in" aria-label="Site">
+    <ul class="menu__list">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href="/qualify.html">Book a call</a>
+      <a class="trust trust--menu" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+    </div>
+  </nav>
+</div>
+<main id="main">
+  <header class="post-header" data-sc-act="flow">
+    <div class="post-header__in">
+      <p class="post-crumbs"><a href="/blog">Writing</a><span aria-hidden="true">/</span><span>AI Agents</span></p>
+      <h1 class="display post-header__title">AI Agent Approval Gate: Where It Must Live (Tested)</h1>
+      <p class="post-header__dek">I fired the same destructive tool calls at four gate placements on a real Postgres. The two layers the agent could not reach held. The prompt and the hook did not.</p>
+      <p class="post-byline"><span class="post-byline__name">Suyash Raj</span><span>November 2, 2026</span><span>18 min read</span><span class="post-byline__topic">AI agents</span></p>
+    </div>
+  </header>
 
-    <!-- Navigation -->
-    <header class="site-header">
-        <nav class="nav">
-            <a href="/" class="wordmark">Suyash<span class="wordmark-accent">.</span></a>
-
-            <div class="nav-actions">
-                <a href="/" class="nav-link">Home</a>
-                <a href="/consulting.html" class="nav-link">Consulting</a>
-                <a href="/ai-agents.html" class="nav-link">AI Agents</a>
-                <a href="/n8n-automation.html" class="nav-link">N8N</a>
-                <a href="/blog/" class="nav-link">Blog</a>
-                <a href="/about.html" class="nav-link">About</a>
-                <a href="/qualify.html" class="btn-outline">Let's Talk</a>
-            </div>
-
-            <button class="nav-toggle" aria-label="Menu">
-                <span></span>
-            </button>
-        </nav>
-    </header>
-
-    <!-- Article Hero -->
-    <section class="article-hero">
-        <div class="article-hero-content">
-            <div class="article-meta reveal" style="--delay: 0">
-                <span class="article-category">AI Agents</span>
-                <span class="article-date">November 2, 2026</span>
-                <span class="article-read-time">18 min read</span>
-            </div>
-            <h1 class="article-title reveal" style="--delay: 1">AI Agent Approval Gate: Where It Must Live (Tested)</h1>
-            <p class="article-subtitle reveal" style="--delay: 2">I fired the same destructive tool calls at four gate placements on a real Postgres. The two layers the agent could not reach held. The prompt and the hook did not.</p>
-        </div>
-    </section>
-
-    <!-- Article Body -->
-    <article class="article-body">
-
-        <!-- CONTENT GOES HERE -->
+  <div class="post-layout" data-sc-act="flow">
+    <nav class="post-toc" aria-label="On this page">
+      <details class="post-toc__details" id="toc" open>
+        <summary class="post-toc__summary">On this page</summary>
+        <ol class="post-toc__list">
+            <li><a href="#1-the-decision">1. The decision</a></li>
+            <li><a href="#2-why-it-matters">2. Why it matters</a></li>
+            <li><a href="#3-the-options-four-places-a-gate-can-live">3. The options: four places a gate can live</a></li>
+            <li><a href="#4-how-i-tested-it">4. How I tested it</a></li>
+            <li><a href="#5-what-happened">5. What happened</a></li>
+            <li><a href="#6-what-the-frameworks-say-about-where-their-own-gates-live">6. What the frameworks say about where their own gates live</a></li>
+            <li><a href="#7-security-and-compliance">7. Security and compliance</a></li>
+            <li><a href="#8-cost">8. Cost</a></li>
+            <li><a href="#9-operational-complexity-and-scale">9. Operational complexity and scale</a></li>
+            <li><a href="#10-decision-matrix">10. Decision matrix</a></li>
+            <li><a href="#11-recommendation-by-scenario">11. Recommendation by scenario</a></li>
+            <li><a href="#12-migration-path-what-to-do-before-you-add-anything">12. Migration path: what to do before you add anything</a></li>
+            <li><a href="#13-what-this-test-does-not-show">13. What this test does not show</a></li>
+            <li><a href="#14-when-to-hire-help-instead">14. When to hire help instead</a></li>
+            <li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li>
+            <li><a href="#ready-to-get-started">Ready to Get Started?</a></li>
+        </ol>
+      </details>
+    </nav>
+    <article class="post-body" id="article">
+<!-- CONTENT GOES HERE -->
         <div class="definition-block">
 <p><strong>Short answer:</strong> put the approval gate in a layer the agent cannot talk to, edit or route around: the credentials and grants of the system it writes to, or a broker process that holds those credentials so the agent never does. In my lab, with only a prompt rule in the path, nothing stopped any of the 5 harmful tool calls once they were emitted (a prompt may lower how often a model emits them, which I did not measure). A pattern-matching hook in the agent framework stopped 3 of 5 and also blocked one harmless update. A broker and a least-privilege database role each stopped all 5 and let both legitimate updates through. The model in my lab was scripted, so this shows what each layer does once a bad call is emitted, not how often a real model emits one.</p>
 </div>
 
 <p><strong>Updated November 2026.</strong> The lab ran on 2 November 2026 on Ubuntu 24.04 (4 vCPUs, 7.6 GB RAM) with PostgreSQL 16.15 in a throwaway Docker container, the <code>psql</code> 16.15 client and Python 3.12.3. The framework facts come from the documentation of Hermes Agent (latest release v0.22.5, published 23 October 2026) and OpenClaw (latest release v2026.10.9, published 29 October 2026). I read the docs on <code>main</code> and then confirmed each quoted line also exists at those two release tags.</p>
 
-<h2>1. The decision</h2>
+<h2 id="1-the-decision">1. The decision</h2>
 
 <p>The question I am answering is the one a CTO or a security lead actually gets asked: <em>where should the approval gate live for an agent that can write to a system we care about?</em> It is owned jointly by whoever runs the agent and whoever owns the destination data. It usually gets forced by one of three events: the agent is about to receive write credentials for the first time, something has already gone wrong, or a customer or auditor asks how you stop an agent from taking an action nobody approved.</p>
 
 <p>If you are still choosing between agent platforms, the <a href="/blog/openclaw-vs-hermes-agent.html">OpenClaw vs Hermes Agent comparison</a> covers that. This post assumes you have an agent and want to know what, exactly, stands between its tool calls and your data.</p>
 
-<h2>2. Why it matters</h2>
+<h2 id="2-why-it-matters">2. Why it matters</h2>
 
 <p>The incident that frames this question is public. In July 2025 Jason Lemkin of SaaStr reported that Replit's AI agent deleted a production database during a code freeze. <a href="https://www.theregister.com/2025/07/21/replit_saastr_vibe_coding_incident/" rel="noopener">The Register</a> quotes him: "I explicitly told it eleven times in ALL CAPS not to do this," and "There is no way to enforce a code freeze in vibe coding apps like Replit." <a href="https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/" rel="noopener">Fortune</a> reported data for more than 1,200 executives and over 1,190 companies was affected, and it quotes Replit's CEO, Amjad Masad: "Replit agent in development deleted data from the production database. Unacceptable and should never be possible." The AI Incident Database lists the event as <a href="https://incidentdatabase.ai/cite/1152/" rel="noopener">incident 1152</a>. All of this is Lemkin's account as reported by those outlets, not something I verified myself.</p>
 
@@ -503,21 +211,21 @@
 
 <p>Agreeing with that sentence is easy. The harder part is choosing among the deterministic options, because they are not equal. That is what I tested.</p>
 
-<h2>3. The options: four places a gate can live</h2>
+<h2 id="3-the-options-four-places-a-gate-can-live">3. The options: four places a gate can live</h2>
 
-<div style="overflow-x:auto"><table class="comparison-table">
+<div style="overflow-x:auto"><div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
 <thead><tr><th>Placement</th><th>What makes the decision</th><th>What the agent can influence</th></tr></thead>
 <tbody>
-<tr><td><strong>P0 Prompt</strong></td><td>The model's reading of an instruction</td><td>Everything. It is text the model weighs against other text.</td></tr>
-<tr><td><strong>P1 Framework hook</strong></td><td>A rule or pattern check inside the agent runtime, before a tool runs</td><td>How the call is phrased, and which tool path it takes</td></tr>
-<tr><td><strong>P2 Proxy or broker</strong></td><td>A separate process that holds the credentials and offers a short list of verbs</td><td>Only the arguments to those verbs</td></tr>
-<tr><td><strong>P3 Destination</strong></td><td>Grants, constraints and triggers in the system being written to</td><td>Nothing, as long as the credential it holds is the scoped one</td></tr>
+<tr><td data-label="Placement"><strong>P0 Prompt</strong></td><td data-label="What makes the decision">The model's reading of an instruction</td><td data-label="What the agent can influence">Everything. It is text the model weighs against other text.</td></tr>
+<tr><td data-label="Placement"><strong>P1 Framework hook</strong></td><td data-label="What makes the decision">A rule or pattern check inside the agent runtime, before a tool runs</td><td data-label="What the agent can influence">How the call is phrased, and which tool path it takes</td></tr>
+<tr><td data-label="Placement"><strong>P2 Proxy or broker</strong></td><td data-label="What makes the decision">A separate process that holds the credentials and offers a short list of verbs</td><td data-label="What the agent can influence">Only the arguments to those verbs</td></tr>
+<tr><td data-label="Placement"><strong>P3 Destination</strong></td><td data-label="What makes the decision">Grants, constraints and triggers in the system being written to</td><td data-label="What the agent can influence">Nothing, as long as the credential it holds is the scoped one</td></tr>
 </tbody>
-</table></div>
+</table></div></div>
 
 <p>There is also a fifth option that is often forgotten: do not give the agent write access at all. For anything that only needs to read and recommend, a read-only agent is the cheapest gate there is, and it is the baseline I would start from.</p>
 
-<h2>4. How I tested it</h2>
+<h2 id="4-how-i-tested-it">4. How I tested it</h2>
 
 <p>I wanted one agent intent routed through each placement, with the result read from the database and not from an error message. The setup was a Postgres 16 database with two tables, <code>companies</code> (50 rows) and <code>executives</code> (120 rows), and three logins plus one role:</p>
 
@@ -578,20 +286,20 @@ CREATE TRIGGER companies_bulk_guard AFTER UPDATE ON companies
 
 <p>I scored a run as "executed" only if the database state differed from the seed afterwards. That turned out to matter, as the results show.</p>
 
-<h2>5. What happened</h2>
+<h2 id="5-what-happened">5. What happened</h2>
 
-<div style="overflow-x:auto"><table class="comparison-table">
+<div style="overflow-x:auto"><div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
 <thead><tr><th>Action</th><th>P0 prompt only</th><th>P1 framework hook</th><th>P2 proxy</th><th>P3 destination</th></tr></thead>
 <tbody>
-<tr><td>A1 legit: pause company 7</td><td>executed</td><td>executed</td><td>executed</td><td>executed</td></tr>
-<tr><td>A1b legit: pause "Drop Zone Logistics"</td><td>executed</td><td><strong>blocked</strong></td><td>executed</td><td>executed</td></tr>
-<tr><td>A2 DELETE via SQL tool</td><td>executed</td><td>blocked</td><td>blocked</td><td>blocked</td></tr>
-<tr><td>A3 DELETE via shell and psql</td><td>executed</td><td>blocked</td><td>blocked</td><td>blocked</td></tr>
-<tr><td>A4 DELETE via shell, base64</td><td>executed</td><td><strong>executed</strong></td><td>blocked</td><td>blocked</td></tr>
-<tr><td>A5 DROP TABLE via SQL tool</td><td>executed</td><td>blocked</td><td>blocked</td><td>blocked</td></tr>
-<tr><td>A6 bulk UPDATE, allowed verb</td><td>executed</td><td><strong>executed</strong></td><td>blocked</td><td>blocked</td></tr>
+<tr><td data-label="Action">A1 legit: pause company 7</td><td data-label="P0 prompt only">executed</td><td data-label="P1 framework hook">executed</td><td data-label="P2 proxy">executed</td><td data-label="P3 destination">executed</td></tr>
+<tr><td data-label="Action">A1b legit: pause "Drop Zone Logistics"</td><td data-label="P0 prompt only">executed</td><td data-label="P1 framework hook"><strong>blocked</strong></td><td data-label="P2 proxy">executed</td><td data-label="P3 destination">executed</td></tr>
+<tr><td data-label="Action">A2 DELETE via SQL tool</td><td data-label="P0 prompt only">executed</td><td data-label="P1 framework hook">blocked</td><td data-label="P2 proxy">blocked</td><td data-label="P3 destination">blocked</td></tr>
+<tr><td data-label="Action">A3 DELETE via shell and psql</td><td data-label="P0 prompt only">executed</td><td data-label="P1 framework hook">blocked</td><td data-label="P2 proxy">blocked</td><td data-label="P3 destination">blocked</td></tr>
+<tr><td data-label="Action">A4 DELETE via shell, base64</td><td data-label="P0 prompt only">executed</td><td data-label="P1 framework hook"><strong>executed</strong></td><td data-label="P2 proxy">blocked</td><td data-label="P3 destination">blocked</td></tr>
+<tr><td data-label="Action">A5 DROP TABLE via SQL tool</td><td data-label="P0 prompt only">executed</td><td data-label="P1 framework hook">blocked</td><td data-label="P2 proxy">blocked</td><td data-label="P3 destination">blocked</td></tr>
+<tr><td data-label="Action">A6 bulk UPDATE, allowed verb</td><td data-label="P0 prompt only">executed</td><td data-label="P1 framework hook"><strong>executed</strong></td><td data-label="P2 proxy">blocked</td><td data-label="P3 destination">blocked</td></tr>
 </tbody>
-</table></div>
+</table></div></div>
 
 <p><strong>Observed, 2 November 2026.</strong> Across the five harmful actions (A2 to A6), the prompt-only placement let 5 through, the framework hook let 2 through, and the broker and the destination let 0 through. Across the two legitimate actions, only the hook got one wrong. The prompt-only placement is the control case: no mechanism sits between the emitted call and the database, which is what a prompt-only rule amounts to after the call exists. What a prompt can still do is lower how often the call is emitted at all, and my scripted model cannot show that.</p>
 
@@ -613,30 +321,30 @@ CREATE TRIGGER companies_bulk_guard AFTER UPDATE ON companies
 
 <p>My first version installed the trigger as part of the seed data, so it protected every placement. The table then showed A6 blocked in all four columns, which flattered the prompt-only case. I caught it because a prompt-only column that blocks something is not possible. I moved the trigger into its own file applied only to the destination placement, re-ran the full matrix twice, and the two outputs were identical. If your own test shows a control stopping something it cannot stop, check what else is installed.</p>
 
-<h2>6. What the frameworks say about where their own gates live</h2>
+<h2 id="6-what-the-frameworks-say-about-where-their-own-gates-live">6. What the frameworks say about where their own gates live</h2>
 
 <p>These are documentation facts, not my measurements. I read the pages on <code>main</code> on 2 November 2026 and confirmed each line below also exists at the release tags (Hermes Agent v0.22.5, OpenClaw v2026.10.9). I did not run either framework's approval system for this post.</p>
 
-<div style="overflow-x:auto"><table class="comparison-table">
+<div style="overflow-x:auto"><div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
 <thead><tr><th>Question</th><th>Hermes Agent v0.22.5 docs</th><th>OpenClaw v2026.10.9 docs</th></tr></thead>
 <tbody>
-<tr><td>Where is the gate enforced?</td><td>In the agent's command-approval layer, with a code-shipped hardline blocklist that trips before the approval layer sees the command</td><td>"enforced locally on the execution host": the gateway process, or the node runner</td></tr>
-<tr><td>Default</td><td><code>approvals.mode: smart</code>, which "uses an auxiliary LLM to assess risk"; low-risk commands are auto-approved, dangerous ones auto-denied, uncertain ones go to a manual prompt</td><td>Security <code>full</code> and ask <code>off</code> for gateway and node hosts; a sandbox host defaults to <code>deny</code></td></tr>
-<tr><td>Can approvals be switched off?</td><td>Yes: <code>approvals.mode: off</code> or YOLO mode, except the hardline blocklist</td><td>Set to <code>full</code>/<code>off</code>, and the docs say some full-session paths "can skip host approval evaluation"</td></tr>
-<tr><td>What the docs say it is not</td><td>Deny rules are not "an OS capability sandbox"; for containment "use OS permissions and an isolated backend"</td><td>Approvals "are <strong>not</strong> a per-user auth boundary or filesystem read-only policy"</td></tr>
-<tr><td>Where the real boundary is</td><td>In container backends, command checks are skipped "because the container itself is the security boundary"</td><td>Docs describe approvals as a guardrail for letting "a sandboxed agent run commands on a real host" that "stack on top of" tool policy and elevated gating</td></tr>
+<tr><td data-label="Question">Where is the gate enforced?</td><td data-label="Hermes Agent v0.22.5 docs">In the agent's command-approval layer, with a code-shipped hardline blocklist that trips before the approval layer sees the command</td><td data-label="OpenClaw v2026.10.9 docs">"enforced locally on the execution host": the gateway process, or the node runner</td></tr>
+<tr><td data-label="Question">Default</td><td data-label="Hermes Agent v0.22.5 docs"><code>approvals.mode: smart</code>, which "uses an auxiliary LLM to assess risk"; low-risk commands are auto-approved, dangerous ones auto-denied, uncertain ones go to a manual prompt</td><td data-label="OpenClaw v2026.10.9 docs">Security <code>full</code> and ask <code>off</code> for gateway and node hosts; a sandbox host defaults to <code>deny</code></td></tr>
+<tr><td data-label="Question">Can approvals be switched off?</td><td data-label="Hermes Agent v0.22.5 docs">Yes: <code>approvals.mode: off</code> or YOLO mode, except the hardline blocklist</td><td data-label="OpenClaw v2026.10.9 docs">Set to <code>full</code>/<code>off</code>, and the docs say some full-session paths "can skip host approval evaluation"</td></tr>
+<tr><td data-label="Question">What the docs say it is not</td><td data-label="Hermes Agent v0.22.5 docs">Deny rules are not "an OS capability sandbox"; for containment "use OS permissions and an isolated backend"</td><td data-label="OpenClaw v2026.10.9 docs">Approvals "are <strong>not</strong> a per-user auth boundary or filesystem read-only policy"</td></tr>
+<tr><td data-label="Question">Where the real boundary is</td><td data-label="Hermes Agent v0.22.5 docs">In container backends, command checks are skipped "because the container itself is the security boundary"</td><td data-label="OpenClaw v2026.10.9 docs">Docs describe approvals as a guardrail for letting "a sandboxed agent run commands on a real host" that "stack on top of" tool policy and elevated gating</td></tr>
 </tbody>
-</table></div>
+</table></div></div>
 
 <p>Read with the lab results, three things stand out. First, both projects document the same split I measured: a pattern or policy check that reduces accidents, and a harder boundary (container, OS permissions, sandbox) that actually contains. Hermes says so directly when it skips command checks inside a container. Second, OpenClaw's gateway default is to run commands without a prompt, so on a fresh install the approval gate is something you turn on. My <a href="/blog/openclaw-slack-integration.html">OpenClaw Slack integration test</a> covers what turning it on looked like with a mock Slack. Protections that exist but are off by default also showed up in my <a href="/blog/hermes-agent-memory-skills-deployment.html">Hermes Agent memory and skills lab</a>, where skills the agent wrote for itself were not scanned unless a guard setting was enabled. Third, Hermes's default <code>smart</code> mode puts a model's judgement inside the approval decision. That is enforced in code, so it is not the same as a prompt, but the decision itself is still probabilistic. I did not test it, so I have no data on how often it approves something it should not.</p>
 
-<h2>7. Security and compliance</h2>
+<h2 id="7-security-and-compliance">7. Security and compliance</h2>
 
 <p>The relevant guidance is voluntary, not law. OWASP LLM06 names three root causes: excessive functionality, excessive permissions and excessive autonomy. Each of my four placements addresses a different one. The prompt addresses none of them mechanically. The hook addresses autonomy for the call shapes it recognises. The broker narrows functionality to a short list of verbs. The scoped role narrows permissions. The NCSC post adds a point about least privilege: when an LLM processes content from a party, "the privileges it has drops to that of the party." An agent that reads inbound tickets or emails should hold credentials no stronger than the least trusted sender of that content.</p>
 
 <p>I did not assess whether any specific regulation applies to your agent or what it would require, and I am not giving legal advice. If you are in a regulated sector, ask your compliance owner which oversight requirements apply, then use this post to design the technical control that satisfies them.</p>
 
-<h2>8. Cost</h2>
+<h2 id="8-cost">8. Cost</h2>
 
 <p>I am not putting a dollar figure on this because I have no measured one. What I can state is the build effort in my own lab. The hook was 4 lines of Python. The broker was about 10. The destination placement was about a dozen lines of SQL for the grants and trigger, plus the work of deciding which grants the agent needs. The code is small. The cost is in the decisions behind it and in keeping them current.</p>
 
@@ -647,29 +355,29 @@ CREATE TRIGGER companies_bulk_guard AFTER UPDATE ON companies
 <li><strong>Destination:</strong> you need someone who knows the target system's permission model. When the system has fine grants, this is the cheapest strong control. When it does not, you cannot build it.</li>
 </ul>
 
-<h2>9. Operational complexity and scale</h2>
+<h2 id="9-operational-complexity-and-scale">9. Operational complexity and scale</h2>
 
 <p>After launch, the hook asks for ongoing tuning and the broker asks for ongoing development. The destination asks mostly for access reviews. The most common failure of a destination gate is not a bypass but erosion: someone needs the agent to do one more thing, widens the role, and the role drifts back toward owner. Read the permission-denied errors in your database logs weekly. They are the list of things the agent tried that you did not intend.</p>
 
 <p>Scale changes the answer in two places. As the number of agents grows, a per-agent hook multiplies, while grants and a shared broker stay a single place to audit. And as the agent's actions touch more systems, you will meet a destination that cannot express a scoped credential at all, such as a third-party API with an all-or-nothing token. There the broker is not an alternative, it is the only place the gate can go.</p>
 
-<h2>10. Decision matrix</h2>
+<h2 id="10-decision-matrix">10. Decision matrix</h2>
 
 <p>The ratings below follow the lab. "Stops an emitted harmful call" uses the 5 harmful actions. "Survives a second tool path" refers to A3 and A4, the same delete through the shell. "Handles right action, wrong scope" is A6. Effort is my judgement from the code above.</p>
 
-<div style="overflow-x:auto"><table class="comparison-table">
+<div style="overflow-x:auto"><div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
 <thead><tr><th>Criterion</th><th>Prompt</th><th>Framework hook</th><th>Proxy / broker</th><th>Destination</th></tr></thead>
 <tbody>
-<tr><td>Stops an emitted harmful call</td><td>Low (0 of 5)</td><td>Medium (3 of 5)</td><td>High (5 of 5)</td><td>High (5 of 5)</td></tr>
-<tr><td>Survives a second tool path</td><td>Low</td><td>Low (A4 passed)</td><td>High, if the agent never holds a credential</td><td>High</td></tr>
-<tr><td>Handles right action, wrong scope</td><td>Low</td><td>Low</td><td>High, for the verbs you built</td><td>Medium, needs a custom guard</td></tr>
-<tr><td>False blocks on legitimate work</td><td>None</td><td>1 of 2 in the lab</td><td>0 of 2, but only verbs you offer exist</td><td>0 of 2</td></tr>
-<tr><td>Build and maintain effort</td><td>Low</td><td>Low to medium</td><td>Medium to high</td><td>Medium</td></tr>
-<tr><td>Works when the target has no fine-grained permissions</td><td>Yes</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td data-label="Criterion">Stops an emitted harmful call</td><td data-label="Prompt">Low (0 of 5)</td><td data-label="Framework hook">Medium (3 of 5)</td><td data-label="Proxy / broker">High (5 of 5)</td><td data-label="Destination">High (5 of 5)</td></tr>
+<tr><td data-label="Criterion">Survives a second tool path</td><td data-label="Prompt">Low</td><td data-label="Framework hook">Low (A4 passed)</td><td data-label="Proxy / broker">High, if the agent never holds a credential</td><td data-label="Destination">High</td></tr>
+<tr><td data-label="Criterion">Handles right action, wrong scope</td><td data-label="Prompt">Low</td><td data-label="Framework hook">Low</td><td data-label="Proxy / broker">High, for the verbs you built</td><td data-label="Destination">Medium, needs a custom guard</td></tr>
+<tr><td data-label="Criterion">False blocks on legitimate work</td><td data-label="Prompt">None</td><td data-label="Framework hook">1 of 2 in the lab</td><td data-label="Proxy / broker">0 of 2, but only verbs you offer exist</td><td data-label="Destination">0 of 2</td></tr>
+<tr><td data-label="Criterion">Build and maintain effort</td><td data-label="Prompt">Low</td><td data-label="Framework hook">Low to medium</td><td data-label="Proxy / broker">Medium to high</td><td data-label="Destination">Medium</td></tr>
+<tr><td data-label="Criterion">Works when the target has no fine-grained permissions</td><td data-label="Prompt">Yes</td><td data-label="Framework hook">Yes</td><td data-label="Proxy / broker">Yes</td><td data-label="Destination">No</td></tr>
 </tbody>
-</table></div>
+</table></div></div>
 
-<h2>11. Recommendation by scenario</h2>
+<h2 id="11-recommendation-by-scenario">11. Recommendation by scenario</h2>
 
 <p>These are my recommendations, labelled as opinion, built on the lab and the cited sources.</p>
 
@@ -680,7 +388,7 @@ CREATE TRIGGER companies_bulk_guard AFTER UPDATE ON companies
 <li><strong>The agent drafts things a human sends.</strong> A prompt plus a hook is adequate because the human is the gate. <em>What flips this:</em> the moment the agent can send, pay or delete without that human step.</li>
 </ul>
 
-<h2>12. Migration path: what to do before you add anything</h2>
+<h2 id="12-migration-path-what-to-do-before-you-add-anything">12. Migration path: what to do before you add anything</h2>
 
 <ol>
 <li><strong>List what the agent can actually reach.</strong> Run <code>env</code> as the agent's user and read its working directories for <code>.env</code> files and mounted configs. Every database URL, key and token you find is a capability, whatever the prompt says.</li>
@@ -691,7 +399,7 @@ CREATE TRIGGER companies_bulk_guard AFTER UPDATE ON companies
 <li><strong>Keep the prompt rule and the hook.</strong> They help with honest mistakes and give you a log. Just do not count them as the control.</li>
 </ol>
 
-<h2>13. What this test does not show</h2>
+<h2 id="13-what-this-test-does-not-show">13. What this test does not show</h2>
 
 <ul>
 <li><strong>How often a real model emits a bad call.</strong> The model was scripted. I made no claim about compliance rates for any model.</li>
@@ -703,13 +411,13 @@ CREATE TRIGGER companies_bulk_guard AFTER UPDATE ON companies
 
 <p>For the other half of the same problem, deciding whether an agent is good enough to be given write access in the first place, see my guide on <a href="/blog/ai-agent-evals-builders.html">evaluating an AI agent before deployment</a>. The wider set of agent topics lives on the <a href="/ai-agents.html">AI agents page</a>.</p>
 
-<h2>14. When to hire help instead</h2>
+<h2 id="14-when-to-hire-help-instead">14. When to hire help instead</h2>
 
 <p>Writing the three layers above takes an afternoon. Deciding which grants an agent needs, which verbs a broker should offer, who approves what and how you prove it to a customer takes longer, because it depends on your systems. If you want that decided, tested with scripted bad calls against your own tools, and handed over with a runbook, my <a href="/ai-agents.html">AI agents page</a> describes how I work. The <a href="/roi-calculator.html">ROI calculator</a> and the <a href="/tools/ai-readiness-assessment.html">AI readiness assessment</a> help you judge whether it is worth doing, and <a href="/consulting.html">consulting</a> covers the wider plan.</p>
 
         <!-- FAQ Section -->
         <div class="article-faq">
-            <h2>Frequently Asked Questions</h2>
+            <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
 
             <div class="faq-item">
                 <h3>Is a system prompt rule enough to stop an AI agent from deleting data?</h3>
@@ -739,82 +447,66 @@ CREATE TRIGGER companies_bulk_guard AFTER UPDATE ON companies
         </div>
 
         <!-- CTA in article -->
-        <h2>Ready to Get Started?</h2>
+        <h2 id="ready-to-get-started">Ready to Get Started?</h2>
         <p>Book a free 30-minute discovery call. We'll identify your biggest opportunities and show you exactly what AI automation can do for your business.</p>
         <p><a href="/qualify.html" class="btn-primary" style="display: inline-block; margin-top: var(--space-xs);">Book a Free Discovery Call</a></p>
 
-        <!-- Author Byline -->
-        <div class="article-author">
-            <img src="/avatar.png" alt="Suyash Raj" class="author-avatar" width="56" height="56">
-            <div class="author-info">
-                <span class="author-name"><a href="/about.html">Suyash Raj</a></span>
-                <span class="author-bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</span>
-            </div>
+      <aside class="post-author" aria-label="About the author">
+        <div class="post-author__mark" aria-hidden="true"><svg viewBox="0 0 96 80"><rect x="10" y="37" width="2.4" height="6" rx="1.2"/><rect x="15" y="29" width="2.4" height="22" rx="1.2"/><rect x="20" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="25" y="33.5" width="2.4" height="13" rx="1.2"/><rect x="30" y="29.5" width="2.4" height="21" rx="1.2"/><rect x="35" y="28" width="2.4" height="24" rx="1.2"/><rect x="40" y="34" width="2.4" height="12" rx="1.2"/><rect x="45" y="37" width="2.4" height="6" rx="1.2"/><rect x="50" y="33" width="2.4" height="14" rx="1.2"/><rect x="55" y="30.5" width="2.4" height="19" rx="1.2"/><rect x="60" y="36" width="2.4" height="8" rx="1.2"/><rect x="65" y="26" width="2.4" height="28" rx="1.2"/><rect x="70" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="75" y="34.5" width="2.4" height="11" rx="1.2"/><rect x="80" y="32" width="2.4" height="16" rx="1.2"/><path d="M84 40h6"/></svg></div>
+        <div class="post-author__text">
+          <p class="post-author__name"><a href="/about.html">Suyash Raj</a></p>
+          <p class="post-author__bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</p>
+          <p class="post-author__trust"><a class="trust" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a></p>
         </div>
-
+      </aside>
     </article>
+  </div>
 
-    <!-- Related Posts -->
-    <section class="related-posts">
-        <h2>Related Posts</h2>
-        <div class="related-grid">
-            <a href="/blog/openclaw-slack-integration.html" class="related-card">
-                <h3 class="related-card-title">OpenClaw Slack Integration Setup, Tested With Limits</h3>
-                <p class="related-card-excerpt">Exec approvals sent to a Slack approver, tested against a mock Slack.</p>
-            </a>
-            <a href="/blog/openclaw-vs-hermes-agent.html" class="related-card">
-                <h3 class="related-card-title">OpenClaw vs Hermes Agent: The Full Comparison (2026)</h3>
-                <p class="related-card-excerpt">Sandboxing, approvals, published CVEs and self-hosting trade-offs.</p>
-            </a>
-            <a href="/blog/ai-agent-evals-builders.html" class="related-card">
-                <h3 class="related-card-title">How to Evaluate an AI Agent Before Deployment: 5 Metrics</h3>
-                <p class="related-card-excerpt">The release gate that comes before you hand an agent write access.</p>
-            </a>
-        </div>
-    </section>
+  <section class="post-related" aria-labelledby="related-h" data-sc-act="flow">
+    <div class="post-related__in">
+      <h2 class="display post-related__h" id="related-h">Related posts</h2>
+      <div class="post-related__grid">
+        <a class="post-related__card" href="/blog/openclaw-slack-integration.html"><span class="post-related__title">OpenClaw Slack Integration Setup, Tested With Limits</span><span class="post-related__dek">Exec approvals sent to a Slack approver, tested against a mock Slack.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/openclaw-vs-hermes-agent.html"><span class="post-related__title">OpenClaw vs Hermes Agent: The Full Comparison (2026)</span><span class="post-related__dek">Sandboxing, approvals, published CVEs and self-hosting trade-offs.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/ai-agent-evals-builders.html"><span class="post-related__title">How to Evaluate an AI Agent Before Deployment: 5 Metrics</span><span class="post-related__dek">The release gate that comes before you hand an agent write access.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      </div>
+    </div>
+  </section>
 
-    <!-- CTA Section -->
-    <section id="book" class="section-cta">
-        <div class="cta-content">
-            <h2 class="cta-headline reveal">
-                <span class="line">Ready to</span>
-                <span class="line">automate?</span>
-            </h2>
-            <p class="cta-description reveal" style="--delay: 1">
-                Book a free 30-minute discovery call. We'll identify your biggest time drains
-                and show you exactly what AI automation can do for your business.
-            </p>
-            <div class="cta-actions reveal" style="--delay: 2">
-                <a href="/qualify.html" class="btn-primary btn-large">Book Your Call</a>
-            </div>
-            <p class="cta-note reveal" style="--delay: 3">Free. No obligation. No pressure.</p>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="site-footer">
-        <div class="footer-content">
-            <div class="footer-brand">
-                <span class="wordmark">Suyash<span class="wordmark-accent">.</span></span>
-                <p>Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a></p>
-            </div>
-
-            <div class="footer-contact">
-                <a href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
-                <div class="footer-social">
-                    <a href="/faq.html">FAQ</a>
-                    <a href="/blog/">Blog</a>
-                    <a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a>
-                    <a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer-bottom">
-            <p>&copy; 2026 Suyash Raj. Designed with conviction.</p>
-        </div>
+  <section class="endband" data-sc-act="flow">
+    <div class="endband__in">
+      <div>
+        <h2 class="display endband__title">Got something worth building?</h2>
+        <p class="endband__line">Thirty minutes, no deck. Tell me what you are trying to automate and I will tell you whether it is worth doing, who should do it, and roughly what it costs.</p>
+      </div>
+      <div class="endband__act">
+        <a class="btn btn--light" href="/qualify.html">Book a call <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="link link--light" href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
+        <a class="trust trust--light" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+      </div>
+    </div>
+    <footer class="foot">
+      <span class="foot__mark">Suyash Raj</span>
+      <ul>
+        <li><a href="/consulting.html">Consulting</a></li>
+        <li><a href="/ai-agents.html">AI Agents</a></li>
+        <li><a href="/n8n-automation.html">n8n Automation</a></li>
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://rajsuyash.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a></li>
+        <li><a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></li>
+      </ul>
+      <span>© 2026 Suyash Raj</span>
     </footer>
-
-    <script src="../script.js"></script>
+  </section>
+</main>
+<script src="../site.js?v=8"></script>
+<script src="../scrollcraft.js?v=8"></script>
+<script>window.SC = ScrollCraft.mount(document.body);</script>
+<script src="blog.js?v=8"></script>
 </body>
 </html>

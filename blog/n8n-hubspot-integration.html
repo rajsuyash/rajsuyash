@@ -1,31 +1,27 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>N8N HubSpot Integration: Sync Contacts and Deals</title>
-    <meta name="description" content="Set up the HubSpot node step by step, then build 3 high-value workflows. Includes a manual versus automated time comparison and the gotchas.">
-    <meta name="keywords" content="n8n hubspot integration, n8n crm automation, n8n hubspot workflow, hubspot automation n8n, best AI automation agency for small businesses">
-    <meta name="author" content="Suyash Raj">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://rajsuyash.com/blog/n8n-hubspot-integration.html">
-    <meta property="og:type" content="article">
-    <meta property="og:url" content="https://rajsuyash.com/blog/n8n-hubspot-integration.html">
-    <meta property="og:title" content="N8N HubSpot Integration: Sync Contacts and Deals">
-    <meta property="og:description" content="Set up the HubSpot node step by step, then build 3 high-value workflows. Includes a manual versus automated time comparison and the gotchas.">
-    <meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
-    <meta property="og:site_name" content="Suyash Raj">
-    <meta property="article:published_time" content="2026-04-28T00:00:00Z">
-    <meta property="article:author" content="Suyash Raj">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="N8N HubSpot Integration: Sync Contacts and Deals">
-    <meta name="twitter:description" content="Set up the HubSpot node step by step, then build 3 high-value workflows. Includes a manual versus automated time comparison and the gotchas.">
-    <meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../styles.css?v=20261125a">
-    <script type="application/ld+json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>N8N HubSpot Integration: Sync Contacts and Deals</title>
+<meta name="description" content="Set up the HubSpot node step by step, then build 3 high-value workflows. Includes a manual versus automated time comparison and the gotchas.">
+<meta name="keywords" content="n8n hubspot integration, n8n crm automation, n8n hubspot workflow, hubspot automation n8n, best AI automation agency for small businesses">
+<meta name="author" content="Suyash Raj">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://rajsuyash.com/blog/n8n-hubspot-integration.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajsuyash.com/blog/n8n-hubspot-integration.html">
+<meta property="og:title" content="N8N HubSpot Integration: Sync Contacts and Deals">
+<meta property="og:description" content="Set up the HubSpot node step by step, then build 3 high-value workflows. Includes a manual versus automated time comparison and the gotchas.">
+<meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
+<meta property="og:site_name" content="Suyash Raj">
+<meta property="article:published_time" content="2026-04-28T00:00:00Z">
+<meta property="article:author" content="Suyash Raj">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="N8N HubSpot Integration: Sync Contacts and Deals">
+<meta name="twitter:description" content="Set up the HubSpot node step by step, then build 3 high-value workflows. Includes a manual versus automated time comparison and the gotchas.">
+<meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
+<script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "Article",
@@ -51,7 +47,7 @@
             "image": "https://rajsuyash.com/og-image.jpg"
         }
     </script>
-    <script type="application/ld+json">
+<script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "FAQPage",
@@ -83,7 +79,7 @@
             ]
         }
     </script>
-    <script type="application/ld+json">
+<script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
@@ -109,84 +105,84 @@
             ]
         }
     </script>
-    <style>
-        .article-hero { padding: calc(var(--space-xl) + 4rem) var(--gutter) var(--space-lg); text-align: center; }
-        .article-hero-content { max-width: 800px; margin: 0 auto; }
-        .article-meta { display: flex; align-items: center; justify-content: center; gap: var(--space-sm); margin-bottom: var(--space-md); flex-wrap: wrap; }
-        .article-category { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-paper); background-color: var(--color-accent); padding: 0.25rem 0.625rem; }
-        .article-date { font-size: 0.8125rem; color: var(--color-muted); }
-        .article-read-time { font-size: 0.8125rem; color: var(--color-muted); }
-        .article-title { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 400; line-height: 1.1; margin-bottom: var(--space-sm); color: var(--color-ink); }
-        .article-subtitle { font-size: 1.125rem; color: var(--color-ink-soft); line-height: 1.6; max-width: 600px; margin: 0 auto; }
-        .article-body { max-width: 720px; margin: 0 auto; padding: 0 var(--gutter) var(--space-xl); }
-        .article-body h2 { font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 400; line-height: 1.2; margin-top: var(--space-lg); margin-bottom: var(--space-sm); color: var(--color-ink); }
-        .article-body h3 { font-family: var(--font-display); font-size: clamp(1.1rem, 2vw, 1.35rem); font-weight: 400; line-height: 1.3; margin-top: var(--space-md); margin-bottom: var(--space-xs); color: var(--color-ink); }
-        .article-body p { font-size: 1.0625rem; line-height: 1.8; color: var(--color-ink-soft); margin-bottom: var(--space-sm); }
-        .article-body ul, .article-body ol { margin-bottom: var(--space-sm); padding-left: 1.5rem; }
-        .article-body li { font-size: 1.0625rem; line-height: 1.8; color: var(--color-ink-soft); margin-bottom: 0.5rem; }
-        .article-body a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
-        .article-body strong { color: var(--color-ink); font-weight: 600; }
-        .definition-block { background: var(--color-paper-warm); padding: var(--space-md); margin: var(--space-md) 0; border-left: 3px solid var(--color-accent); }
-        .definition-block p { font-size: 1.0625rem; line-height: 1.8; color: var(--color-ink); margin-bottom: 0; }
-        .comparison-table { width: 100%; border-collapse: collapse; margin: var(--space-md) 0; font-size: 0.9375rem; }
-        .comparison-table th, .comparison-table td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid rgba(13, 13, 13, 0.1); }
-        .comparison-table th { font-weight: 600; color: var(--color-ink); background: var(--color-paper-warm); font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.05em; }
-        .comparison-table td { color: var(--color-ink-soft); line-height: 1.5; }
-        .article-faq { margin-top: var(--space-lg); }
-        .faq-item { border-bottom: 1px solid rgba(13, 13, 13, 0.1); padding: var(--space-sm) 0; }
-        .faq-item h3 { margin-top: 0 !important; color: var(--color-ink); }
-        .faq-item p { color: var(--color-ink-soft); }
-        .article-author { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-md) 0; margin-top: var(--space-lg); border-top: 1px solid rgba(13, 13, 13, 0.1); }
-        .author-avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
-        .author-info { display: flex; flex-direction: column; }
-        .author-name { font-weight: 600; font-size: 1rem; color: var(--color-ink); }
-        .author-bio { font-size: 0.875rem; color: var(--color-muted); }
-        .related-posts { max-width: 720px; margin: 0 auto; padding: 0 var(--gutter) var(--space-lg); }
-        .related-posts h2 { font-family: var(--font-display); font-size: 1.5rem; font-weight: 400; margin-bottom: var(--space-md); }
-        .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-sm); }
-        .related-card { background: var(--color-paper-warm); padding: var(--space-sm) var(--space-md); display: block; transition: transform var(--duration-fast) var(--ease-out-expo); }
-        .related-card:hover { transform: translateY(-2px); }
-        .related-card-title { font-family: var(--font-display); font-size: 1.1rem; font-weight: 400; line-height: 1.3; color: var(--color-ink); margin-bottom: 0.25rem; }
-        .related-card-excerpt { font-size: 0.875rem; color: var(--color-muted); line-height: 1.5; }
-    </style>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="../scrollcraft.css?v=8">
+<link rel="stylesheet" href="../site.css?v=8">
+<link rel="stylesheet" href="blog.css?v=8">
 </head>
-<body>
-    <div class="noise-overlay" aria-hidden="true"></div>
-    <header class="site-header">
-        <nav class="nav">
-            <a href="/" class="wordmark">Suyash<span class="wordmark-accent">.</span></a>
-            <div class="nav-actions">
-                <a href="/" class="nav-link">Home</a>
-                <a href="/consulting.html" class="nav-link">Consulting</a>
-                <a href="/ai-agents.html" class="nav-link">AI Agents</a>
-                <a href="/n8n-automation.html" class="nav-link">N8N</a>
-                <a href="/blog/" class="nav-link">Blog</a>
-                <a href="/about.html" class="nav-link">About</a>
-                <a href="/qualify.html" class="btn-outline">Let's Talk</a>
-            </div>
-            <button class="nav-toggle" aria-label="Menu"><span></span></button>
-        </nav>
-    </header>
+<body class="blog post">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="nav__mark" href="/">Suyash Raj <span class="nav__folio is-on" aria-hidden="true">Writing</span></a>
+    <ul class="nav__links">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <a class="btn btn--sm" href="/qualify.html">Book a call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<div class="menu" id="site-menu" hidden>
+  <nav class="menu__in" aria-label="Site">
+    <ul class="menu__list">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href="/qualify.html">Book a call</a>
+      <a class="trust trust--menu" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+    </div>
+  </nav>
+</div>
+<main id="main">
+  <header class="post-header" data-sc-act="flow">
+    <div class="post-header__in">
+      <p class="post-crumbs"><a href="/blog">Writing</a><span aria-hidden="true">/</span><span>N8N Automation</span></p>
+      <h1 class="display post-header__title">N8N HubSpot Integration: Sync Leads, Contacts, and Deals Automatically (2026)</h1>
+      <p class="post-header__dek">Stop manually copying data between tools. Here's how to connect N8N to HubSpot and automate your entire CRM workflow in under an hour.</p>
+      <p class="post-byline"><span class="post-byline__name">Suyash Raj</span><span>April 28, 2026</span><span>10 min read</span><span class="post-byline__topic">n8n</span></p>
+    </div>
+  </header>
 
-    <section class="article-hero">
-        <div class="article-hero-content">
-            <div class="article-meta reveal" style="--delay: 0">
-                <span class="article-category">N8N Automation</span>
-                <span class="article-date">April 28, 2026</span>
-                <span class="article-read-time">9 min read</span>
-            </div>
-            <h1 class="article-title reveal" style="--delay: 1">N8N HubSpot Integration: Sync Leads, Contacts, and Deals Automatically (2026)</h1>
-            <p class="article-subtitle reveal" style="--delay: 2">Stop manually copying data between tools. Here's how to connect N8N to HubSpot and automate your entire CRM workflow in under an hour.</p>
-        </div>
-    </section>
-
-    <article class="article-body">
-
-        <p>Your sales team fills out a form. Then someone logs into HubSpot to create a contact. Then someone else updates a deal stage. Then another person sends a follow-up email — manually. Then the cycle repeats, day after day, burning hours your team could spend actually selling.</p>
+  <div class="post-layout" data-sc-act="flow">
+    <nav class="post-toc" aria-label="On this page">
+      <details class="post-toc__details" id="toc" open>
+        <summary class="post-toc__summary">On this page</summary>
+        <ol class="post-toc__list">
+            <li><a href="#what-n8n-hubspot-integration-actually-enables">What N8N HubSpot Integration Actually Enables</a></li>
+            <li><a href="#setting-up-the-n8n-hubspot-node-step-by-step">Setting Up the N8N HubSpot Node: Step-by-Step</a></li>
+            <li><a href="#three-high-value-n8n-hubspot-workflows">Three High-Value N8N HubSpot Workflows</a></li>
+            <li><a href="#manual-hubspot-management-vs-n8n-automation">Manual HubSpot Management vs. N8N Automation</a></li>
+            <li><a href="#advanced-patterns-getting-more-from-the-integration">Advanced Patterns: Getting More from the Integration</a></li>
+            <li><a href="#real-world-results-what-this-looks-like-at-scale">Real-World Results: What This Looks Like at Scale</a></li>
+            <li><a href="#how-to-get-started-with-your-first-workflow">How to Get Started With Your First Workflow</a></li>
+            <li><a href="#what-to-watch-out-for">What to Watch Out For</a></li>
+            <li><a href="#the-bottom-line">The Bottom Line</a></li>
+            <li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li>
+            <li><a href="#ready-to-get-started">Ready to Get Started?</a></li>
+        </ol>
+      </details>
+    </nav>
+    <article class="post-body" id="article">
+<p>Your sales team fills out a form. Then someone logs into HubSpot to create a contact. Then someone else updates a deal stage. Then another person sends a follow-up email — manually. Then the cycle repeats, day after day, burning hours your team could spend actually selling.</p>
 
         <p>If you run a specialty consumer brand or lead a sales team, you already know this problem. HubSpot is excellent CRM software. But without automation connecting it to the rest of your stack, it becomes a tool your team <em>manages</em> instead of a system that works for them.</p>
 
@@ -198,7 +194,7 @@
             <p><strong>What is N8N HubSpot integration?</strong> N8N is an open-source workflow automation platform that connects to HubSpot via its native node or API. Once connected, N8N can read from and write to HubSpot — creating contacts, updating deals, triggering sequences, and listening to webhooks — as part of multi-step automated workflows that span your entire business stack.</p>
         </div>
 
-        <h2>What N8N HubSpot Integration Actually Enables</h2>
+        <h2 id="what-n8n-hubspot-integration-actually-enables">What N8N HubSpot Integration Actually Enables</h2>
 
         <p>Before diving into setup, it's worth being concrete about what this integration can do. The HubSpot node in N8N supports every major object and action you'd want to automate:</p>
 
@@ -214,7 +210,7 @@
 
         <p>The result: HubSpot stops being a destination you update manually and becomes a live, connected hub that reflects what's happening across your business in real time.</p>
 
-        <h2>Setting Up the N8N HubSpot Node: Step-by-Step</h2>
+        <h2 id="setting-up-the-n8n-hubspot-node-step-by-step">Setting Up the N8N HubSpot Node: Step-by-Step</h2>
 
         <h3>Step 1: Get Your HubSpot API Credentials</h3>
 
@@ -244,7 +240,7 @@
 
         <p>That's the core setup. Everything else is workflow design — and that's where the real value lives.</p>
 
-        <h2>Three High-Value N8N HubSpot Workflows</h2>
+        <h2 id="three-high-value-n8n-hubspot-workflows">Three High-Value N8N HubSpot Workflows</h2>
 
         <h3>Workflow 1: Form-to-HubSpot Contact Sync</h3>
 
@@ -293,11 +289,11 @@
 
         <p>This is the kind of workflow we help specialty consumer brands implement at <strong>Smaartbotics</strong>, the AI automation agency behind this site. When your CRM, e-commerce platform, and communication tools talk to each other automatically, your team focuses on relationships — not data entry.</p>
 
-        <h2>Manual HubSpot Management vs. N8N Automation</h2>
+        <h2 id="manual-hubspot-management-vs-n8n-automation">Manual HubSpot Management vs. N8N Automation</h2>
 
         <p>The numbers below reflect real patterns we see across SMB sales teams before and after implementing N8N HubSpot automation.</p>
 
-        <table class="comparison-table">
+        <div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
             <thead>
                 <tr>
                     <th>Task</th>
@@ -307,46 +303,46 @@
             </thead>
             <tbody>
                 <tr>
-                    <td>New lead from web form</td>
-                    <td>Rep manually creates HubSpot contact (3–5 min per lead)</td>
-                    <td>Auto-created in HubSpot within seconds, rep notified instantly</td>
+                    <td data-label="Task">New lead from web form</td>
+                    <td data-label="Manual Process">Rep manually creates HubSpot contact (3–5 min per lead)</td>
+                    <td data-label="With N8N Automation">Auto-created in HubSpot within seconds, rep notified instantly</td>
                 </tr>
                 <tr>
-                    <td>Deal stage update</td>
-                    <td>Rep updates deal, then manually creates follow-up task</td>
-                    <td>Stage change triggers task creation, follow-up email, and Slack notification automatically</td>
+                    <td data-label="Task">Deal stage update</td>
+                    <td data-label="Manual Process">Rep updates deal, then manually creates follow-up task</td>
+                    <td data-label="With N8N Automation">Stage change triggers task creation, follow-up email, and Slack notification automatically</td>
                 </tr>
                 <tr>
-                    <td>Post-purchase CRM update</td>
-                    <td>Order data exported from Shopify, re-entered into HubSpot (10–15 min per batch)</td>
-                    <td>Real-time sync — every order creates/updates contact and deal automatically</td>
+                    <td data-label="Task">Post-purchase CRM update</td>
+                    <td data-label="Manual Process">Order data exported from Shopify, re-entered into HubSpot (10–15 min per batch)</td>
+                    <td data-label="With N8N Automation">Real-time sync — every order creates/updates contact and deal automatically</td>
                 </tr>
                 <tr>
-                    <td>Lead enrichment</td>
-                    <td>Rep manually looks up company info, adds to contact record</td>
-                    <td>Automated enrichment runs on every new contact, populates fields in seconds</td>
+                    <td data-label="Task">Lead enrichment</td>
+                    <td data-label="Manual Process">Rep manually looks up company info, adds to contact record</td>
+                    <td data-label="With N8N Automation">Automated enrichment runs on every new contact, populates fields in seconds</td>
                 </tr>
                 <tr>
-                    <td>Weekly CRM reporting</td>
-                    <td>1–2 hours pulling data, building spreadsheets</td>
-                    <td>Dashboard auto-updates in real time from N8N data sync</td>
+                    <td data-label="Task">Weekly CRM reporting</td>
+                    <td data-label="Manual Process">1–2 hours pulling data, building spreadsheets</td>
+                    <td data-label="With N8N Automation">Dashboard auto-updates in real time from N8N data sync</td>
                 </tr>
                 <tr>
-                    <td>Data entry errors</td>
-                    <td>Common — typos, wrong fields, missed records</td>
-                    <td>Near-zero — data flows directly from source to HubSpot</td>
+                    <td data-label="Task">Data entry errors</td>
+                    <td data-label="Manual Process">Common — typos, wrong fields, missed records</td>
+                    <td data-label="With N8N Automation">Near-zero — data flows directly from source to HubSpot</td>
                 </tr>
                 <tr>
-                    <td>Time per week (3-person sales team)</td>
-                    <td>12–15 hours on CRM admin</td>
-                    <td>1–2 hours on exceptions and oversight</td>
+                    <td data-label="Task">Time per week (3-person sales team)</td>
+                    <td data-label="Manual Process">12–15 hours on CRM admin</td>
+                    <td data-label="With N8N Automation">1–2 hours on exceptions and oversight</td>
                 </tr>
             </tbody>
-        </table>
+        </table></div>
 
         <p>The math is straightforward. If your sales team is spending 12 hours a week on HubSpot admin tasks and you pay an average of $35/hour, that's $420/week — over $21,000 a year — in labor costs for work that N8N can handle automatically. Use our <a href="/roi-calculator.html">ROI calculator</a> to run the numbers for your specific situation.</p>
 
-        <h2>Advanced Patterns: Getting More from the Integration</h2>
+        <h2 id="advanced-patterns-getting-more-from-the-integration">Advanced Patterns: Getting More from the Integration</h2>
 
         <h3>Conditional Lead Routing</h3>
 
@@ -364,7 +360,7 @@
 
         <p>One pattern worth implementing from day one: run enrichment <em>before</em> creating a HubSpot contact, not after. Use N8N to call Clearbit, Apollo, or Hunter.io with just an email address, get back company name, industry, employee count, LinkedIn URL, and more — then create a fully populated HubSpot contact in a single API call. Your sales team gets complete records instead of stub contacts they have to research manually.</p>
 
-        <h2>Real-World Results: What This Looks Like at Scale</h2>
+        <h2 id="real-world-results-what-this-looks-like-at-scale">Real-World Results: What This Looks Like at Scale</h2>
 
         <p>The principles behind N8N HubSpot automation apply across industries, but the results are especially dramatic for specialty consumer brands with complex sales cycles and high-value transactions.</p>
 
@@ -376,7 +372,7 @@
 
         <p>If you want to understand your own readiness before diving into a build, our <a href="/tools/ai-readiness-assessment.html">AI readiness assessment</a> takes about five minutes and gives you a clear picture of where automation will have the highest impact in your business.</p>
 
-        <h2>How to Get Started With Your First Workflow</h2>
+        <h2 id="how-to-get-started-with-your-first-workflow">How to Get Started With Your First Workflow</h2>
 
         <p>If you're new to N8N HubSpot automation, here's the fastest path to value:</p>
 
@@ -390,7 +386,7 @@
 
         <p>For teams that want professional-grade N8N HubSpot automation without the DIY learning curve, our <a href="/n8n-automation.html">N8N automation service</a> covers the full build — from workflow architecture to deployment, error handling, and ongoing monitoring.</p>
 
-        <h2>What to Watch Out For</h2>
+        <h2 id="what-to-watch-out-for">What to Watch Out For</h2>
 
         <p>A few common pitfalls to avoid as you build:</p>
 
@@ -403,7 +399,7 @@
 
         <p>None of these are dealbreakers — they're just details to handle correctly from the start so you're not debugging issues in production.</p>
 
-        <h2>The Bottom Line</h2>
+        <h2 id="the-bottom-line">The Bottom Line</h2>
 
         <p>N8N HubSpot integration is one of the highest-leverage automations an SMB sales team can implement. The setup time is measured in hours, not weeks. The time savings compound every day. And the reliability of automated data entry far exceeds what any team can achieve manually at scale.</p>
 
@@ -412,7 +408,7 @@
         <p>The teams that get this right don't just save time — they run faster, miss fewer leads, and close more deals. That's what automation is supposed to do.</p>
 
         <div class="article-faq">
-            <h2>Frequently Asked Questions</h2>
+            <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
             <div class="faq-item">
                 <h3>Does N8N work with HubSpot's free plan?</h3>
                 <p>Yes, N8N connects to HubSpot via API key (available on all plans) or OAuth. Free HubSpot accounts have API rate limits of 100 calls/10 seconds, which is more than enough for most SMB automations.</p>
@@ -427,60 +423,65 @@
             </div>
         </div>
 
-        <h2>Ready to Get Started?</h2>
+        <h2 id="ready-to-get-started">Ready to Get Started?</h2>
         <p>Book a free 30-minute discovery call. We'll identify your biggest opportunities and show you exactly what AI automation can do for your business.</p>
         <p><a href="/qualify.html" class="btn-primary" style="display: inline-block; margin-top: var(--space-xs);">Book a Free Discovery Call</a></p>
 
-        <div class="article-author">
-            <img src="/avatar.png" alt="Suyash Raj" class="author-avatar" width="56" height="56">
-            <div class="author-info">
-                <span class="author-name"><a href="/about.html">Suyash Raj</a></span>
-                <span class="author-bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</span>
-            </div>
+      <aside class="post-author" aria-label="About the author">
+        <div class="post-author__mark" aria-hidden="true"><svg viewBox="0 0 96 80"><rect x="10" y="37" width="2.4" height="6" rx="1.2"/><rect x="15" y="29" width="2.4" height="22" rx="1.2"/><rect x="20" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="25" y="33.5" width="2.4" height="13" rx="1.2"/><rect x="30" y="29.5" width="2.4" height="21" rx="1.2"/><rect x="35" y="28" width="2.4" height="24" rx="1.2"/><rect x="40" y="34" width="2.4" height="12" rx="1.2"/><rect x="45" y="37" width="2.4" height="6" rx="1.2"/><rect x="50" y="33" width="2.4" height="14" rx="1.2"/><rect x="55" y="30.5" width="2.4" height="19" rx="1.2"/><rect x="60" y="36" width="2.4" height="8" rx="1.2"/><rect x="65" y="26" width="2.4" height="28" rx="1.2"/><rect x="70" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="75" y="34.5" width="2.4" height="11" rx="1.2"/><rect x="80" y="32" width="2.4" height="16" rx="1.2"/><path d="M84 40h6"/></svg></div>
+        <div class="post-author__text">
+          <p class="post-author__name"><a href="/about.html">Suyash Raj</a></p>
+          <p class="post-author__bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</p>
+          <p class="post-author__trust"><a class="trust" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a></p>
         </div>
+      </aside>
     </article>
+  </div>
 
-    <section class="related-posts">
-        <h2>Related Posts</h2>
-        <div class="related-grid">
-            <a href="/blog/n8n-airtable-integration.html" class="related-card">
-                <h3 class="related-card-title">N8N Airtable Integration</h3>
-                <p class="related-card-excerpt">Step-by-step tutorial to connect N8N to Airtable and sync your data automatically.</p>
-            </a>
-            <a href="/blog/n8n-error-handling-best-practices.html" class="related-card">
-                <h3 class="related-card-title">N8N Error Handling Best Practices</h3>
-                <p class="related-card-excerpt">Build bulletproof N8N workflows that handle failures gracefully and never lose data.</p>
-            </a>
-        </div>
-    </section>
+  <section class="post-related" aria-labelledby="related-h" data-sc-act="flow">
+    <div class="post-related__in">
+      <h2 class="display post-related__h" id="related-h">Related posts</h2>
+      <div class="post-related__grid">
+        <a class="post-related__card" href="/blog/n8n-airtable-integration.html"><span class="post-related__title">N8N Airtable Integration</span><span class="post-related__dek">Step-by-step tutorial to connect N8N to Airtable and sync your data automatically.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/n8n-error-handling-best-practices.html"><span class="post-related__title">N8N Error Handling Best Practices</span><span class="post-related__dek">Build bulletproof N8N workflows that handle failures gracefully and never lose data.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      </div>
+    </div>
+  </section>
 
-    <section id="book" class="section-cta">
-        <div class="cta-content">
-            <h2 class="cta-headline reveal"><span class="line">Ready to</span><span class="line">automate?</span></h2>
-            <p class="cta-description reveal" style="--delay: 1">Book a free 30-minute discovery call. We'll identify your biggest time drains and show you exactly what AI automation can do for your business.</p>
-            <div class="cta-actions reveal" style="--delay: 2"><a href="/qualify.html" class="btn-primary btn-large">Book Your Call</a></div>
-            <p class="cta-note reveal" style="--delay: 3">Free. No obligation. No pressure.</p>
-        </div>
-    </section>
-
-    <footer class="site-footer">
-        <div class="footer-content">
-            <div class="footer-brand">
-                <span class="wordmark">Suyash<span class="wordmark-accent">.</span></span>
-                <p>Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a></p>
-            </div>
-            <div class="footer-contact">
-                <a href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
-                <div class="footer-social">
-                    <a href="/faq.html">FAQ</a>
-                    <a href="/blog">Blog</a>
-                    <a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a>
-                    <a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a>
-                </div>
-            </div>
-        </div>
-        <div class="footer-bottom"><p>&copy; 2026 Suyash Raj. Designed with conviction.</p></div>
+  <section class="endband" data-sc-act="flow">
+    <div class="endband__in">
+      <div>
+        <h2 class="display endband__title">Got something worth building?</h2>
+        <p class="endband__line">Thirty minutes, no deck. Tell me what you are trying to automate and I will tell you whether it is worth doing, who should do it, and roughly what it costs.</p>
+      </div>
+      <div class="endband__act">
+        <a class="btn btn--light" href="/qualify.html">Book a call <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="link link--light" href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
+        <a class="trust trust--light" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+      </div>
+    </div>
+    <footer class="foot">
+      <span class="foot__mark">Suyash Raj</span>
+      <ul>
+        <li><a href="/consulting.html">Consulting</a></li>
+        <li><a href="/ai-agents.html">AI Agents</a></li>
+        <li><a href="/n8n-automation.html">n8n Automation</a></li>
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://rajsuyash.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a></li>
+        <li><a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></li>
+      </ul>
+      <span>© 2026 Suyash Raj</span>
     </footer>
-    <script src="../script.js"></script>
+  </section>
+</main>
+<script src="../site.js?v=8"></script>
+<script src="../scrollcraft.js?v=8"></script>
+<script>window.SC = ScrollCraft.mount(document.body);</script>
+<script src="blog.js?v=8"></script>
 </body>
 </html>

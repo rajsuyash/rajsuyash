@@ -1,43 +1,28 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Primary SEO Meta Tags -->
-    <title>How to Evaluate an AI Agent Before Deployment: 5 Metrics</title>
-    <meta name="description" content="Evaluate an AI agent before deployment: five metrics, a validated golden set and a CI release gate. Code run on 30 Oct 2026, with its output shown.">
-    <meta name="keywords" content="AI agent evals, how to evaluate AI agents, LLM eval metrics, AI agent testing, agent golden set, DeepEval, Langfuse">
-    <meta name="author" content="Suyash Raj">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://rajsuyash.com/blog/ai-agent-evals-builders.html">
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="article">
-    <meta property="og:url" content="https://rajsuyash.com/blog/ai-agent-evals-builders.html">
-    <meta property="og:title" content="How to Evaluate an AI Agent Before Deployment: 5 Metrics">
-    <meta property="og:description" content="Evaluate an AI agent before deployment: five metrics, a validated golden set and a CI release gate. Code run on 30 Oct 2026, with its output shown.">
-    <meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
-    <meta property="og:site_name" content="Suyash Raj">
-    <meta property="article:published_time" content="2026-09-24">
-    <meta property="article:modified_time" content="2026-10-30">
-    <meta property="article:author" content="Suyash Raj">
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="How to Evaluate an AI Agent Before Deployment: 5 Metrics">
-    <meta name="twitter:description" content="Evaluate an AI agent before deployment: five metrics, a validated golden set and a CI release gate. Code run on 30 Oct 2026, with its output shown.">
-    <meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="../styles.css?v=20261125a">
-
-    <!-- Article Schema -->
-    <script type="application/ld+json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to Evaluate an AI Agent Before Deployment: 5 Metrics</title>
+<meta name="description" content="Evaluate an AI agent before deployment: five metrics, a validated golden set and a CI release gate. Code run on 30 Oct 2026, with its output shown.">
+<meta name="keywords" content="AI agent evals, how to evaluate AI agents, LLM eval metrics, AI agent testing, agent golden set, DeepEval, Langfuse">
+<meta name="author" content="Suyash Raj">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://rajsuyash.com/blog/ai-agent-evals-builders.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajsuyash.com/blog/ai-agent-evals-builders.html">
+<meta property="og:title" content="How to Evaluate an AI Agent Before Deployment: 5 Metrics">
+<meta property="og:description" content="Evaluate an AI agent before deployment: five metrics, a validated golden set and a CI release gate. Code run on 30 Oct 2026, with its output shown.">
+<meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
+<meta property="og:site_name" content="Suyash Raj">
+<meta property="article:published_time" content="2026-09-24">
+<meta property="article:modified_time" content="2026-10-30">
+<meta property="article:author" content="Suyash Raj">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to Evaluate an AI Agent Before Deployment: 5 Metrics">
+<meta name="twitter:description" content="Evaluate an AI agent before deployment: five metrics, a validated golden set and a CI release gate. Code run on 30 Oct 2026, with its output shown.">
+<meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
+<script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "Article",
@@ -63,9 +48,7 @@
         "image": "https://rajsuyash.com/og-image.jpg"
     }
     </script>
-
-    <!-- FAQPage Schema -->
-    <script type="application/ld+json">
+<script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -121,9 +104,7 @@
         ]
     }
     </script>
-
-    <!-- Breadcrumb Schema -->
-    <script type="application/ld+json">
+<script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
@@ -134,362 +115,84 @@
         ]
     }
     </script>
-
-    <style>
-        /* Blog Article Styles */
-        .article-hero {
-            padding: calc(var(--space-xl) + 4rem) var(--gutter) var(--space-lg);
-            text-align: center;
-        }
-
-        .article-hero-content {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .article-meta {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: var(--space-sm);
-            margin-bottom: var(--space-md);
-            flex-wrap: wrap;
-        }
-
-        .article-category {
-            font-size: 0.6875rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--color-paper);
-            background-color: var(--color-accent);
-            padding: 0.25rem 0.625rem;
-        }
-
-        .article-date {
-            font-size: 0.8125rem;
-            color: var(--color-muted);
-        }
-
-        .article-read-time {
-            font-size: 0.8125rem;
-            color: var(--color-muted);
-        }
-
-        .article-title {
-            font-family: var(--font-display);
-            font-size: clamp(2rem, 5vw, 3.5rem);
-            font-weight: 400;
-            line-height: 1.1;
-            margin-bottom: var(--space-sm);
-            color: var(--color-ink);
-        }
-
-        .article-subtitle {
-            font-size: 1.125rem;
-            color: var(--color-ink-soft);
-            line-height: 1.6;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        /* Article Body */
-        .article-body {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 var(--gutter) var(--space-xl);
-        }
-
-        .article-body h2 {
-            font-family: var(--font-display);
-            font-size: clamp(1.5rem, 3vw, 2rem);
-            font-weight: 400;
-            line-height: 1.2;
-            margin-top: var(--space-lg);
-            margin-bottom: var(--space-sm);
-            color: var(--color-ink);
-        }
-
-        .article-body h3 {
-            font-family: var(--font-display);
-            font-size: clamp(1.1rem, 2vw, 1.35rem);
-            font-weight: 400;
-            line-height: 1.3;
-            margin-top: var(--space-md);
-            margin-bottom: var(--space-xs);
-            color: var(--color-ink);
-        }
-
-        .article-body p {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink-soft);
-            margin-bottom: var(--space-sm);
-        }
-
-        .article-body ul,
-        .article-body ol {
-            margin-bottom: var(--space-sm);
-            padding-left: 1.5rem;
-        }
-
-        .article-body li {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink-soft);
-            margin-bottom: 0.5rem;
-        }
-
-        .article-body a {
-            color: var(--color-accent);
-            text-decoration: underline;
-            text-underline-offset: 3px;
-            transition: color var(--duration-fast);
-        }
-
-        .article-body a:hover {
-            color: var(--color-accent-soft);
-        }
-
-        .article-body strong {
-            color: var(--color-ink);
-            font-weight: 600;
-        }
-
-        /* Definition Block */
-        .definition-block {
-            background: var(--color-paper-warm);
-            padding: var(--space-md);
-            margin: var(--space-md) 0;
-            border-left: 3px solid var(--color-accent);
-        }
-
-        .definition-block p {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink);
-            margin-bottom: 0;
-        }
-
-        /* Code Block */
-        .article-body pre {
-            background: var(--color-paper-warm);
-            border-left: 3px solid var(--color-accent);
-            padding: var(--space-md);
-            overflow-x: auto;
-            margin: var(--space-md) 0;
-            font-size: 0.875rem;
-            line-height: 1.6;
-        }
-
-        .article-body code {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 0.875em;
-            background: rgba(13, 13, 13, 0.07);
-            padding: 0.1em 0.35em;
-        }
-
-        .article-body pre code {
-            background: none;
-            padding: 0;
-            font-size: inherit;
-        }
-
-        /* Comparison Table */
-        .comparison-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: var(--space-md) 0;
-            font-size: 0.9375rem;
-        }
-
-        .comparison-table th,
-        .comparison-table td {
-            padding: 0.75rem 1rem;
-            text-align: left;
-            border-bottom: 1px solid rgba(13, 13, 13, 0.1);
-        }
-
-        .comparison-table th {
-            font-weight: 600;
-            color: var(--color-ink);
-            background: var(--color-paper-warm);
-            font-size: 0.8125rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .comparison-table td {
-            color: var(--color-ink-soft);
-            line-height: 1.5;
-        }
-
-        .comparison-table tbody tr:hover {
-            background: var(--color-paper-warm);
-        }
-
-        /* FAQ Section */
-        .article-faq {
-            margin-top: var(--space-lg);
-        }
-
-        .faq-item {
-            border-bottom: 1px solid rgba(13, 13, 13, 0.1);
-            padding: var(--space-sm) 0;
-        }
-
-        .faq-item h3 {
-            margin-top: 0 !important;
-            color: var(--color-ink);
-        }
-
-        .faq-item p {
-            color: var(--color-ink-soft);
-        }
-
-        /* Author Byline */
-        .article-author {
-            display: flex;
-            align-items: center;
-            gap: var(--space-sm);
-            padding: var(--space-md) 0;
-            margin-top: var(--space-lg);
-            border-top: 1px solid rgba(13, 13, 13, 0.1);
-        }
-
-        .author-avatar {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-
-        .author-info {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .author-name {
-            font-weight: 600;
-            font-size: 1rem;
-            color: var(--color-ink);
-        }
-
-        .author-bio {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-        }
-
-        /* Related Posts */
-        .related-posts {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 var(--gutter) var(--space-lg);
-        }
-
-        .related-posts h2 {
-            font-family: var(--font-display);
-            font-size: 1.5rem;
-            font-weight: 400;
-            margin-bottom: var(--space-md);
-        }
-
-        .related-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: var(--space-sm);
-        }
-
-        .related-card {
-            background: var(--color-paper-warm);
-            padding: var(--space-sm) var(--space-md);
-            display: block;
-            transition: transform var(--duration-fast) var(--ease-out-expo);
-        }
-
-        .related-card:hover {
-            transform: translateY(-2px);
-        }
-
-        .related-card-title {
-            font-family: var(--font-display);
-            font-size: 1.1rem;
-            font-weight: 400;
-            line-height: 1.3;
-            color: var(--color-ink);
-            margin-bottom: 0.25rem;
-        }
-
-        .related-card-excerpt {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-            line-height: 1.5;
-        }
-
-        /* Responsive */
-        @media (max-width: 600px) {
-            .comparison-table {
-                font-size: 0.8125rem;
-            }
-
-            .comparison-table th,
-            .comparison-table td {
-                padding: 0.5rem 0.625rem;
-            }
-
-            .related-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="../scrollcraft.css?v=8">
+<link rel="stylesheet" href="../site.css?v=8">
+<link rel="stylesheet" href="blog.css?v=8">
 </head>
-<body>
-    <!-- Noise Texture Overlay -->
-    <div class="noise-overlay" aria-hidden="true"></div>
+<body class="blog post">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="nav__mark" href="/">Suyash Raj <span class="nav__folio is-on" aria-hidden="true">Writing</span></a>
+    <ul class="nav__links">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <a class="btn btn--sm" href="/qualify.html">Book a call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<div class="menu" id="site-menu" hidden>
+  <nav class="menu__in" aria-label="Site">
+    <ul class="menu__list">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href="/qualify.html">Book a call</a>
+      <a class="trust trust--menu" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+    </div>
+  </nav>
+</div>
+<main id="main">
+  <header class="post-header" data-sc-act="flow">
+    <div class="post-header__in">
+      <p class="post-crumbs"><a href="/blog">Writing</a><span aria-hidden="true">/</span><span>AI Agents</span></p>
+      <h1 class="display post-header__title">How to Evaluate an AI Agent Before Deployment: 5 Metrics</h1>
+      <p class="post-header__dek">Five metrics, a golden set you can trust, and a release gate. Every code block below was run on 30 October 2026. The agent in it is a stub, so the numbers show the harness, not a model.</p>
+      <p class="post-byline"><span class="post-byline__name">Suyash Raj</span><span>September 24, 2026 &middot; Updated October 30, 2026</span><span>16 min read</span><span class="post-byline__topic">AI agents</span></p>
+    </div>
+  </header>
 
-    <!-- Navigation -->
-    <header class="site-header">
-        <nav class="nav">
-            <a href="/" class="wordmark">Suyash<span class="wordmark-accent">.</span></a>
-
-            <div class="nav-actions">
-                <a href="/" class="nav-link">Home</a>
-                <a href="/consulting.html" class="nav-link">Consulting</a>
-                <a href="/ai-agents.html" class="nav-link">AI Agents</a>
-                <a href="/n8n-automation.html" class="nav-link">N8N</a>
-                <a href="/blog/" class="nav-link">Blog</a>
-                <a href="/about.html" class="nav-link">About</a>
-                <a href="/qualify.html" class="btn-outline">Let's Talk</a>
-            </div>
-
-            <button class="nav-toggle" aria-label="Menu">
-                <span></span>
-            </button>
-        </nav>
-    </header>
-
-    <!-- Article Hero -->
-    <section class="article-hero">
-        <div class="article-hero-content">
-            <div class="article-meta reveal" style="--delay: 0">
-                <span class="article-category">AI Agents</span>
-                <span class="article-date">September 24, 2026 &middot; Updated October 30, 2026</span>
-                <span class="article-read-time">17 min read</span>
-            </div>
-            <h1 class="article-title reveal" style="--delay: 1">How to Evaluate an AI Agent Before Deployment: 5 Metrics</h1>
-            <p class="article-subtitle reveal" style="--delay: 2">Five metrics, a golden set you can trust, and a release gate. Every code block below was run on 30 October 2026. The agent in it is a stub, so the numbers show the harness, not a model.</p>
-        </div>
-    </section>
-
-    <!-- Article Body -->
-    <article class="article-body">
-
-        <div class="definition-block">
+  <div class="post-layout" data-sc-act="flow">
+    <nav class="post-toc" aria-label="On this page">
+      <details class="post-toc__details" id="toc" open>
+        <summary class="post-toc__summary">On this page</summary>
+        <ol class="post-toc__list">
+            <li><a href="#what-an-agent-eval-is-and-the-three-levels">What an agent eval is, and the three levels</a></li>
+            <li><a href="#step-1-a-golden-set-you-can-trust">Step 1: a golden set you can trust</a></li>
+            <li><a href="#step-2-the-five-metrics">Step 2: the five metrics</a></li>
+            <li><a href="#step-3-read-the-failure-traces-not-only-the-rate">Step 3: read the failure traces, not only the rate</a></li>
+            <li><a href="#step-4-run-it-in-ci">Step 4: run it in CI</a></li>
+            <li><a href="#tools-compared">Tools compared</a></li>
+            <li><a href="#the-llm-as-judge-problem">The LLM-as-judge problem</a></li>
+            <li><a href="#a-release-checklist">A release checklist</a></li>
+            <li><a href="#what-this-page-does-not-show">What this page does not show</a></li>
+            <li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li>
+            <li><a href="#want-help-setting-up-evals-for-your-agent">Want help setting up evals for your agent?</a></li>
+        </ol>
+      </details>
+    </nav>
+    <article class="post-body" id="article">
+<div class="definition-block">
             <p><strong>Short answer:</strong> To evaluate an AI agent before deployment, write 20 to 50 hand-reviewed test cases with the expected tool calls, run the agent against them, and score tool-call precision, task completion, faithfulness, latency and regression rate. Block the release if a critical case fails, not only when the overall pass rate drops.</p>
         </div>
 
@@ -497,13 +200,13 @@
 
         <p>Agents break differently from ordinary software. The output is text, it can change from run to run, and there is no obvious assertion to write, so many teams ship on a handful of manual tries. That leaves nothing to compare when a prompt change lands. The fix is a repeatable set of cases with expected tool calls, a few numbers computed from it, and a rule for when a release is blocked. If you are building <a href="/ai-agents.html">AI agents</a> for a real workflow, this is the minimum I would put in place before the first user.</p>
 
-        <h2>What an agent eval is, and the three levels</h2>
+        <h2 id="what-an-agent-eval-is-and-the-three-levels">What an agent eval is, and the three levels</h2>
 
         <p>An agent eval is a test that runs the agent on a fixed input and scores what it did: which tools it called, with which arguments, and whether the task finished. It is not a unit test of a function, because the same prompt can produce different output on different runs, and "correct" is sometimes a matter of degree.</p>
 
         <p>Hamel Husain's <a href="https://hamel.dev/blog/posts/evals/" rel="noopener noreferrer">guide to evals</a> splits the work into three levels: Level 1 is unit tests (assertions, in the same spirit as pytest tests), Level 2 is human and model evaluation, and Level 3 is A/B testing. He notes that cost rises with each level. This page covers Level 1 in full and the pre-release part of Level 2. Level 3 needs production traffic, so it comes after launch.</p>
 
-        <h2>Step 1: a golden set you can trust</h2>
+        <h2 id="step-1-a-golden-set-you-can-trust">Step 1: a golden set you can trust</h2>
 
         <p>The golden set is the list of cases the agent is scored on. Each case records an input, the tool calls a correct agent would make (with allowed argument ranges), and any text the reply must contain. Mine are hand-written and live next to the code. Two cases from the file:</p>
 
@@ -565,7 +268,7 @@ exit=0</code></pre>
 
         <p>It also caught a mistake of mine in a first draft: case <code>ql-07</code> had a score range of 40 to 70 but expected <code>follow_up: true</code>, and the follow-up threshold in the stub is 50, so the label contradicted itself. I changed the range to 50 to 70. A validator cannot tell you a label is right, only that it is consistent. Someone other than the author still has to read the expected answers.</p>
 
-        <h2>Step 2: the five metrics</h2>
+        <h2 id="step-2-the-five-metrics">Step 2: the five metrics</h2>
 
         <p>Here is the scoring code, exactly as run. <code>score_case</code> compares each tool call the agent made with the expected calls, <code>run_suite</code> times each case, and the functions at the bottom turn the rows into the metrics.</p>
 
@@ -699,7 +402,7 @@ FAILED tests/test_agent.py::test_case[hd-03] - AssertionError: got [{'name': ...
 FAILED tests/test_agent.py::test_case[hd-04] - AssertionError: got [{'name': ...
 4 failed, 16 passed in 0.02s</code></pre>
 
-        <h2>Step 3: read the failure traces, not only the rate</h2>
+        <h2 id="step-3-read-the-failure-traces-not-only-the-rate">Step 3: read the failure traces, not only the rate</h2>
 
         <p>The report also writes each failing case to a JSONL file, so you can read what the agent did instead of guessing. These are the first two lines for v2:</p>
 
@@ -710,7 +413,7 @@ FAILED tests/test_agent.py::test_case[hd-04] - AssertionError: got [{'name': ...
 
         <p>That points at a weakness in gating on the overall rate alone. If only two of the four handoff cases had failed, v2 would score 18 of 20, which is 0.90, and a 90% gate would let it ship with the handoff path half broken. Mark the cases you cannot afford to fail, such as handoffs, refunds and anything that writes to a system, as critical, and block the release on any critical failure whatever the overall rate says.</p>
 
-        <h2>Step 4: run it in CI</h2>
+        <h2 id="step-4-run-it-in-ci">Step 4: run it in CI</h2>
 
         <p>Run the suite on every pull request that touches the agent, its prompts or the golden set. One trap: pytest exits non-zero on any failing case, so a workflow that says "fail below 90%" but runs a single pytest step fails on the first bad case instead. To enforce a rate, let the pytest step produce a JUnit file without failing the job, then check the rate in a second step. Here is the gate script and its result on the two runs above:</p>
 
@@ -756,11 +459,11 @@ jobs:
 
         <p>The 90% threshold here is a starting point I picked, not a standard. A stub is deterministic, so one run is enough. A real LLM agent varies between runs, so run each case more than once before you decide how much slack the rate needs.</p>
 
-        <h2>Tools compared</h2>
+        <h2 id="tools-compared">Tools compared</h2>
 
         <p>These rows were checked on 30 October 2026 against PyPI, the projects' own repositories and Langfuse's pricing page.</p>
 
-        <table class="comparison-table">
+        <div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
             <thead>
                 <tr>
                     <th>Tool</th>
@@ -771,41 +474,41 @@ jobs:
             </thead>
             <tbody>
                 <tr>
-                    <td><strong>pytest + assertions</strong></td>
-                    <td>MIT</td>
-                    <td>9.2.0 (2026-10-27)</td>
-                    <td>Deterministic checks on tool calls and events. No judge model. What I ran on this page.</td>
+                    <td data-label="Tool"><strong>pytest + assertions</strong></td>
+                    <td data-label="Licence">MIT</td>
+                    <td data-label="Version checked">9.2.0 (2026-10-27)</td>
+                    <td data-label="What it gives you">Deterministic checks on tool calls and events. No judge model. What I ran on this page.</td>
                 </tr>
                 <tr>
-                    <td><strong>DeepEval</strong></td>
-                    <td>Apache-2.0</td>
-                    <td>4.3.2 (2026-10-27)</td>
-                    <td>Metrics for tool correctness, task completion (trace-based) and faithfulness (retrieval). Runs through pytest. Judge metrics use your own model API.</td>
+                    <td data-label="Tool"><strong>DeepEval</strong></td>
+                    <td data-label="Licence">Apache-2.0</td>
+                    <td data-label="Version checked">4.3.2 (2026-10-27)</td>
+                    <td data-label="What it gives you">Metrics for tool correctness, task completion (trace-based) and faithfulness (retrieval). Runs through pytest. Judge metrics use your own model API.</td>
                 </tr>
                 <tr>
-                    <td><strong>Inspect AI</strong></td>
-                    <td>MIT</td>
-                    <td>0.3.286 (2026-10-28)</td>
-                    <td>Framework for LLM evaluations from the UK AI Security Institute. Its README lists tool use, multi-turn dialog, model-graded evaluations and 200+ pre-built evals.</td>
+                    <td data-label="Tool"><strong>Inspect AI</strong></td>
+                    <td data-label="Licence">MIT</td>
+                    <td data-label="Version checked">0.3.286 (2026-10-28)</td>
+                    <td data-label="What it gives you">Framework for LLM evaluations from the UK AI Security Institute. Its README lists tool use, multi-turn dialog, model-graded evaluations and 200+ pre-built evals.</td>
                 </tr>
                 <tr>
-                    <td><strong>Langfuse</strong></td>
-                    <td>MIT outside its <code>ee/</code> directories</td>
-                    <td>Python SDK 5.0.4 (2026-10-21)</td>
-                    <td>Scores live traces, builds datasets from them, runs experiments. Cloud Hobby plan is free with 50k units a month. Core is $29 a month with 100k units.</td>
+                    <td data-label="Tool"><strong>Langfuse</strong></td>
+                    <td data-label="Licence">MIT outside its <code>ee/</code> directories</td>
+                    <td data-label="Version checked">Python SDK 5.0.4 (2026-10-21)</td>
+                    <td data-label="What it gives you">Scores live traces, builds datasets from them, runs experiments. Cloud Hobby plan is free with 50k units a month. Core is $29 a month with 100k units.</td>
                 </tr>
             </tbody>
-        </table>
+        </table></div>
 
-        <h2>The LLM-as-judge problem</h2>
+        <h2 id="the-llm-as-judge-problem">The LLM-as-judge problem</h2>
 
         <p>A judge model is another model with its own bias. The paper <a href="https://arxiv.org/abs/2404.13076" rel="noopener noreferrer">LLM Evaluators Recognize and Favor Their Own Generations</a> (arXiv:2404.13076, April 2024) reports that an LLM evaluator can score its own outputs higher than others' while human annotators rate them as equal in quality. Two practical consequences follow. Use a judge from a different model family than the agent. And before you trust judge scores, label 20 to 30 cases by hand, run the judge on the same cases, and look at how often it agrees with you. I did not run a judge for this page, so I have no agreement figure to show. A judge also adds a model call per case per metric, so judged metrics are better kept out of the per-pull-request gate and run on a schedule instead.</p>
 
-        <h2>A release checklist</h2>
+        <h2 id="a-release-checklist">A release checklist</h2>
 
         <p>These are starting rules, written as gates. Adjust each to the cost of a failure in your own workflow.</p>
 
-        <table class="comparison-table">
+        <div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
             <thead>
                 <tr>
                     <th>Gate</th>
@@ -815,51 +518,51 @@ jobs:
             </thead>
             <tbody>
                 <tr>
-                    <td>Golden set is valid</td>
-                    <td>Validator passes; labels reviewed by someone who did not build the agent</td>
-                    <td>Validator output, reviewer name and date in each case</td>
+                    <td data-label="Gate">Golden set is valid</td>
+                    <td data-label="Starting rule">Validator passes; labels reviewed by someone who did not build the agent</td>
+                    <td data-label="Evidence to keep">Validator output, reviewer name and date in each case</td>
                 </tr>
                 <tr>
-                    <td>Critical cases</td>
-                    <td>100% pass</td>
-                    <td>Per-case results from the JUnit file</td>
+                    <td data-label="Gate">Critical cases</td>
+                    <td data-label="Starting rule">100% pass</td>
+                    <td data-label="Evidence to keep">Per-case results from the JUnit file</td>
                 </tr>
                 <tr>
-                    <td>Tool call precision</td>
-                    <td>At least 0.90, and no wrong-target write calls</td>
-                    <td>Metric output and the failing traces</td>
+                    <td data-label="Gate">Tool call precision</td>
+                    <td data-label="Starting rule">At least 0.90, and no wrong-target write calls</td>
+                    <td data-label="Evidence to keep">Metric output and the failing traces</td>
                 </tr>
                 <tr>
-                    <td>Regression</td>
-                    <td>No previously passing critical case may fail</td>
-                    <td>Diff against the last released version</td>
+                    <td data-label="Gate">Regression</td>
+                    <td data-label="Starting rule">No previously passing critical case may fail</td>
+                    <td data-label="Evidence to keep">Diff against the last released version</td>
                 </tr>
                 <tr>
-                    <td>Overall pass rate</td>
-                    <td>At least 0.90 on repeated runs</td>
-                    <td>Gate script output per run</td>
+                    <td data-label="Gate">Overall pass rate</td>
+                    <td data-label="Starting rule">At least 0.90 on repeated runs</td>
+                    <td data-label="Evidence to keep">Gate script output per run</td>
                 </tr>
                 <tr>
-                    <td>Faithfulness</td>
-                    <td>Judge checked against human labels first, then a threshold you set</td>
-                    <td>Agreement figure for the judge, scores per case</td>
+                    <td data-label="Gate">Faithfulness</td>
+                    <td data-label="Starting rule">Judge checked against human labels first, then a threshold you set</td>
+                    <td data-label="Evidence to keep">Agreement figure for the judge, scores per case</td>
                 </tr>
                 <tr>
-                    <td>Latency</td>
-                    <td>p95 inside the wait your user will accept</td>
-                    <td>p50 and p95 from the real agent with real tools</td>
+                    <td data-label="Gate">Latency</td>
+                    <td data-label="Starting rule">p95 inside the wait your user will accept</td>
+                    <td data-label="Evidence to keep">p50 and p95 from the real agent with real tools</td>
                 </tr>
                 <tr>
-                    <td>Human review</td>
-                    <td>A person reads a sample of 10 to 20 traces before launch</td>
-                    <td>Notes on what was found</td>
+                    <td data-label="Gate">Human review</td>
+                    <td data-label="Starting rule">A person reads a sample of 10 to 20 traces before launch</td>
+                    <td data-label="Evidence to keep">Notes on what was found</td>
                 </tr>
             </tbody>
-        </table>
+        </table></div>
 
         <p>If you are not sure the use case is ready for production at all, the <a href="/tools/ai-readiness-assessment.html">AI readiness assessment</a> covers the organisational side, and the <a href="/blog/ai-pilot-to-production-guide.html">pilot to production guide</a> covers what usually breaks between a demo and a launch. To judge whether the use case is worth the cost of building and running evals, the <a href="/roi-calculator.html">ROI calculator</a> gives you a first estimate.</p>
 
-        <h2>What this page does not show</h2>
+        <h2 id="what-this-page-does-not-show">What this page does not show</h2>
 
         <p>The agent is a stub, so there is no model variance, no real latency and no real tool failures. The golden set is synthetic and hand-written by the same person who wrote the stub. Faithfulness was not run. The workflow file was parsed but not executed on GitHub. Agents that run for hours add another failure class, resuming after a crash, which I cover in <a href="/blog/durable-execution-voice-agent-campaigns.html">durable execution for long-running agent campaigns</a>. Everything above that I did run is shown with its output, and the code is complete enough to copy and adapt to a real agent by replacing <code>run_agent()</code>.</p>
 
@@ -869,7 +572,7 @@ jobs:
 
         <!-- FAQ Section -->
         <div class="article-faq">
-            <h2>Frequently Asked Questions</h2>
+            <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
 
             <div class="faq-item">
                 <h3>How do I evaluate an AI agent before deployment?</h3>
@@ -903,82 +606,66 @@ jobs:
         </div>
 
         <!-- CTA in article -->
-        <h2>Want help setting up evals for your agent?</h2>
+        <h2 id="want-help-setting-up-evals-for-your-agent">Want help setting up evals for your agent?</h2>
         <p>If you have an agent in production or close to shipping and are not sure where to start with evals, I can review your setup and point out the biggest gaps. Book a free 30-minute call.</p>
         <p><a href="/qualify.html" class="btn-primary" style="display: inline-block; margin-top: var(--space-xs);">Book a Free Discovery Call</a></p>
 
-        <!-- Author Byline -->
-        <div class="article-author">
-            <img src="/avatar.png" alt="Suyash Raj" class="author-avatar" width="56" height="56">
-            <div class="author-info">
-                <span class="author-name"><a href="/about.html">Suyash Raj</a></span>
-                <span class="author-bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</span>
-            </div>
+      <aside class="post-author" aria-label="About the author">
+        <div class="post-author__mark" aria-hidden="true"><svg viewBox="0 0 96 80"><rect x="10" y="37" width="2.4" height="6" rx="1.2"/><rect x="15" y="29" width="2.4" height="22" rx="1.2"/><rect x="20" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="25" y="33.5" width="2.4" height="13" rx="1.2"/><rect x="30" y="29.5" width="2.4" height="21" rx="1.2"/><rect x="35" y="28" width="2.4" height="24" rx="1.2"/><rect x="40" y="34" width="2.4" height="12" rx="1.2"/><rect x="45" y="37" width="2.4" height="6" rx="1.2"/><rect x="50" y="33" width="2.4" height="14" rx="1.2"/><rect x="55" y="30.5" width="2.4" height="19" rx="1.2"/><rect x="60" y="36" width="2.4" height="8" rx="1.2"/><rect x="65" y="26" width="2.4" height="28" rx="1.2"/><rect x="70" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="75" y="34.5" width="2.4" height="11" rx="1.2"/><rect x="80" y="32" width="2.4" height="16" rx="1.2"/><path d="M84 40h6"/></svg></div>
+        <div class="post-author__text">
+          <p class="post-author__name"><a href="/about.html">Suyash Raj</a></p>
+          <p class="post-author__bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</p>
+          <p class="post-author__trust"><a class="trust" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a></p>
         </div>
-
+      </aside>
     </article>
+  </div>
 
-    <!-- Related Posts -->
-    <section class="related-posts">
-        <h2>Related Posts</h2>
-        <div class="related-grid">
-            <a href="/blog/ai-pilot-to-production-guide.html" class="related-card">
-                <h3 class="related-card-title">From Pilot to Production: Why 70% of AI Pilots Never Scale</h3>
-                <p class="related-card-excerpt">Most AI pilots never reach production. The reasons are predictable. Here is the playbook for moving AI from experiment to operating reality.</p>
-            </a>
-            <a href="/blog/durable-execution-voice-agent-campaigns.html" class="related-card">
-                <h3 class="related-card-title">Durable Execution for Voice and AI Agent Campaigns</h3>
-                <p class="related-card-excerpt">I killed an outbound campaign mid-dial under DBOS and Temporal. Both resumed, but only an idempotency key stopped the duplicate call.</p>
-            </a>
-            <a href="/blog/agentic-ai-enterprise-2027.html" class="related-card">
-                <h3 class="related-card-title">Agentic AI in the Enterprise: A Grounded 2027 Outlook</h3>
-                <p class="related-card-excerpt">Verified data on where agentic AI stands in 2026, what changes by 2027, and what executives should decide now versus wait on.</p>
-            </a>
-        </div>
-    </section>
+  <section class="post-related" aria-labelledby="related-h" data-sc-act="flow">
+    <div class="post-related__in">
+      <h2 class="display post-related__h" id="related-h">Related posts</h2>
+      <div class="post-related__grid">
+        <a class="post-related__card" href="/blog/ai-pilot-to-production-guide.html"><span class="post-related__title">From Pilot to Production: Why 70% of AI Pilots Never Scale</span><span class="post-related__dek">Most AI pilots never reach production. The reasons are predictable. Here is the playbook for moving AI from experiment to operating reality.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/durable-execution-voice-agent-campaigns.html"><span class="post-related__title">Durable Execution for Voice and AI Agent Campaigns</span><span class="post-related__dek">I killed an outbound campaign mid-dial under DBOS and Temporal. Both resumed, but only an idempotency key stopped the duplicate call.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/agentic-ai-enterprise-2027.html"><span class="post-related__title">Agentic AI in the Enterprise: A Grounded 2027 Outlook</span><span class="post-related__dek">Verified data on where agentic AI stands in 2026, what changes by 2027, and what executives should decide now versus wait on.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      </div>
+    </div>
+  </section>
 
-    <!-- CTA Section -->
-    <section id="book" class="section-cta">
-        <div class="cta-content">
-            <h2 class="cta-headline reveal">
-                <span class="line">Ready to</span>
-                <span class="line">automate?</span>
-            </h2>
-            <p class="cta-description reveal" style="--delay: 1">
-                Book a free 30-minute discovery call. We'll identify your biggest time drains
-                and show you exactly what AI automation can do for your business.
-            </p>
-            <div class="cta-actions reveal" style="--delay: 2">
-                <a href="/qualify.html" class="btn-primary btn-large">Book Your Call</a>
-            </div>
-            <p class="cta-note reveal" style="--delay: 3">Free. No obligation. No pressure.</p>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="site-footer">
-        <div class="footer-content">
-            <div class="footer-brand">
-                <span class="wordmark">Suyash<span class="wordmark-accent">.</span></span>
-                <p>Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a></p>
-            </div>
-
-            <div class="footer-contact">
-                <a href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
-                <div class="footer-social">
-                    <a href="/faq.html">FAQ</a>
-                    <a href="/blog/">Blog</a>
-                    <a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a>
-                    <a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer-bottom">
-            <p>&copy; 2026 Suyash Raj. Designed with conviction.</p>
-        </div>
+  <section class="endband" data-sc-act="flow">
+    <div class="endband__in">
+      <div>
+        <h2 class="display endband__title">Got something worth building?</h2>
+        <p class="endband__line">Thirty minutes, no deck. Tell me what you are trying to automate and I will tell you whether it is worth doing, who should do it, and roughly what it costs.</p>
+      </div>
+      <div class="endband__act">
+        <a class="btn btn--light" href="/qualify.html">Book a call <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="link link--light" href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
+        <a class="trust trust--light" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+      </div>
+    </div>
+    <footer class="foot">
+      <span class="foot__mark">Suyash Raj</span>
+      <ul>
+        <li><a href="/consulting.html">Consulting</a></li>
+        <li><a href="/ai-agents.html">AI Agents</a></li>
+        <li><a href="/n8n-automation.html">n8n Automation</a></li>
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://rajsuyash.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a></li>
+        <li><a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></li>
+      </ul>
+      <span>© 2026 Suyash Raj</span>
     </footer>
-
-    <script src="../script.js"></script>
+  </section>
+</main>
+<script src="../site.js?v=8"></script>
+<script src="../scrollcraft.js?v=8"></script>
+<script>window.SC = ScrollCraft.mount(document.body);</script>
+<script src="blog.js?v=8"></script>
 </body>
 </html>

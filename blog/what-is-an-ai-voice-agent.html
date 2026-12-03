@@ -1,42 +1,27 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Primary SEO Meta Tags -->
-    <title>What Is an AI Voice Agent</title>
-    <meta name="description" content="An AI voice agent runs STT, an LLM, and TTS in a real-time loop. Here's how the three-part pipeline works, from VAD timing to latency budget.">
-    <meta name="keywords" content="ai voice agent, what is ai voice agent, voice agent pipeline, stt llm tts, voice agent latency">
-    <meta name="author" content="Suyash Raj">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://rajsuyash.com/blog/what-is-an-ai-voice-agent.html">
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="article">
-    <meta property="og:url" content="https://rajsuyash.com/blog/what-is-an-ai-voice-agent.html">
-    <meta property="og:title" content="What Is an AI Voice Agent">
-    <meta property="og:description" content="An AI voice agent runs STT, an LLM, and TTS in a real-time loop. Here's how the three-part pipeline works, from VAD timing to latency budget.">
-    <meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
-    <meta property="og:site_name" content="Suyash Raj">
-    <meta property="article:published_time" content="2026-10-01T00:00:00Z">
-    <meta property="article:author" content="Suyash Raj">
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="What Is an AI Voice Agent">
-    <meta name="twitter:description" content="An AI voice agent runs STT, an LLM, and TTS in a real-time loop. Here's how the three-part pipeline works, from VAD timing to latency budget.">
-    <meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <link rel="stylesheet" href="../styles.css?v=20261125a">
-
-    <!-- Article Schema -->
-    <script type="application/ld+json">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What Is an AI Voice Agent</title>
+<meta name="description" content="An AI voice agent runs STT, an LLM, and TTS in a real-time loop. Here's how the three-part pipeline works, from VAD timing to latency budget.">
+<meta name="keywords" content="ai voice agent, what is ai voice agent, voice agent pipeline, stt llm tts, voice agent latency">
+<meta name="author" content="Suyash Raj">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://rajsuyash.com/blog/what-is-an-ai-voice-agent.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajsuyash.com/blog/what-is-an-ai-voice-agent.html">
+<meta property="og:title" content="What Is an AI Voice Agent">
+<meta property="og:description" content="An AI voice agent runs STT, an LLM, and TTS in a real-time loop. Here's how the three-part pipeline works, from VAD timing to latency budget.">
+<meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
+<meta property="og:site_name" content="Suyash Raj">
+<meta property="article:published_time" content="2026-10-01T00:00:00Z">
+<meta property="article:author" content="Suyash Raj">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What Is an AI Voice Agent">
+<meta name="twitter:description" content="An AI voice agent runs STT, an LLM, and TTS in a real-time loop. Here's how the three-part pipeline works, from VAD timing to latency budget.">
+<meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
+<script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "Article",
@@ -62,9 +47,7 @@
         "image": "https://rajsuyash.com/og-image.jpg"
     }
     </script>
-
-    <!-- FAQPage Schema -->
-    <script type="application/ld+json">
+<script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -112,9 +95,7 @@
         ]
     }
     </script>
-
-    <!-- Breadcrumb Schema -->
-    <script type="application/ld+json">
+<script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
@@ -125,338 +106,81 @@
         ]
     }
     </script>
-
-    <style>
-        /* Blog Article Styles */
-        .article-hero {
-            padding: calc(var(--space-xl) + 4rem) var(--gutter) var(--space-lg);
-            text-align: center;
-        }
-
-        .article-hero-content {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .article-meta {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: var(--space-sm);
-            margin-bottom: var(--space-md);
-            flex-wrap: wrap;
-        }
-
-        .article-category {
-            font-size: 0.6875rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--color-paper);
-            background-color: var(--color-accent);
-            padding: 0.25rem 0.625rem;
-        }
-
-        .article-date {
-            font-size: 0.8125rem;
-            color: var(--color-muted);
-        }
-
-        .article-read-time {
-            font-size: 0.8125rem;
-            color: var(--color-muted);
-        }
-
-        .article-title {
-            font-family: var(--font-display);
-            font-size: clamp(2rem, 5vw, 3.5rem);
-            font-weight: 400;
-            line-height: 1.1;
-            margin-bottom: var(--space-sm);
-            color: var(--color-ink);
-        }
-
-        .article-subtitle {
-            font-size: 1.125rem;
-            color: var(--color-ink-soft);
-            line-height: 1.6;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        /* Article Body */
-        .article-body {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 var(--gutter) var(--space-xl);
-        }
-
-        .article-body h2 {
-            font-family: var(--font-display);
-            font-size: clamp(1.5rem, 3vw, 2rem);
-            font-weight: 400;
-            line-height: 1.2;
-            margin-top: var(--space-lg);
-            margin-bottom: var(--space-sm);
-            color: var(--color-ink);
-        }
-
-        .article-body h3 {
-            font-family: var(--font-display);
-            font-size: clamp(1.1rem, 2vw, 1.35rem);
-            font-weight: 400;
-            line-height: 1.3;
-            margin-top: var(--space-md);
-            margin-bottom: var(--space-xs);
-            color: var(--color-ink);
-        }
-
-        .article-body p {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink-soft);
-            margin-bottom: var(--space-sm);
-        }
-
-        .article-body ul,
-        .article-body ol {
-            margin-bottom: var(--space-sm);
-            padding-left: 1.5rem;
-        }
-
-        .article-body li {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink-soft);
-            margin-bottom: 0.5rem;
-        }
-
-        .article-body a {
-            color: var(--color-accent);
-            text-decoration: underline;
-            text-underline-offset: 3px;
-            transition: color var(--duration-fast);
-        }
-
-        .article-body a:hover {
-            color: var(--color-accent-soft);
-        }
-
-        .article-body strong {
-            color: var(--color-ink);
-            font-weight: 600;
-        }
-
-        /* Definition Block */
-        .definition-block {
-            background: var(--color-paper-warm);
-            padding: var(--space-md);
-            margin: var(--space-md) 0;
-            border-left: 3px solid var(--color-accent);
-        }
-
-        .definition-block p {
-            font-size: 1.0625rem;
-            line-height: 1.8;
-            color: var(--color-ink);
-            margin-bottom: 0;
-        }
-
-        /* Comparison Table */
-        .comparison-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: var(--space-md) 0;
-            font-size: 0.9375rem;
-        }
-
-        .comparison-table th,
-        .comparison-table td {
-            padding: 0.75rem 1rem;
-            text-align: left;
-            border-bottom: 1px solid rgba(13, 13, 13, 0.1);
-        }
-
-        .comparison-table th {
-            font-weight: 600;
-            color: var(--color-ink);
-            background: var(--color-paper-warm);
-            font-size: 0.8125rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .comparison-table td {
-            color: var(--color-ink-soft);
-            line-height: 1.5;
-        }
-
-        .comparison-table tbody tr:hover {
-            background: var(--color-paper-warm);
-        }
-
-        /* FAQ Section */
-        .article-faq {
-            margin-top: var(--space-lg);
-        }
-
-        .faq-item {
-            border-bottom: 1px solid rgba(13, 13, 13, 0.1);
-            padding: var(--space-sm) 0;
-        }
-
-        .faq-item h3 {
-            margin-top: 0 !important;
-            color: var(--color-ink);
-        }
-
-        .faq-item p {
-            color: var(--color-ink-soft);
-        }
-
-        /* Author Byline */
-        .article-author {
-            display: flex;
-            align-items: center;
-            gap: var(--space-sm);
-            padding: var(--space-md) 0;
-            margin-top: var(--space-lg);
-            border-top: 1px solid rgba(13, 13, 13, 0.1);
-        }
-
-        .author-avatar {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-
-        .author-info {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .author-name {
-            font-weight: 600;
-            font-size: 1rem;
-            color: var(--color-ink);
-        }
-
-        .author-bio {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-        }
-
-        /* Related Posts */
-        .related-posts {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 var(--gutter) var(--space-lg);
-        }
-
-        .related-posts h2 {
-            font-family: var(--font-display);
-            font-size: 1.5rem;
-            font-weight: 400;
-            margin-bottom: var(--space-md);
-        }
-
-        .related-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: var(--space-sm);
-        }
-
-        .related-card {
-            background: var(--color-paper-warm);
-            padding: var(--space-sm) var(--space-md);
-            display: block;
-            transition: transform var(--duration-fast) var(--ease-out-expo);
-        }
-
-        .related-card:hover {
-            transform: translateY(-2px);
-        }
-
-        .related-card-title {
-            font-family: var(--font-display);
-            font-size: 1.1rem;
-            font-weight: 400;
-            line-height: 1.3;
-            color: var(--color-ink);
-            margin-bottom: 0.25rem;
-        }
-
-        .related-card-excerpt {
-            font-size: 0.875rem;
-            color: var(--color-muted);
-            line-height: 1.5;
-        }
-
-        /* Responsive */
-        @media (max-width: 600px) {
-            .comparison-table {
-                font-size: 0.8125rem;
-            }
-
-            .comparison-table th,
-            .comparison-table td {
-                padding: 0.5rem 0.625rem;
-            }
-
-            .related-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="../scrollcraft.css?v=8">
+<link rel="stylesheet" href="../site.css?v=8">
+<link rel="stylesheet" href="blog.css?v=8">
 </head>
-<body>
-    <!-- Noise Texture Overlay -->
-    <div class="noise-overlay" aria-hidden="true"></div>
+<body class="blog post">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="nav__mark" href="/">Suyash Raj <span class="nav__folio is-on" aria-hidden="true">Writing</span></a>
+    <ul class="nav__links">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <a class="btn btn--sm" href="/qualify.html">Book a call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<div class="menu" id="site-menu" hidden>
+  <nav class="menu__in" aria-label="Site">
+    <ul class="menu__list">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href="/qualify.html">Book a call</a>
+      <a class="trust trust--menu" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+    </div>
+  </nav>
+</div>
+<main id="main">
+  <header class="post-header" data-sc-act="flow">
+    <div class="post-header__in">
+      <p class="post-crumbs"><a href="/blog">Writing</a><span aria-hidden="true">/</span><span>AI Agents</span></p>
+      <h1 class="display post-header__title">What Is an AI Voice Agent</h1>
+      <p class="post-header__dek">How the STT, LLM, and TTS pipeline actually works inside a live phone call, and what that means for builders.</p>
+      <p class="post-byline"><span class="post-byline__name">Suyash Raj</span><span>October 1, 2026</span><span>14 min read</span><span class="post-byline__topic">AI agents</span></p>
+    </div>
+  </header>
 
-    <!-- Navigation -->
-    <header class="site-header">
-        <nav class="nav">
-            <a href="/" class="wordmark">Suyash<span class="wordmark-accent">.</span></a>
-
-            <div class="nav-actions">
-                <a href="/" class="nav-link">Home</a>
-                <a href="/consulting.html" class="nav-link">Consulting</a>
-                <a href="/ai-agents.html" class="nav-link">AI Agents</a>
-                <a href="/n8n-automation.html" class="nav-link">N8N</a>
-                <a href="/blog/" class="nav-link">Blog</a>
-                <a href="/about.html" class="nav-link">About</a>
-                <a href="/qualify.html" class="btn-outline">Let's Talk</a>
-            </div>
-
-            <button class="nav-toggle" aria-label="Menu">
-                <span></span>
-            </button>
-        </nav>
-    </header>
-
-    <!-- Article Hero -->
-    <section class="article-hero">
-        <div class="article-hero-content">
-            <div class="article-meta reveal" style="--delay: 0">
-                <span class="article-category">AI Agents</span>
-                <span class="article-date">October 1, 2026</span>
-                <span class="article-read-time">15 min read</span>
-            </div>
-            <h1 class="article-title reveal" style="--delay: 1">What Is an AI Voice Agent</h1>
-            <p class="article-subtitle reveal" style="--delay: 2">How the STT, LLM, and TTS pipeline actually works inside a live phone call, and what that means for builders.</p>
-        </div>
-    </section>
-
-    <!-- Article Body -->
-    <article class="article-body">
-
-        <p>An AI voice agent is software that handles a live phone call by running three components in a real-time loop: a speech-to-text model converts what the caller says into text, a language model generates a reply, and a text-to-speech model speaks that reply back. The round trip from the last syllable the caller speaks to the first syllable the agent plays back takes 200 to 500 milliseconds on a well-tuned system.</p>
+  <div class="post-layout" data-sc-act="flow">
+    <nav class="post-toc" aria-label="On this page">
+      <details class="post-toc__details" id="toc" open>
+        <summary class="post-toc__summary">On this page</summary>
+        <ol class="post-toc__list">
+            <li><a href="#the-three-component-pipeline">The three-component pipeline</a></li>
+            <li><a href="#how-it-differs-from-ivr-chatbots-and-human-agents">How it differs from IVR, chatbots, and human agents</a></li>
+            <li><a href="#conversational-state-how-the-agent-tracks-what-was-said">Conversational state: how the agent tracks what was said</a></li>
+            <li><a href="#the-latency-budget">The latency budget</a></li>
+            <li><a href="#when-a-voice-agent-works-and-when-it-doesn-t">When a voice agent works and when it doesn't</a></li>
+            <li><a href="#build-it-or-deploy-one">Build it or deploy one</a></li>
+            <li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li>
+            <li><a href="#ready-to-get-started">Ready to Get Started?</a></li>
+        </ol>
+      </details>
+    </nav>
+    <article class="post-body" id="article">
+<p>An AI voice agent is software that handles a live phone call by running three components in a real-time loop: a speech-to-text model converts what the caller says into text, a language model generates a reply, and a text-to-speech model speaks that reply back. The round trip from the last syllable the caller speaks to the first syllable the agent plays back takes 200 to 500 milliseconds on a well-tuned system.</p>
 
         <p>That's the answer. The rest of this post explains what's inside each step and why it matters when you're building one.</p>
 
@@ -466,7 +190,7 @@
 
         <p>I've since built voice agents for a jeweller, an SAP order-entry workflow, and several inbound call flows. Each one taught me something different about where the pipeline breaks under load. I'll cover what I've learned in each section below.</p>
 
-        <h2>The three-component pipeline</h2>
+        <h2 id="the-three-component-pipeline">The three-component pipeline</h2>
 
         <p>Every AI voice agent runs the same three-part loop, regardless of which platform you use. Here's what happens on each turn of the conversation:</p>
 
@@ -506,11 +230,11 @@
 
         <p>One TTS consideration I underestimated early: punctuation matters a lot to phrasing. The LLM generates text without speaker intent; the TTS model interprets commas and periods to determine pauses and stress. A sentence that looks fine in text can sound flat or oddly paced when spoken. I now run every response template through the TTS before deployment and adjust punctuation where the audio sounds wrong.</p>
 
-        <h2>How it differs from IVR, chatbots, and human agents</h2>
+        <h2 id="how-it-differs-from-ivr-chatbots-and-human-agents">How it differs from IVR, chatbots, and human agents</h2>
 
         <p>These four technologies serve similar ends but work very differently. Here's what actually separates them:</p>
 
-        <table class="comparison-table">
+        <div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
             <thead>
                 <tr>
                     <th>Dimension</th>
@@ -522,55 +246,55 @@
             </thead>
             <tbody>
                 <tr>
-                    <td><strong>Input handling</strong></td>
-                    <td>Key presses, fixed words</td>
-                    <td>Typed natural language</td>
-                    <td>Spoken natural language</td>
-                    <td>Spoken natural language</td>
+                    <td data-label="Dimension"><strong>Input handling</strong></td>
+                    <td data-label="IVR">Key presses, fixed words</td>
+                    <td data-label="Text chatbot">Typed natural language</td>
+                    <td data-label="AI voice agent">Spoken natural language</td>
+                    <td data-label="Human agent">Spoken natural language</td>
                 </tr>
                 <tr>
-                    <td><strong>Response logic</strong></td>
-                    <td>Decision tree</td>
-                    <td>LLM or scripted</td>
-                    <td>LLM with tools</td>
-                    <td>Human judgment</td>
+                    <td data-label="Dimension"><strong>Response logic</strong></td>
+                    <td data-label="IVR">Decision tree</td>
+                    <td data-label="Text chatbot">LLM or scripted</td>
+                    <td data-label="AI voice agent">LLM with tools</td>
+                    <td data-label="Human agent">Human judgment</td>
                 </tr>
                 <tr>
-                    <td><strong>Latency tolerance</strong></td>
-                    <td>Any (deterministic)</td>
-                    <td>Seconds acceptable</td>
-                    <td>200-500ms required</td>
-                    <td>Natural pauses</td>
+                    <td data-label="Dimension"><strong>Latency tolerance</strong></td>
+                    <td data-label="IVR">Any (deterministic)</td>
+                    <td data-label="Text chatbot">Seconds acceptable</td>
+                    <td data-label="AI voice agent">200-500ms required</td>
+                    <td data-label="Human agent">Natural pauses</td>
                 </tr>
                 <tr>
-                    <td><strong>Cost per call</strong></td>
-                    <td>Near zero</td>
-                    <td>Near zero</td>
-                    <td>$0.05-0.20 per minute</td>
-                    <td>$1.50-4.00 per minute</td>
+                    <td data-label="Dimension"><strong>Cost per call</strong></td>
+                    <td data-label="IVR">Near zero</td>
+                    <td data-label="Text chatbot">Near zero</td>
+                    <td data-label="AI voice agent">$0.05-0.20 per minute</td>
+                    <td data-label="Human agent">$1.50-4.00 per minute</td>
                 </tr>
                 <tr>
-                    <td><strong>Handles open-ended input</strong></td>
-                    <td>No</td>
-                    <td>Yes</td>
-                    <td>Yes</td>
-                    <td>Yes</td>
+                    <td data-label="Dimension"><strong>Handles open-ended input</strong></td>
+                    <td data-label="IVR">No</td>
+                    <td data-label="Text chatbot">Yes</td>
+                    <td data-label="AI voice agent">Yes</td>
+                    <td data-label="Human agent">Yes</td>
                 </tr>
                 <tr>
-                    <td><strong>Operates after hours</strong></td>
-                    <td>Yes</td>
-                    <td>Yes</td>
-                    <td>Yes</td>
-                    <td>Expensive or not at all</td>
+                    <td data-label="Dimension"><strong>Operates after hours</strong></td>
+                    <td data-label="IVR">Yes</td>
+                    <td data-label="Text chatbot">Yes</td>
+                    <td data-label="AI voice agent">Yes</td>
+                    <td data-label="Human agent">Expensive or not at all</td>
                 </tr>
             </tbody>
-        </table>
+        </table></div>
 
         <p>The IVR comparison is the most common question I get from business owners considering a voice agent. IVRs are cheap, reliable, and widely deployed. Their problem is caller drop-off: when the caller says something outside the expected script, the IVR falls through to a "I didn't understand that, please try again" prompt. Callers tolerate one of those. Two or three and they hang up or start pressing zero for a human. A voice agent handles varied phrasing without requiring the caller to learn the menu.</p>
 
         <p>The text chatbot comparison matters because I've seen people try to port a text chatbot to voice by adding a microphone and a speaker. It doesn't work. A 3-second response time on a text chatbot is unremarkable; people read at different speeds and they're doing other things. A 3-second silence on a phone call reads as a dropped connection. The real-time constraint changes every design decision: the system prompt, the response length, the tool call architecture, the filler phrase strategy. I've learned this the hard way on builds that started as chatbot ports and had to be substantially rearchitected.</p>
 
-        <h2>Conversational state: how the agent tracks what was said</h2>
+        <h2 id="conversational-state-how-the-agent-tracks-what-was-said">Conversational state: how the agent tracks what was said</h2>
 
         <p>The LLM receives three things on each turn: the system prompt, the conversation history, and the latest user transcript. The history is the full conversation so far, formatted as alternating user and assistant turns.</p>
 
@@ -580,7 +304,7 @@
 
         <p><strong>Track state separately.</strong> I maintain a state object and update it with each turn. The object might look like this for a table booking flow:</p>
 
-        <pre style="background: var(--color-paper-warm); padding: 1rem; overflow-x: auto; font-size: 0.875rem; line-height: 1.6; margin: var(--space-sm) 0;"><code>{
+        <pre class="code"><code>{
   "name": null,
   "party_size": null,
   "date": null,
@@ -595,11 +319,11 @@
 
         <p>The state object also makes human escalation cleaner. When the agent reaches a situation it can't handle (a request outside its scope, a distressed caller, a complex complaint), it transfers the call to a human agent and passes the state object so the human starts with full context rather than asking the caller to repeat everything.</p>
 
-        <h2>The latency budget</h2>
+        <h2 id="the-latency-budget">The latency budget</h2>
 
         <p>Total round-trip time from end-of-speech to first audio syllable is the number I track on every build. Here's where each millisecond goes on a typical configuration:</p>
 
-        <table class="comparison-table">
+        <div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
             <thead>
                 <tr>
                     <th>Step</th>
@@ -609,32 +333,32 @@
             </thead>
             <tbody>
                 <tr>
-                    <td><strong>VAD timeout</strong></td>
-                    <td>200-500ms</td>
-                    <td>Configured threshold; trade-off between responsiveness and false triggers</td>
+                    <td data-label="Step"><strong>VAD timeout</strong></td>
+                    <td data-label="Typical range">200-500ms</td>
+                    <td data-label="What drives variance">Configured threshold; trade-off between responsiveness and false triggers</td>
                 </tr>
                 <tr>
-                    <td><strong>STT inference</strong></td>
-                    <td>50-200ms</td>
-                    <td>Streaming vs batch, model size, audio length</td>
+                    <td data-label="Step"><strong>STT inference</strong></td>
+                    <td data-label="Typical range">50-200ms</td>
+                    <td data-label="What drives variance">Streaming vs batch, model size, audio length</td>
                 </tr>
                 <tr>
-                    <td><strong>LLM time-to-first-token</strong></td>
-                    <td>80-400ms</td>
-                    <td>Provider, system prompt length, time of day / load</td>
+                    <td data-label="Step"><strong>LLM time-to-first-token</strong></td>
+                    <td data-label="Typical range">80-400ms</td>
+                    <td data-label="What drives variance">Provider, system prompt length, time of day / load</td>
                 </tr>
                 <tr>
-                    <td><strong>TTS time-to-first-byte</strong></td>
-                    <td>25-100ms</td>
-                    <td>Provider, sentence length; most providers now under 80ms</td>
+                    <td data-label="Step"><strong>TTS time-to-first-byte</strong></td>
+                    <td data-label="Typical range">25-100ms</td>
+                    <td data-label="What drives variance">Provider, sentence length; most providers now under 80ms</td>
                 </tr>
                 <tr>
-                    <td><strong>Network (telephony)</strong></td>
-                    <td>20-80ms</td>
-                    <td>Provider, region; usually small compared to model inference</td>
+                    <td data-label="Step"><strong>Network (telephony)</strong></td>
+                    <td data-label="Typical range">20-80ms</td>
+                    <td data-label="What drives variance">Provider, region; usually small compared to model inference</td>
                 </tr>
             </tbody>
-        </table>
+        </table></div>
 
         <p>A conservative configuration hits 900ms to 1.2 seconds total. A well-tuned one hits 350 to 450ms. At 350ms, the agent feels like a fast human. At 1.2 seconds, it feels like a noticeable pause that some callers interpret as network trouble.</p>
 
@@ -644,7 +368,7 @@
 
         <p>A dev.to guide published on 28 September 2026 covers building sub-400ms voice agents for enterprise telephony in detail, with specific VAD tuning, streaming STT configuration, and turn-level budget breakdown. I'd point any builder targeting sub-400ms at that guide alongside my benchmark.</p>
 
-        <h2>When a voice agent works and when it doesn't</h2>
+        <h2 id="when-a-voice-agent-works-and-when-it-doesn-t">When a voice agent works and when it doesn't</h2>
 
         <p>I've built enough of these to have a view on where they succeed reliably and where they struggle.</p>
 
@@ -667,7 +391,7 @@
 
         <p>One misconception I hear often: that a voice agent needs to handle every call to be worthwhile. It doesn't. An agent that handles 60% of inbound calls and transfers the remaining 40% to a human with a state summary can halve the time a human agent spends on routine calls while handling after-hours volume on its own. The right framing is: what share of calls is this agent well-suited for, and what does that translate to in time saved?</p>
 
-        <h2>Build it or deploy one</h2>
+        <h2 id="build-it-or-deploy-one">Build it or deploy one</h2>
 
         <p>This post is about what a voice agent is, not which product to buy. But the "build or buy" question comes up in every conversation I have about this, so I'll give my short answer: if you want to understand how voice agents work and build one yourself, the managed platforms (Vapi, Retell, Bland.ai) handle the pipeline orchestration and let you focus on the system prompt, tools, and conversation design. If you want to deploy a voice agent for your business without the build project, there are products built on top of this infrastructure that are ready to configure rather than code.</p>
 
@@ -679,7 +403,7 @@
 
         <!-- FAQ Section -->
         <div class="article-faq">
-            <h2>Frequently Asked Questions</h2>
+            <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
 
             <div class="faq-item">
                 <h3>What does an AI voice agent actually do on a phone call?</h3>
@@ -708,82 +432,66 @@
         </div>
 
         <!-- CTA in article -->
-        <h2>Ready to Get Started?</h2>
+        <h2 id="ready-to-get-started">Ready to Get Started?</h2>
         <p>Book a free 30-minute discovery call. I'll look at your current call volume and show you exactly what a voice agent can handle versus what needs a human.</p>
         <p><a href="/qualify.html" class="btn-primary" style="display: inline-block; margin-top: var(--space-xs);">Book a Free Discovery Call</a></p>
 
-        <!-- Author Byline -->
-        <div class="article-author">
-            <img src="/avatar.png" alt="Suyash Raj" class="author-avatar" width="56" height="56">
-            <div class="author-info">
-                <span class="author-name"><a href="/about.html">Suyash Raj</a></span>
-                <span class="author-bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</span>
-            </div>
+      <aside class="post-author" aria-label="About the author">
+        <div class="post-author__mark" aria-hidden="true"><svg viewBox="0 0 96 80"><rect x="10" y="37" width="2.4" height="6" rx="1.2"/><rect x="15" y="29" width="2.4" height="22" rx="1.2"/><rect x="20" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="25" y="33.5" width="2.4" height="13" rx="1.2"/><rect x="30" y="29.5" width="2.4" height="21" rx="1.2"/><rect x="35" y="28" width="2.4" height="24" rx="1.2"/><rect x="40" y="34" width="2.4" height="12" rx="1.2"/><rect x="45" y="37" width="2.4" height="6" rx="1.2"/><rect x="50" y="33" width="2.4" height="14" rx="1.2"/><rect x="55" y="30.5" width="2.4" height="19" rx="1.2"/><rect x="60" y="36" width="2.4" height="8" rx="1.2"/><rect x="65" y="26" width="2.4" height="28" rx="1.2"/><rect x="70" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="75" y="34.5" width="2.4" height="11" rx="1.2"/><rect x="80" y="32" width="2.4" height="16" rx="1.2"/><path d="M84 40h6"/></svg></div>
+        <div class="post-author__text">
+          <p class="post-author__name"><a href="/about.html">Suyash Raj</a></p>
+          <p class="post-author__bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</p>
+          <p class="post-author__trust"><a class="trust" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a></p>
         </div>
-
+      </aside>
     </article>
+  </div>
 
-    <!-- Related Posts -->
-    <section class="related-posts">
-        <h2>Related Posts</h2>
-        <div class="related-grid">
-            <a href="/blog/voice-agent-latency-benchmark.html" class="related-card">
-                <h3 class="related-card-title">Voice Agent Latency Benchmark: Vendors and Languages</h3>
-                <p class="related-card-excerpt">Measured STT, LLM, and TTS latency across major providers in English, French, and Hindi.</p>
-            </a>
-            <a href="/blog/ai-agent-evals-builders.html" class="related-card">
-                <h3 class="related-card-title">AI Agent Evals for Builders</h3>
-                <p class="related-card-excerpt">What to measure before a voice agent ships. Covers turn accuracy, tool call reliability, and realistic audio testing.</p>
-            </a>
-            <a href="/blog/building-le-marquier-french-voice-agent.html" class="related-card">
-                <h3 class="related-card-title">Building Le Marquier's French Voice Agent</h3>
-                <p class="related-card-excerpt">Five lessons from building a bilingual restaurant booking agent from scratch, covering prompt design and VAD tuning.</p>
-            </a>
-        </div>
-    </section>
+  <section class="post-related" aria-labelledby="related-h" data-sc-act="flow">
+    <div class="post-related__in">
+      <h2 class="display post-related__h" id="related-h">Related posts</h2>
+      <div class="post-related__grid">
+        <a class="post-related__card" href="/blog/voice-agent-latency-benchmark.html"><span class="post-related__title">Voice Agent Latency Benchmark: Vendors and Languages</span><span class="post-related__dek">Measured STT, LLM, and TTS latency across major providers in English, French, and Hindi.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/ai-agent-evals-builders.html"><span class="post-related__title">AI Agent Evals for Builders</span><span class="post-related__dek">What to measure before a voice agent ships. Covers turn accuracy, tool call reliability, and realistic audio testing.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/building-le-marquier-french-voice-agent.html"><span class="post-related__title">Building Le Marquier's French Voice Agent</span><span class="post-related__dek">Five lessons from building a bilingual restaurant booking agent from scratch, covering prompt design and VAD tuning.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      </div>
+    </div>
+  </section>
 
-    <!-- CTA Section -->
-    <section id="book" class="section-cta">
-        <div class="cta-content">
-            <h2 class="cta-headline reveal">
-                <span class="line">Ready to</span>
-                <span class="line">automate?</span>
-            </h2>
-            <p class="cta-description reveal" style="--delay: 1">
-                Book a free 30-minute discovery call. I'll identify your biggest time drains
-                and show you exactly what AI automation can do for your business.
-            </p>
-            <div class="cta-actions reveal" style="--delay: 2">
-                <a href="/qualify.html" class="btn-primary btn-large">Book Your Call</a>
-            </div>
-            <p class="cta-note reveal" style="--delay: 3">Free. No obligation. No pressure.</p>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="site-footer">
-        <div class="footer-content">
-            <div class="footer-brand">
-                <span class="wordmark">Suyash<span class="wordmark-accent">.</span></span>
-                <p>Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a></p>
-            </div>
-
-            <div class="footer-contact">
-                <a href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
-                <div class="footer-social">
-                    <a href="/faq.html">FAQ</a>
-                    <a href="/blog/">Blog</a>
-                    <a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a>
-                    <a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer-bottom">
-            <p>&copy; 2026 Suyash Raj. Designed with conviction.</p>
-        </div>
+  <section class="endband" data-sc-act="flow">
+    <div class="endband__in">
+      <div>
+        <h2 class="display endband__title">Got something worth building?</h2>
+        <p class="endband__line">Thirty minutes, no deck. Tell me what you are trying to automate and I will tell you whether it is worth doing, who should do it, and roughly what it costs.</p>
+      </div>
+      <div class="endband__act">
+        <a class="btn btn--light" href="/qualify.html">Book a call <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="link link--light" href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
+        <a class="trust trust--light" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+      </div>
+    </div>
+    <footer class="foot">
+      <span class="foot__mark">Suyash Raj</span>
+      <ul>
+        <li><a href="/consulting.html">Consulting</a></li>
+        <li><a href="/ai-agents.html">AI Agents</a></li>
+        <li><a href="/n8n-automation.html">n8n Automation</a></li>
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://rajsuyash.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a></li>
+        <li><a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></li>
+      </ul>
+      <span>© 2026 Suyash Raj</span>
     </footer>
-
-    <script src="../script.js"></script>
+  </section>
+</main>
+<script src="../site.js?v=8"></script>
+<script src="../scrollcraft.js?v=8"></script>
+<script>window.SC = ScrollCraft.mount(document.body);</script>
+<script src="blog.js?v=8"></script>
 </body>
 </html>
