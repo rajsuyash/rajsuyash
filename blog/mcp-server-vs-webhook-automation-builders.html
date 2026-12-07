@@ -377,7 +377,7 @@ or pin 'mcp&lt;2' to keep running v1 code.</code></pre>
 
         <p>The <a href="https://modelcontextprotocol.io/docs/concepts/tools" target="_blank" rel="noopener">MCP tools specification</a> (read 20 September 2026) is explicit that this is the design intent: tools are model controlled, meaning the model can discover and invoke them based on its understanding of the conversation. It also specifies a <code>listChanged</code> capability so a server can notify a connected client that its tool set has changed, which is the version of hot reload I would previously have faked with a config file.</p>
 
-        <p>One line in the same spec page is worth pinning above your desk, because it is a product decision and not a technical one: for trust and safety, there should always be a human in the loop with the ability to deny tool invocations. Discovery makes tools easy to add. It does not make them safe to add.</p>
+        <p>One line in the same spec page is worth pinning above your desk, because it is a product decision and not a technical one: for trust and safety, there should always be a human in the loop with the ability to deny tool invocations. Discovery makes tools easy to add. It does not make them safe to add, and <a href="/blog/cve-2025-54136-mcpoison-tool-trust.html">CVE-2025-54136 showed what happens when approval is tied to a tool's name</a>.</p>
 
         <h2 id="calling-the-tools">Calling the tools</h2>
 
