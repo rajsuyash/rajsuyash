@@ -3,31 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Self-Host n8n with Docker: Complete Setup Guide</title>
-<meta name="description" content="Run n8n on your own server with Docker Compose. Install, env vars, HTTPS with Nginx, backups and updates, verified against n8n's current docs.">
-<meta name="keywords" content="self host n8n, n8n docker, n8n docker compose, n8n self hosted, n8n vps setup, best AI automation agency for small businesses">
+<title>Self-Host n8n with Docker Compose: Setup, HTTPS, Backups</title>
+<meta name="description" content="Self-host n8n 3.x with Docker Compose, tested on 3.5.4: pinned image, Nginx HTTPS, SQLite or Postgres, restore-tested backups and a 2.x to 3.x upgrade.">
+<meta name="keywords" content="self host n8n, n8n docker, n8n docker compose, n8n self hosted, n8n vps setup, n8n postgres docker">
 <meta name="author" content="Suyash Raj">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://rajsuyash.com/blog/n8n-self-host-docker.html">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajsuyash.com/blog/n8n-self-host-docker.html">
-<meta property="og:title" content="Self-Host n8n with Docker: Complete Setup Guide">
-<meta property="og:description" content="Run n8n on your own server with Docker Compose. Install, env vars, HTTPS with Nginx, backups and the update procedure.">
+<meta property="og:title" content="Self-Host n8n with Docker Compose: Setup, HTTPS, Backups">
+<meta property="og:description" content="Self-host n8n 3.x with Docker Compose, tested on 3.5.4: pinned image, Nginx HTTPS, SQLite or Postgres, restore-tested backups and a 2.x to 3.x upgrade.">
 <meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
 <meta property="og:site_name" content="Suyash Raj">
 <meta property="article:published_time" content="2026-04-23">
-<meta property="article:modified_time" content="2026-09-17">
+<meta property="article:modified_time" content="2026-12-08">
 <meta property="article:author" content="Suyash Raj">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Self-Host n8n with Docker: Complete Setup Guide">
-<meta name="twitter:description" content="Run n8n on your own server with Docker Compose. Install, env vars, HTTPS with Nginx, backups and the update procedure.">
+<meta name="twitter:title" content="Self-Host n8n with Docker Compose: Setup, HTTPS, Backups">
+<meta name="twitter:description" content="Self-host n8n 3.x with Docker Compose, tested on 3.5.4: pinned image, Nginx HTTPS, SQLite or Postgres, restore-tested backups and a 2.x to 3.x upgrade.">
 <meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
 <script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "Article",
-            "headline": "Self-Host n8n with Docker: Complete Setup Guide",
-            "description": "Run n8n on your own server with Docker Compose. Install, env vars, HTTPS with Nginx, backups and updates, verified against n8n's current docs.",
+            "headline": "Self-Host n8n with Docker Compose: Setup, HTTPS, Backups",
+            "description": "Self-host n8n 3.x with Docker Compose, tested on 3.5.4: pinned image, Nginx HTTPS, SQLite or Postgres, restore-tested backups and a 2.x to 3.x upgrade.",
             "author": {
                 "@type": "Person",
                 "@id": "https://rajsuyash.com/about.html#person",
@@ -40,7 +40,7 @@
                 "name": "Suyash Raj"
             },
             "datePublished": "2026-04-23",
-            "dateModified": "2026-09-17",
+            "dateModified": "2026-12-08",
             "mainEntityOfPage": {
                 "@type": "WebPage",
                 "@id": "https://rajsuyash.com/blog/n8n-self-host-docker.html"
@@ -55,42 +55,50 @@
             "mainEntity": [
                 {
                     "@type": "Question",
-                    "name": "How much does it cost to self-host N8N?",
+                    "name": "How much does it cost to self-host n8n?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "Self-hosting n8n on a VPS costs between $5 and $20 per month depending on the provider. A 2 vCPU, 4 GB RAM server from DigitalOcean, Hetzner or Linode meets n8n's documented minimum. Compare that to n8n Cloud, which starts at EUR 20 per month for 2,500 executions and EUR 50 for 10,000."
+                        "text": "The software is free in the Community Edition; you pay for the server and your time. For comparison, n8n Cloud lists Starter at €20 a month billed annually for 2.5K executions and Pro at €50 a month billed annually for 10K executions (n8n pricing page, read 8 December 2026). I did not price VPS providers, so check a 2 vCPU / 4 GB plan with yours."
                     }
                 },
                 {
                     "@type": "Question",
-                    "name": "What is the minimum server spec for N8N?",
+                    "name": "What is the minimum server spec for n8n?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "n8n's own Docker Compose guide asks for at least 2 vCPUs and 4 GB of RAM. Smaller boxes will boot n8n, but n8n does not publish a supported figure below that, so treat 2 vCPU / 4 GB as the floor for anything you depend on. Storage tracks execution-history retention; 20 GB SSD is a safe start."
+                        "text": "n8n's Docker Compose guide asks for at least 2 vCPUs and 4 GB of RAM, though that guide includes the n8n Assistant sandbox stack. One idle n8n 3.5.4 container with SQLite used 422 MiB in my test. I would still start at 2 vCPU / 4 GB, because executions and a database add load."
                     }
                 },
                 {
                     "@type": "Question",
-                    "name": "Is self-hosted N8N secure?",
+                    "name": "Is self-hosted n8n secure?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "Self-hosted n8n is secure when configured correctly. Use HTTPS with a valid certificate, create the owner account through n8n's built-in user management (basic auth was removed in n8n 1.0 and is no longer an option), restrict the firewall to ports 22, 80 and 443, and bind the n8n port to localhost so only the reverse proxy reaches it. Update the pinned image regularly."
+                        "text": "It can be, if you configure it. Put HTTPS in front, create the owner account through n8n's user management (basic auth was removed in n8n 1.0), bind the n8n port to localhost so only the reverse proxy reaches it, set N8N_PROXY_HOPS behind a proxy, restrict the firewall, protect backups because they contain the encryption key, and update the pinned image regularly. n8n 3.0 also enforces a Content Security Policy by default."
                     }
                 },
                 {
                     "@type": "Question",
-                    "name": "Can I migrate from N8N Cloud to self-hosted?",
+                    "name": "Can I run n8n without Docker?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "Yes. Export your workflows from N8N Cloud using the menu in each workflow (Download as JSON) or the API. Import them into your self-hosted instance via Settings > Import Workflows. Credentials need to be re-entered manually since they are not exported for security reasons."
+                        "text": "Not from n8n 3.0. n8n's 3.0 breaking-changes page says self-hosted n8n requires a Docker-based deployment and that npm and npx installs are no longer supported. You can still install 2.x with npm."
                     }
                 },
                 {
                     "@type": "Question",
-                    "name": "How do I update N8N when self-hosting with Docker?",
+                    "name": "Should I use n8n's one-line installer or this Compose file?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "Bump N8N_VERSION in your .env, then run docker compose pull && docker compose up -d. The container is recreated, with a few seconds of downtime. Back up the n8n_data volume before crossing a major version."
+                        "text": "The installer (curl -fsSL https://get.n8n.io | sh) is the path n8n documents first. According to those docs it also starts n8n Assistant sandbox services, one of which runs privileged with Docker-in-Docker, and n8n says to run it on a dedicated machine. I did not run it. The single-container file here is what I tested, and it has no privileged container."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "How do I update n8n when self-hosting with Docker?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Back up the volume, change N8N_VERSION in .env, then run docker compose pull and docker compose up -d. In my test, 2.50.8 to 3.5.4 kept the workflow, credential and owner login, and the instance was ready 12 seconds after up -d. Read the 3.0 breaking-changes page before crossing from 2.x."
                     }
                 }
             ]
@@ -116,7 +124,7 @@
                 {
                     "@type": "ListItem",
                     "position": 3,
-                    "name": "How to Self-Host N8N with Docker",
+                    "name": "Self-Host n8n with Docker Compose",
                     "item": "https://rajsuyash.com/blog/n8n-self-host-docker.html"
                 }
             ]
@@ -173,9 +181,9 @@
   <header class="post-header" data-sc-act="flow">
     <div class="post-header__in">
       <p class="post-crumbs"><a href="/blog">Writing</a><span aria-hidden="true">/</span><span>N8N Automation</span></p>
-      <h1 class="display post-header__title">How to Self-Host n8n with Docker: Complete Setup Guide</h1>
-      <p class="post-header__dek">Run n8n on your own server, keep your data private, and pay a server bill instead of a per-execution one. Docker Compose, persistent storage, HTTPS and production hardening.</p>
-      <p class="post-byline"><span class="post-byline__name">Suyash Raj</span><span>April 23, 2026</span><span>9 min read</span><span class="post-byline__topic">n8n</span></p>
+      <h1 class="display post-header__title">How to Self-Host n8n with Docker Compose: Tested on n8n 3.5.4</h1>
+      <p class="post-header__dek">Run n8n on your own server with one pinned container, HTTPS, restore-tested backups and an upgrade path. I ran every Compose, Nginx and backup step in this guide on n8n 3.5.4 and list what I could not test.</p>
+      <p class="post-byline"><span class="post-byline__name">Suyash Raj</span><span>April 23, 2026</span><span>15 min read</span><span class="post-byline__topic">n8n</span></p>
     </div>
   </header>
 
@@ -184,242 +192,165 @@
       <details class="post-toc__details" id="toc" open>
         <summary class="post-toc__summary">On this page</summary>
         <ol class="post-toc__list">
-            <li><a href="#why-self-host-n8n">Why Self-Host N8N?</a></li>
+            <li><a href="#why-self-host-n8n">Why Self-Host n8n?</a></li>
             <li><a href="#what-you-need-before-you-start">What You Need Before You Start</a></li>
             <li><a href="#self-hosted-vs-cloud-cost-and-feature-comparison">Self-Hosted vs Cloud: Cost and Feature Comparison</a></li>
             <li><a href="#step-1-install-docker-and-docker-compose">Step 1: Install Docker and Docker Compose</a></li>
-            <li><a href="#step-2-create-the-n8n-directory-and-docker-compose-file">Step 2: Create the N8N Directory and Docker Compose File</a></li>
+            <li><a href="#step-2-create-the-n8n-directory-and-docker-compose-file">Step 2: Create the n8n Directory and Docker Compose File</a></li>
             <li><a href="#step-3-configure-environment-variables">Step 3: Configure Environment Variables</a></li>
             <li><a href="#step-4-set-up-nginx-as-a-reverse-proxy-with-https">Step 4: Set Up Nginx as a Reverse Proxy with HTTPS</a></li>
-            <li><a href="#step-5-start-n8n">Step 5: Start N8N</a></li>
+            <li><a href="#step-5-start-n8n">Step 5: Start n8n</a></li>
             <li><a href="#step-6-configure-timezone-and-email-optional-but-recommended">Step 6: Configure Timezone and Email (Optional but Recommended)</a></li>
             <li><a href="#step-7-set-up-backups">Step 7: Set Up Backups</a></li>
-            <li><a href="#step-8-update-n8n">Step 8: Update N8N</a></li>
+            <li><a href="#step-8-update-n8n">Step 8: Update n8n</a></li>
+            <li><a href="#optional-use-postgres-instead-of-sqlite">Optional: Use Postgres Instead of SQLite</a></li>
             <li><a href="#common-self-hosting-issues-and-fixes">Common Self-Hosting Issues and Fixes</a></li>
-            <li><a href="#connecting-your-self-hosted-n8n-to-business-systems">Connecting Your Self-Hosted N8N to Business Systems</a></li>
-            <li><a href="#when-to-use-n8n-cloud-instead">When to Use N8N Cloud Instead</a></li>
+            <li><a href="#connecting-your-self-hosted-n8n-to-business-systems">Connecting Your Self-Hosted n8n to Business Systems</a></li>
+            <li><a href="#when-to-use-n8n-cloud-instead">When to Use n8n Cloud Instead</a></li>
             <li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li>
             <li><a href="#ready-to-get-started">Ready to Get Started?</a></li>
         </ol>
       </details>
     </nav>
     <article class="post-body" id="article">
-<p><a href="/blog/openclaw-vs-hermes-agent.html" title="OpenClaw and Hermes Agent also run self-hosted on your own server">Self-hosting n8n means running the open-source Community Edition in a Docker container on your own Linux server</a>: no execution limits, no per-workflow fee, and you maintain it. A working setup is four pieces. A Docker Compose file defining the n8n container. A named volume so workflows and credentials survive restarts. An <code>N8N_ENCRYPTION_KEY</code> that must never change. Nginx in front terminating HTTPS. Budget 25 to 40 minutes on a fresh Ubuntu server. n8n also publishes a one-line installer if you would rather not write the files yourself.</p>
-
-        <div class="definition-block"><p><strong>Updated September 2026:</strong> re-verified against n8n's current self-hosting docs. The important correction: <code>N8N_BASIC_AUTH_ACTIVE</code> and its companions no longer exist, because n8n 1.0 replaced basic auth with built-in user management. The old Compose file in this guide would have started an instance with no login at all. The file also drops the obsolete <code>version:</code> key, pins an image tag instead of tracking <code>:latest</code>, and binds the port to localhost.</p></div>
-
-        <p>No Docker experience required, just basic comfort with a command line.</p>
-
-        <div class="definition-block">
-            <p><strong>What we cover:</strong> Docker install, the Compose file, environment variables, volumes, HTTPS via Nginx, backups, updates.</p>
-        </div>
-
-        <h2 id="why-self-host-n8n">Why Self-Host N8N?</h2>
-
-        <p>n8n Cloud charges by execution and caps you monthly. Self-hosted, you run as many executions as the server can handle, with no per-execution fee.</p>
-
-        <p>Three situations where self-hosting wins:</p>
-
+        <p>To self-host n8n with Docker, run a pinned <code>n8nio/n8n</code> image with Docker Compose, keep <code>/home/node/.n8n</code> in a named volume, set <code>N8N_ENCRYPTION_KEY</code> yourself, and put Nginx with HTTPS in front. I ran this on n8n 3.5.4 in December 2026 and had to correct four things that older guides, including the first version of this one, get wrong.</p>
+        <div class="definition-block"><p><strong>Updated December 2026.</strong> n8n 3.0 is the stable line from 3.4.1 (26 November 2026, per n8n's <a href="https://docs.n8n.io/changelog/v30-breaking-changes">3.0 breaking-changes page</a>) and it only supports Docker-based installs: <code>npm</code> and <code>npx n8n</code> installs are gone. n8n's own docs now lead with a one-line installer, <code>curl -fsSL https://get.n8n.io | sh</code>, which also starts a sandbox stack for n8n Assistant. I did not run that installer. This guide uses a single-container Compose file instead, because that is what I tested.</p></div>
+        <div class="definition-block"><p><strong>What I tested.</strong> On 8 December 2026 I ran n8n 3.5.4 (the current stable release), Docker 29.6.2 and Compose v5.3.1 on a Linux VPS I already operate, with throwaway data. The domain was a placeholder (<code>n8n.example.test</code>) and Nginx ran as a container, so I did not test Certbot, public DNS or the apt install of Docker. Where a step comes from documentation rather than my run, I say so.</p></div>
+        <p>Self-hosting means running the free Community Edition in a Docker container on your own Linux server: you pay a server bill instead of a per-execution one, and you do the maintenance. A working setup is four pieces. A Compose file defining the n8n container. A named volume so workflows and credentials survive restarts. An <code>N8N_ENCRYPTION_KEY</code> that must never change. Nginx in front terminating HTTPS. The container side took under a minute in my run (12 seconds from <code>docker compose up -d</code> to a ready editor, with the image already pulled). DNS, Nginx and the certificate are what take the time.</p>
+        <p>No Docker experience required, just basic comfort with a command line. If you are new to n8n itself, start with <a href="/blog/build-first-n8n-workflow.html">building your first n8n workflow</a>.</p>
+        <h2 id="why-self-host-n8n">Why Self-Host n8n?</h2>
+        <p>n8n Cloud meters executions. Self-hosted, you run what the server can handle. Three situations where self-hosting is worth the upkeep:</p>
         <ul>
-            <li><strong>Data compliance:</strong> workflows handling personal, financial or HR data keep their execution logs on your infrastructure.</li>
-            <li><strong>High volume:</strong> 10,000 executions a month is &euro;50 on n8n Cloud Pro and a $10 VPS self-hosted.</li>
-            <li><strong>Custom nodes:</strong> community nodes and custom integrations install freely on a self-hosted instance.</li>
+            <li><strong>Data location:</strong> workflow data and execution logs stay on a server and in a region you choose.</li>
+            <li><strong>Cost at volume:</strong> n8n's <a href="https://n8n.io/pricing/">pricing page</a> (read 8 December 2026) lists Starter at &euro;20 a month billed annually for 2.5K executions and Pro at &euro;50 a month billed annually for 10K. A busy instance can outgrow those, and a server does not meter executions. I did not price VPS providers for this update, so check a 2 vCPU / 4 GB plan with your own provider before you decide.</li>
+            <li><strong>Community nodes:</strong> you can install them yourself. From n8n 3.0, unverified community packages are off by default; set <code>N8N_UNVERIFIED_PACKAGES_ENABLED=true</code> if you rely on one.</li>
         </ul>
-
-        <p>New to n8n? Start with <a href="/blog/build-first-n8n-workflow.html">building your first n8n workflow</a>.</p>
-
         <h2 id="what-you-need-before-you-start">What You Need Before You Start</h2>
-
         <p>You need three things:</p>
-
         <ol>
-            <li>A Linux VPS (Ubuntu 24.04 LTS recommended). DigitalOcean, Hetzner, Vultr and Linode all work. n8n's own Docker Compose guide asks for at least 2 vCPUs and 4 GB of RAM, so treat that as the floor rather than an upgrade path.</li>
+            <li>A 64-bit Linux server (Ubuntu 24.04 LTS is what I would pick). n8n's <a href="https://docs.n8n.io/deploy/host-n8n/install-options/install-using-docker-compose">Docker Compose guide</a> asks for at least 2 vCPUs and 4 GB of RAM, but that guide also runs the n8n Assistant sandbox stack, which this setup leaves out. One idle n8n 3.5.4 container with SQLite used 422 MiB in <code>docker stats</code> a minute after start. I would still start at 2 vCPU / 4 GB, because executions, Code nodes and a database add to that idle figure.</li>
             <li>A domain name pointed to your server's IP. You need this for HTTPS. Use an A record: <code>n8n.yourdomain.com → your.server.ip</code>.</li>
             <li>SSH access to the server with a non-root sudo user.</li>
         </ol>
-
         <h2 id="self-hosted-vs-cloud-cost-and-feature-comparison">Self-Hosted vs Cloud: Cost and Feature Comparison</h2>
-
-        <p>An honest side-by-side:</p>
-
+        <p>A side-by-side using n8n's pricing page as read on 8 December 2026. Anything I could not source is marked.</p>
         <div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
             <thead>
                 <tr>
                     <th>Factor</th>
-                    <th>n8n Cloud (Starter)</th>
+                    <th>n8n Cloud</th>
                     <th>Self-Hosted (Docker / VPS)</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td data-label="Factor">Monthly cost</td>
-                    <td data-label="n8n Cloud (Starter)">&euro;20 (2,500 executions/month)</td>
-                    <td data-label="Self-Hosted (Docker / VPS)">$5 to $20 (unlimited executions)</td>
-                </tr>
-                <tr>
-                    <td data-label="Factor">Setup time</td>
-                    <td data-label="n8n Cloud (Starter)">2 minutes</td>
-                    <td data-label="Self-Hosted (Docker / VPS)">25 to 40 minutes</td>
-                </tr>
-                <tr>
-                    <td data-label="Factor">Maintenance burden</td>
-                    <td data-label="n8n Cloud (Starter)">None (managed)</td>
-                    <td data-label="Self-Hosted (Docker / VPS)">Low (monthly Docker updates)</td>
+                    <td data-label="Factor">Price</td>
+                    <td data-label="n8n Cloud">Starter &euro;20/month billed annually (2.5K executions); Pro &euro;50/month billed annually (10K executions)</td>
+                    <td data-label="Self-Hosted (Docker / VPS)">A server bill plus your time. I did not price providers.</td>
                 </tr>
                 <tr>
                     <td data-label="Factor">Execution limits</td>
-                    <td data-label="n8n Cloud (Starter)">Yes (varies by plan)</td>
-                    <td data-label="Self-Hosted (Docker / VPS)">None (server-bound only)</td>
+                    <td data-label="n8n Cloud">Metered per plan</td>
+                    <td data-label="Self-Hosted (Docker / VPS)">No meter that I could find in n8n's docs or pricing page for the Community Edition, so the server is the limit</td>
                 </tr>
                 <tr>
-                    <td data-label="Factor">Community nodes</td>
-                    <td data-label="n8n Cloud (Starter)">Limited</td>
-                    <td data-label="Self-Hosted (Docker / VPS)">Full access</td>
+                    <td data-label="Factor">Setup</td>
+                    <td data-label="n8n Cloud">Free trial, no credit card required (pricing page)</td>
+                    <td data-label="Self-Hosted (Docker / VPS)">12 seconds from <code>up -d</code> to a ready editor in my run; DNS, Nginx and the certificate take longer</td>
                 </tr>
                 <tr>
-                    <td data-label="Factor">Data residency control</td>
-                    <td data-label="n8n Cloud (Starter)">No</td>
-                    <td data-label="Self-Hosted (Docker / VPS)">Yes (your server, your region)</td>
+                    <td data-label="Factor">Updates and backups</td>
+                    <td data-label="n8n Cloud">Handled by n8n</td>
+                    <td data-label="Self-Hosted (Docker / VPS)">Yours (Steps 7 and 8)</td>
                 </tr>
                 <tr>
-                    <td data-label="Factor">Custom SSL / domain</td>
-                    <td data-label="n8n Cloud (Starter)">Subdomain only</td>
-                    <td data-label="Self-Hosted (Docker / VPS)">Any domain</td>
+                    <td data-label="Factor">Data location</td>
+                    <td data-label="n8n Cloud">Hosted by n8n</td>
+                    <td data-label="Self-Hosted (Docker / VPS)">Your server and region</td>
                 </tr>
                 <tr>
-                    <td data-label="Factor">Backups</td>
-                    <td data-label="n8n Cloud (Starter)">Managed by N8N</td>
-                    <td data-label="Self-Hosted (Docker / VPS)">Your responsibility (easy to automate)</td>
+                    <td data-label="Factor">Queue mode, SSO/LDAP, Git version control</td>
+                    <td data-label="n8n Cloud">Not in Starter or Pro</td>
+                    <td data-label="Self-Hosted (Docker / VPS)">Business plan, self-hosted only, &euro;667/month billed annually</td>
                 </tr>
             </tbody>
         </table></div>
-
         <h2 id="step-1-install-docker-and-docker-compose">Step 1: Install Docker and Docker Compose</h2>
-
-        <p>SSH in and install Docker Engine plus the Compose plugin from Docker's official repository:</p>
-
-        <pre><code>sudo apt update && sudo apt upgrade -y
-
-# Install dependencies
-sudo apt install -y ca-certificates curl gnupg
-
-# Add Docker's official GPG key
+        <p>SSH in and install Docker Engine plus the Compose plugin from Docker's apt repository. These commands are copied from Docker's current <a href="https://docs.docker.com/engine/install/ubuntu/">Ubuntu install page</a>, which lists Ubuntu 26.04, 24.04 and 22.04 as supported. I did not run them, because Docker was already installed on my test host. The first version of this guide used the older <code>docker.gpg</code> keyring layout; Docker now documents a <code>docker.asc</code> key and a <code>docker.sources</code> file.</p>
+        <pre><code>sudo apt update
+sudo apt install ca-certificates curl
 sudo install -m 0755 -d /etc/apt/keyrings
-curl -fsSL https://download.docker.com/linux/ubuntu/gpg | \
-  sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
-sudo chmod a+r /etc/apt/keyrings/docker.gpg
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
 
-# Add Docker repository
-echo \
-  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] \
-  https://download.docker.com/linux/ubuntu \
-  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
-  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+sudo tee /etc/apt/sources.list.d/docker.sources &lt;&lt;EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release &amp;&amp; echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
 
-# Install Docker Engine + Compose plugin
 sudo apt update
-sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-
-# Add your user to the docker group (so you don't need sudo for every command)
-sudo usermod -aG docker $USER
-newgrp docker</code></pre>
-
+sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin</code></pre>
         <p>Verify both are working:</p>
-
         <pre><code>docker --version
 docker compose version</code></pre>
-
-        <h2 id="step-2-create-the-n8n-directory-and-docker-compose-file">Step 2: Create the N8N Directory and Docker Compose File</h2>
-
-        <p>Create a directory for the setup:</p>
-
-        <pre><code>mkdir -p ~/n8n && cd ~/n8n</code></pre>
-
-        <p>Create the Compose file, which defines how n8n runs:</p>
-
-        <pre><code>nano docker-compose.yml</code></pre>
-
-        <p>Paste in the following. We'll explain each key section below:</p>
-
+        <p>On my host those printed Docker 29.6.2 and Compose v5.3.1. You need the <code>docker compose</code> plugin (v2 syntax), not the old standalone <code>docker-compose</code> binary. You can add your user to the <code>docker</code> group to skip <code>sudo</code>, but anyone in that group has root-equivalent control of the host, so on a shared server keep using <code>sudo</code>.</p>
+        <h2 id="step-2-create-the-n8n-directory-and-docker-compose-file">Step 2: Create the n8n Directory and Docker Compose File</h2>
+        <p>Create a directory for the setup. The directory name matters later: Compose prefixes volume names with it, so a directory called <code>n8n</code> gives the volume <code>n8n_n8n_data</code>, which the backup script in Step 7 uses.</p>
+        <pre><code>mkdir -p ~/n8n &amp;&amp; cd ~/n8n</code></pre>
+        <p>Create <code>docker-compose.yml</code>:</p>
         <pre><code>services:
   n8n:
-    # Pin a version. Check https://github.com/n8n-io/n8n/releases
+    # Pin a version. Releases: https://github.com/n8n-io/n8n/releases (tags look like n8n@3.5.4)
     image: n8nio/n8n:${N8N_VERSION}
     container_name: n8n
     restart: unless-stopped
     ports:
       - "127.0.0.1:5678:5678"
+    env_file: .env
     environment:
-      - N8N_HOST=${N8N_HOST}
-      - N8N_PORT=5678
-      - N8N_PROTOCOL=https
       - NODE_ENV=production
-      - WEBHOOK_URL=https://${N8N_HOST}/
-      - GENERIC_TIMEZONE=Europe/Paris
-      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
+      - N8N_PROTOCOL=https
+      - N8N_WEBHOOK_URL=https://${N8N_HOST}/
+      - N8N_PROXY_HOPS=1
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - TZ=${GENERIC_TIMEZONE}
     volumes:
       - n8n_data:/home/node/.n8n
-
 volumes:
   n8n_data:</code></pre>
-
-        <p>Key settings to understand:</p>
-
+        <p>I changed four things from the file this guide shipped before, and each one came from a run:</p>
         <ul>
-            <li><strong>restart: unless-stopped</strong> ensures N8N restarts automatically if the container crashes or the server reboots.</li>
-            <li><strong>n8n_data volume</strong> persists all workflows, credentials, and execution history between container restarts and upgrades.</li>
-            <li><strong>N8N_ENCRYPTION_KEY</strong> encrypts stored credentials. Generate a strong random key and never change it after setup.</li>
-            <li><strong>No basic-auth variables.</strong> <code>N8N_BASIC_AUTH_ACTIVE</code>, <code>N8N_BASIC_AUTH_USER</code> and <code>N8N_BASIC_AUTH_PASSWORD</code> were removed when n8n 1.0 replaced basic auth with built-in user management. They appear in a lot of older tutorials and they do nothing now. You create an owner account with an email and password the first time you open the UI, and that is your login.</li>
-            <li><strong>Port bound to localhost.</strong> <code>127.0.0.1:5678:5678</code> means only the reverse proxy on the same box can reach n8n. Publishing <code>5678</code> on all interfaces exposes the editor to the internet directly.</li>
-            <li><strong>Pinned image tag.</strong> n8n recommends pinning a release rather than tracking <code>:latest</code>, so an unattended <code>docker compose pull</code> cannot move you across a breaking change.</li>
+            <li><strong><code>N8N_WEBHOOK_URL</code> replaces <code>WEBHOOK_URL</code>.</strong> On 3.5.4 the old name still worked (the editor reported the right webhook base URL), but startup logged <code>WEBHOOK_URL -&gt; Use N8N_WEBHOOK_URL instead</code>. n8n's docs say the new name exists from 2.30.0; on an older version, keep <code>WEBHOOK_URL</code>.</li>
+            <li><strong><code>N8N_PROXY_HOPS=1</code> is new.</strong> Behind Nginx, a login attempt without it made n8n log <code>ERR_ERL_UNEXPECTED_X_FORWARDED_FOR</code>: the rate limiter saw a forwarded header it was not told to trust. With the setting, I got zero of those errors from the same request. n8n's <a href="https://docs.n8n.io/deploy/host-n8n/configure-n8n/basic-configuration/configuration-examples/configure-webhook-urls-with-reverse-proxy">reverse proxy page</a> documents the setting.</li>
+            <li><strong><code>env_file: .env</code> is new.</strong> The old file hardcoded the timezone and never passed the SMTP lines from Step 6 to the container. Step 6 shows the failure.</li>
+            <li><strong><code>TZ</code> plus the settings-file permission flag</strong> follow the <code>docker run</code> example in n8n's Docker docs. In my run the <code>config</code> file was mode 600 either way, so I cannot show the flag changed anything.</li>
         </ul>
-
+        <p>The parts that did not change: <code>restart: unless-stopped</code> restarts n8n after a crash or reboot. The <code>n8n_data</code> volume holds the database, the encryption key and the settings file. The port is bound to <code>127.0.0.1</code>, so only the reverse proxy on the same machine can reach it. The image tag is pinned, so an unattended <code>docker compose pull</code> cannot move you across a breaking change. There are no basic-auth variables: <code>N8N_BASIC_AUTH_ACTIVE</code> and its companions were removed in n8n 1.0, and on first visit n8n asks you to create an owner account.</p>
         <h2 id="step-3-configure-environment-variables">Step 3: Configure Environment Variables</h2>
-
-        <p>Create a <code>.env</code> in the same directory, keeping secrets out of the Compose file:</p>
-
-        <pre><code>nano .env</code></pre>
-
-        <p>Fill in your values:</p>
-
-        <pre><code># Your n8n domain
+        <p>Create a <code>.env</code> in the same directory. Compose reads it for the <code>${...}</code> values above, and <code>env_file</code> also passes every line to the container:</p>
+        <pre><code># Your n8n domain, no scheme
 N8N_HOST=n8n.yourdomain.com
-
-# Pin the release you want. Latest stable:
-# https://github.com/n8n-io/n8n/releases
-N8N_VERSION=1.x.x
-
+# Pin the release you want, for example 3.5.4
+N8N_VERSION=3.5.4
+GENERIC_TIMEZONE=Europe/Paris
 # Generate with: openssl rand -hex 32
 N8N_ENCRYPTION_KEY=your-64-character-random-hex-key</code></pre>
-
-        <p>Generate your encryption key with this one-liner:</p>
-
-        <pre><code>openssl rand -hex 32</code></pre>
-
-        <p>Copy the output into <code>N8N_ENCRYPTION_KEY</code> and store it somewhere safe. Lose it and <a href="/blog/n8n-credentials-secrets-management.html">every credential in the instance</a> becomes unreadable.</p>
-
-        <p>There is no password in this file. n8n dropped basic auth in version 1.0: the first time you open the editor it asks you to create an owner account, and user management takes it from there. Until you have created that account and put HTTPS in front of the instance, keep the port bound to localhost as shown above.</p>
-
+        <p>Generate the key with <code>openssl rand -hex 32</code>, paste it in, and store a copy in a password manager. Lose it and every credential in the instance becomes unreadable. I also checked what n8n does with it: on first start it writes the key into <code>/home/node/.n8n/config</code> inside the volume, and in my run that value was identical to the one in <code>.env</code>.</p>
+        <p>Then I changed the key in <code>.env</code> to a different value and restarted. The container did not start with unreadable credentials. It crash-looped: the log said <code>Mismatching encryption keys. The encryption key in the settings file /home/node/.n8n/config does not match the N8N_ENCRYPTION_KEY env var</code>, and Docker had restarted it 5 times within about 20 seconds. After I restored the original key, the workflow was listed and a test credential decrypted with <code>n8n export:credentials --all --decrypted</code>. So a changed key shows up as a container that will not stay up, not as credentials that quietly fail to save.</p>
         <h2 id="step-4-set-up-nginx-as-a-reverse-proxy-with-https">Step 4: Set Up Nginx as a Reverse Proxy with HTTPS</h2>
-
-        <p>Port 5678 over plain HTTP is not acceptable in production. Nginx terminates HTTPS and proxies to the container.</p>
-
-        <p>Install Nginx and Certbot:</p>
-
+        <p>Port 5678 over plain HTTP is not acceptable in production, and n8n's docs say not to expose the n8n process directly to the internet. Nginx terminates HTTPS and proxies to the container. Install Nginx and Certbot:</p>
         <pre><code>sudo apt install -y nginx certbot python3-certbot-nginx</code></pre>
-
-        <p>Create an Nginx configuration file for N8N:</p>
-
-        <pre><code>sudo nano /etc/nginx/sites-available/n8n</code></pre>
-
-        <p>Paste the following (replace <code>n8n.yourdomain.com</code> with your actual domain):</p>
-
+        <p>Create <code>/etc/nginx/sites-available/n8n</code>, replacing the domain:</p>
         <pre><code>server {
     listen 80;
     server_name n8n.yourdomain.com;
 
     location / {
-        proxy_pass http://localhost:5678;
+        proxy_pass http://127.0.0.1:5678;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection 'upgrade';
@@ -434,181 +365,216 @@ N8N_ENCRYPTION_KEY=your-64-character-random-hex-key</code></pre>
         proxy_send_timeout 3600s;
     }
 }</code></pre>
-
-        <p>Enable the site and obtain an SSL certificate:</p>
-
+        <p>Enable the site and get a certificate:</p>
         <pre><code>sudo ln -s /etc/nginx/sites-available/n8n /etc/nginx/sites-enabled/
 sudo nginx -t
 sudo systemctl reload nginx
-
-# Issue the SSL certificate (follow prompts)
 sudo certbot --nginx -d n8n.yourdomain.com</code></pre>
-
-        <p>Certbot rewrites the Nginx config for HTTPS and sets up auto-renewal. n8n is now at <code>https://n8n.yourdomain.com</code>.</p>
-
-        <h2 id="step-5-start-n8n">Step 5: Start N8N</h2>
-
-        <p>With Nginx configured, start the N8N container:</p>
-
+        <p>Certbot rewrites the config for HTTPS and sets up renewal. Here is what I did and did not test. I ran this same server block in an <code>nginx:alpine</code> container on the Compose network (with <code>proxy_pass http://n8n:5678</code>, since the container name replaces <code>127.0.0.1</code> there): <code>nginx -t</code> passed, a published webhook answered 200 through the proxy, and a login attempt with an <code>X-Forwarded-For</code> header produced the log error from Step 2 until I added <code>N8N_PROXY_HOPS=1</code>. I did not test WebSocket behaviour in a browser, Certbot, or Let's Encrypt.</p>
+        <p>One browser behaviour to know about: n8n's session cookie is sent with the <code>Secure</code> flag (I read it in the <code>Set-Cookie</code> header of a login response), and browsers only keep Secure cookies over HTTPS, with a localhost exception. If you reach the editor over plain HTTP at a server's IP, expect to be unable to stay logged in. That is why the Compose file sets <code>N8N_PROTOCOL=https</code> and why HTTPS comes before you use the editor.</p>
+        <h2 id="step-5-start-n8n">Step 5: Start n8n</h2>
         <pre><code>cd ~/n8n
-docker compose up -d</code></pre>
-
-        <p>Check that the container is running:</p>
-
-        <pre><code>docker compose ps
+docker compose up -d
+docker compose ps</code></pre>
+        <p>Do not trust <code>/healthz</code> alone. n8n's <a href="https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/monitor-n8n">monitoring docs</a> say it only shows the instance is reachable, while <code>/healthz/readiness</code> returns 200 once the database is connected and migrated. On my first start <code>/healthz</code> answered while migrations were still scrolling past in the log. Wait for readiness instead:</p>
+        <pre><code>until [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5678/healthz/readiness)" = 200 ]; do sleep 2; done; echo ready
 docker compose logs -f n8n</code></pre>
-
-        <p>Open <code>https://n8n.yourdomain.com</code>. On a fresh instance n8n asks you to create the owner account (email and password); after that you land on the workflow editor.</p>
-
+        <p>On a fresh 3.5.4 volume I saw two notices at startup. One said internal task runner mode is deprecated and suggested an external runner. The other said the Python task runner could not start in internal mode because Python 3 is missing from the image. A JavaScript runner registered and the editor came up, so a first install works as is. Plan on those notices if you later use Python in Code nodes or move to external runners; I did not test either.</p>
+        <p>Open <code>https://n8n.yourdomain.com</code>. A fresh instance asks you to create the owner account (email and password); after that you land on the workflow editor. In my lab I created the owner through n8n's <code>/rest/owner/setup</code> endpoint and then logged in with it.</p>
         <h2 id="step-6-configure-timezone-and-email-optional-but-recommended">Step 6: Configure Timezone and Email (Optional but Recommended)</h2>
-
-        <p>Set the timezone so scheduled triggers fire correctly. In <code>.env</code>:</p>
-
-        <pre><code>GENERIC_TIMEZONE=America/New_York</code></pre>
-
-        <p>Use IANA tz database strings. This matters most for the Schedule trigger, covered in our <a href="/blog/n8n-scheduled-triggers-tutorial.html">n8n scheduled triggers tutorial</a>.</p>
-
-        <p>If you want N8N to send email alerts on workflow errors, add SMTP settings to <code>.env</code>:</p>
-
-        <pre><code>N8N_EMAIL_MODE=smtp
+        <p>The first version of this step told you to add <code>GENERIC_TIMEZONE</code> and SMTP lines to <code>.env</code> and restart. With the old Compose file that did nothing, and I confirmed it. I appended <code>GENERIC_TIMEZONE=America/New_York</code> and the SMTP lines below to <code>.env</code>, recreated the container, and asked the instance. The container environment still held <code>GENERIC_TIMEZONE=Europe/Paris</code> (hardcoded in the file), the editor settings reported <code>Europe/Paris</code>, and <code>smtpSetup</code> was <code>False</code>. A <code>.env</code> file only feeds <code>${...}</code> substitution in the Compose file unless you pass it through with <code>env_file</code> or list each variable.</p>
+        <p>With the Compose file from Step 2 (<code>env_file: .env</code>), the same lines took effect: the timezone setting read <code>America/New_York</code> and <code>smtpSetup</code> was <code>True</code>. Add to <code>.env</code>:</p>
+        <pre><code>GENERIC_TIMEZONE=America/New_York
+N8N_EMAIL_MODE=smtp
 N8N_SMTP_HOST=smtp.yourmailprovider.com
 N8N_SMTP_PORT=587
 N8N_SMTP_USER=your@email.com
 N8N_SMTP_PASS=your-smtp-password
 N8N_SMTP_SENDER=n8n@yourdomain.com</code></pre>
-
-        <p>Restart N8N to apply changes:</p>
-
-        <pre><code>docker compose down && docker compose up -d</code></pre>
-
+        <p>Recreate the container and check that the values arrived:</p>
+        <pre><code>docker compose up -d
+docker compose exec n8n env | grep -E 'TZ|SMTP|EMAIL_MODE'</code></pre>
+        <p>Use IANA timezone names. The Schedule trigger takes its timezone from the workflow settings or from <code>GENERIC_TIMEZONE</code>, covered in the <a href="/blog/n8n-scheduled-triggers-tutorial.html">n8n scheduled triggers tutorial</a>. One more correction: n8n documents these SMTP variables under user management (<a href="https://docs.n8n.io/deploy/host-n8n/configure-n8n/basic-configuration/use-environment-variables/user-management-and-2fa">User management SMTP and 2FA</a>), so they send invites and password resets. They do not alert you when a workflow fails. For failure alerts, build an Error Trigger workflow; the <a href="/blog/n8n-error-handling-best-practices.html">error handling guide</a> shows how.</p>
         <h2 id="step-7-set-up-backups">Step 7: Set Up Backups</h2>
-
-        <p>Everything (workflows, credentials, execution history) lives in the <code>n8n_data</code> volume. Backing it up is a cron job.</p>
-
-        <p>Create a backup script:</p>
-
+        <p>With the default SQLite database, the <code>n8n_data</code> volume holds everything: the database file (users, workflows, credentials, execution data), the encryption key and the settings file, per n8n's <a href="https://docs.n8n.io/deploy/host-n8n/keep-n8n-running/backup-and-restore">backup and restore docs</a>. Back up that volume. I ran the first version of this guide's script and found two problems. The archive it wrote was owned by root with mode 644, so any local user could read a file containing the database and the encryption key. And a mistyped volume name does not fail: <code>docker run -v</code> silently creates an empty volume, and the script then archives nothing. When I pointed my test script at a volume that did not exist, it wrote an 87-byte tarball over the good backup of the same date.</p>
+        <p>This version creates a private backup directory, checks the volume exists before stopping n8n, and restarts n8n even if the archive step fails. I ran it, including the missing-volume case: it exited with status 1, n8n kept running, and the existing backup was untouched.</p>
         <pre><code>nano ~/n8n/backup.sh</code></pre>
-
         <pre><code>#!/bin/bash
+set -euo pipefail
 DATE=$(date +%Y-%m-%d)
 BACKUP_DIR=~/n8n-backups
-mkdir -p $BACKUP_DIR
+COMPOSE=~/n8n/docker-compose.yml
 
-# Stop N8N (prevents partial writes)
-docker compose -f ~/n8n/docker-compose.yml stop n8n
+mkdir -p -m 700 "$BACKUP_DIR"
+# docker run -v creates a missing volume silently, which would archive an empty directory
+docker volume inspect n8n_n8n_data &gt;/dev/null
 
-# Archive the volume data
-docker run --rm \
-  -v n8n_n8n_data:/data \
-  -v $BACKUP_DIR:/backup \
-  alpine tar czf /backup/n8n-backup-$DATE.tar.gz -C /data .
+# Start n8n again even if the archive step fails
+trap 'docker compose -f "$COMPOSE" start n8n' EXIT
+# Stop n8n so SQLite is not written mid-copy
+docker compose -f "$COMPOSE" stop n8n
 
-# Restart N8N
-docker compose -f ~/n8n/docker-compose.yml start n8n
+docker run --rm -v n8n_n8n_data:/data -v "$BACKUP_DIR":/backup alpine \
+  sh -c "tar czf /backup/n8n-backup-$DATE.tar.gz -C /data . &amp;&amp; chmod 600 /backup/n8n-backup-$DATE.tar.gz"
 
-# Remove backups older than 30 days
-find $BACKUP_DIR -name "*.tar.gz" -mtime +30 -delete
-
+find "$BACKUP_DIR" -name "*.tar.gz" -mtime +30 -delete
 echo "Backup complete: n8n-backup-$DATE.tar.gz"</code></pre>
-
-        <pre><code>chmod +x ~/n8n/backup.sh</code></pre>
-
-        <p>Schedule it daily at 2 AM with cron:</p>
-
-        <pre><code>crontab -e
-# Add this line:
-0 2 * * * /home/youruser/n8n/backup.sh >> /home/youruser/n8n/backup.log 2>&1</code></pre>
-
-        <p>Copy backups off-server to S3 or similar. A backup on the same box as the application is not a disaster-recovery backup.</p>
-
-        <h2 id="step-8-update-n8n">Step 8: Update N8N</h2>
-
-        <p>Updating is two commands:</p>
-
+        <pre><code>chmod +x ~/n8n/backup.sh
+crontab -e
+# Add this line, with your username:
+0 2 * * * /home/youruser/n8n/backup.sh &gt;&gt; /home/youruser/n8n/backup.log 2&gt;&amp;1</code></pre>
+        <p>The backup took about 2.5 seconds on a nearly empty instance, with n8n stopped for that time. Stopping n8n also means webhooks arriving in that window fail, so pick a quiet hour. Copy the archives off the server to S3 or similar: a backup on the same box as the application is not a disaster-recovery backup. Remember the archive contains the encryption key, so protect the copy as you would the key.</p>
+        <h3>Test a restore before you need one</h3>
+        <p>A backup you have never restored is a guess. This is the drill I ran, using a scratch volume so the live instance is untouched:</p>
+        <pre><code>docker volume create n8n_restore_test
+docker run --rm -v n8n_restore_test:/data -v ~/n8n-backups:/backup alpine \
+  sh -c 'tar xzf /backup/n8n-backup-2026-12-08.tar.gz -C /data &amp;&amp; chown -R 1000:1000 /data'
+docker run -d --name n8n_restore_test -p 127.0.0.1:5679:5678 \
+  -e N8N_ENCRYPTION_KEY="$(grep ^N8N_ENCRYPTION_KEY ~/n8n/.env | cut -d= -f2)" \
+  -v n8n_restore_test:/home/node/.n8n n8nio/n8n:3.5.4</code></pre>
+        <p>The restored instance was ready in 12 seconds. It listed the same workflow, a credential created before the backup decrypted correctly with the original key, and it did not show the owner setup screen again, so the user account came across too. Clean up with <code>docker rm -f n8n_restore_test &amp;&amp; docker volume rm n8n_restore_test</code>. Note the <code>chown -R 1000:1000</code>: the n8n image runs as the <code>node</code> user (uid 1000), and files extracted by the root-run Alpine container would otherwise belong to root.</p>
+        <p>n8n's docs describe a second method: <code>n8n export:workflow --backup</code> and <code>n8n export:credentials --backup</code>. That is good for moving workflows between instances, but the docs say it does not include users, execution history, variables or the encryption key, so it is not a full-instance backup.</p>
+        <h2 id="step-8-update-n8n">Step 8: Update n8n</h2>
+        <p>Updating is a version bump and two commands. Take a backup first, then:</p>
         <pre><code>cd ~/n8n
+# edit .env: N8N_VERSION=3.5.4
 docker compose pull
 docker compose up -d</code></pre>
-
-        <p>Docker pulls the tag named in your <code>.env</code> and recreates the container. Workflows and credentials survive because they live in the named volume, not in the container. Expect a few seconds of downtime; a single-container setup has no rolling update.</p>
-
-        <p>Because the tag is pinned, updating means editing <code>N8N_VERSION</code> in <code>.env</code> and then pulling. Back up first and read the release notes before crossing a major version.</p>
-
+        <p>n8n's docs show <code>pull</code>, <code>down</code>, <code>up -d</code>; with a changed tag, <code>up -d</code> alone recreates the container. Workflows and credentials survive because they live in the named volume, not in the container. There is no rolling update in a single-container setup, so there is downtime while it restarts.</p>
+        <p>I tested the jump people actually worry about: n8n 2.50.8 to 3.5.4 on a volume holding one workflow and one credential. I changed <code>N8N_VERSION</code>, ran the two commands, and the instance was ready 12 seconds after <code>up -d</code>. The log read <code>Recorded version change: 2.50.8 -&gt; 3.5.4</code>, the workflow was still listed, the credential still decrypted, and the owner could log in. I also set the tag back to 2.50.8 and it started and listed the workflow, but that database held one workflow and no executions, so I would not treat a rollback as safe on a real instance. The backup is your rollback plan.</p>
+        <p>Before you cross into 3.x, read the <a href="https://docs.n8n.io/changelog/v30-breaking-changes">3.0 breaking-changes page</a>. The items that touch a Docker setup like this one:</p>
+        <ul>
+            <li>npm and <code>npx</code> installs are no longer supported; you need a Docker-based deployment.</li>
+            <li>A Content Security Policy is enforced by default, which blocks scripts a proxy injects (for example Nginx <code>sub_filter</code>) and conflicts with a CSP header your proxy adds.</li>
+            <li>If you mounted a volume at <code>~/.n8n/binaryData</code>, mount it at <code>~/.n8n/storage</code> instead; n8n will not start if both directories exist.</li>
+            <li><code>N8N_RUNNERS_TASK_TIMEOUT</code> defaults to 60 seconds instead of 300, so long Code node tasks fail unless you set it.</li>
+            <li>Unverified community packages are off by default.</li>
+        </ul>
+        <h2 id="optional-use-postgres-instead-of-sqlite">Optional: Use Postgres Instead of SQLite</h2>
+        <p>n8n's docs treat SQLite as fine for trying things out and recommend Postgres for a production instance with more than a handful of users or workflows running around the clock. The docs also say existing SQLite data does not carry over automatically, so this is for a fresh instance. I ran the stack below with <code>postgres:18</code> next to n8n 3.5.4. The editor was ready 18 seconds after <code>up -d</code>, the <code>public</code> schema held 200 tables, and the <code>.n8n</code> folder had no <code>database.sqlite</code>. Add the Postgres lines to <code>.env</code>:</p>
+        <pre><code>POSTGRES_USER=n8n
+POSTGRES_PASSWORD=change-me-to-a-long-random-value
+POSTGRES_DB=n8n</code></pre>
+        <p>Then use this Compose file:</p>
+        <pre><code>services:
+  postgres:
+    image: postgres:18
+    container_name: n8n-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      PGDATA: /var/lib/postgresql/data
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  n8n:
+    image: n8nio/n8n:${N8N_VERSION}
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"
+    env_file: .env
+    environment:
+      - NODE_ENV=production
+      - N8N_PROTOCOL=https
+      - N8N_WEBHOOK_URL=https://${N8N_HOST}/
+      - N8N_PROXY_HOPS=1
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - TZ=${GENERIC_TIMEZONE}
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_HOST=postgres
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_DATABASE=${POSTGRES_DB}
+      - DB_POSTGRESDB_USER=${POSTGRES_USER}
+      - DB_POSTGRESDB_PASSWORD=${POSTGRES_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - n8n_data:/home/node/.n8n
+volumes:
+  db_data:
+  n8n_data:</code></pre>
+        <p>Keep the <code>PGDATA</code> line. n8n's docs warn that Postgres 18 changed its default data location, and without that variable the database writes somewhere the volume does not cover. Keep the <code>n8n_data</code> volume too: with Postgres it no longer holds the database, but it still holds the encryption key. Backups now have two parts: the volume archive from Step 7 (it still contains the key) and a database dump:</p>
+        <pre><code>docker exec n8n-postgres pg_dump -U n8n -d n8n --no-owner | gzip &gt; n8n-db-$(date +%F).sql.gz</code></pre>
+        <p>That produced a 110 KB compressed dump with 200 <code>CREATE TABLE</code> statements on my empty instance. I did not restore a Postgres dump, so run your own restore drill. The backup script in Step 7 assumes the SQLite layout; with Postgres, stopping n8n for the volume archive is still sensible, but the dump is what protects your workflows.</p>
         <h2 id="common-self-hosting-issues-and-fixes">Common Self-Hosting Issues and Fixes</h2>
-
         <h3>Webhooks not receiving requests</h3>
-        <p>Check that <code>WEBHOOK_URL</code> in your <code>.env</code> matches your public domain exactly, including the trailing slash. Also verify your server firewall allows inbound traffic on ports 80 and 443.</p>
-
-        <h3>Credentials not saving after restart</h3>
-        <p>This almost always means the <code>n8n_data</code> volume is not mounted correctly, or the <code>N8N_ENCRYPTION_KEY</code> changed between restarts. The key must remain identical for the container lifetime.</p>
-
-        <h3>N8N UI slow or unresponsive</h3>
-        <p>The container needs more RAM. Upgrade to a 4 GB RAM server if you see memory pressure. You can also limit execution history retention in N8N settings to reduce database size. For advanced error handling patterns in workflows themselves, see our <a href="/blog/n8n-error-handling-best-practices.html">N8N error handling guide</a>.</p>
-
+        <p>Check that <code>N8N_WEBHOOK_URL</code> (or <code>WEBHOOK_URL</code> on versions before 2.30.0) matches your public domain, including the trailing slash, and that your firewall allows inbound traffic on ports 80 and 443. Production webhook URLs only answer once the workflow is published. In my test the webhook returned 200 both directly and through Nginx after I activated the workflow.</p>
+        <h3>The container keeps restarting after you edit .env</h3>
+        <p>Read <code>docker compose logs n8n</code>. If it says <code>Mismatching encryption keys</code>, <code>N8N_ENCRYPTION_KEY</code> no longer matches the key stored in the volume's <code>config</code> file. Put the original key back. I reproduced this in Step 3.</p>
+        <h3>You cannot stay logged in</h3>
+        <p>Almost always plain HTTP: the session cookie is marked Secure and browsers drop it without HTTPS (localhost excepted). Finish Step 4, or test through an SSH tunnel to <code>localhost:5678</code> in the meantime.</p>
+        <h3>Rate-limit validation errors in the log</h3>
+        <p><code>ERR_ERL_UNEXPECTED_X_FORWARDED_FOR</code> means n8n received a forwarded header from your proxy but <code>N8N_PROXY_HOPS</code> is unset. Set it to 1 for a single proxy in front.</p>
+        <h3>Your backup is tiny</h3>
+        <p>Check the archive size and the volume name with <code>docker volume ls</code>. An 87-byte tarball means it archived an empty volume. The Step 7 script guards against this.</p>
+        <h3>The editor is slow or unresponsive</h3>
+        <p>Run <code>docker stats</code> first. An idle SQLite instance used 422 MiB in my test, so sustained memory pressure points at heavy workflows or too small a server. For failure handling inside the workflows themselves, see the <a href="/blog/n8n-error-handling-best-practices.html">n8n error handling guide</a>.</p>
         <h3>SSL certificate not renewing</h3>
-        <p>Certbot sets up a systemd timer for auto-renewal. Check its status with <code>sudo systemctl status certbot.timer</code>. Test renewal manually with <code>sudo certbot renew --dry-run</code>.</p>
-
-        <h2 id="connecting-your-self-hosted-n8n-to-business-systems">Connecting Your Self-Hosted N8N to Business Systems</h2>
-
-        <p>Node setup is identical to n8n Cloud. Common starting points:</p>
-
+        <p>Certbot normally installs a systemd timer for renewal. Check it with <code>sudo systemctl status certbot.timer</code> and test with <code>sudo certbot renew --dry-run</code>. I did not run Certbot for this update.</p>
+        <h2 id="connecting-your-self-hosted-n8n-to-business-systems">Connecting Your Self-Hosted n8n to Business Systems</h2>
+        <p>Node setup is the same as on n8n Cloud. Common starting points:</p>
         <ul>
-            <li>Connect to Google Sheets for data logging (see our <a href="/blog/n8n-google-sheets-integration.html">N8N + Google Sheets guide</a>)</li>
-            <li>Pull data via HTTP requests to connect any API without a dedicated node</li>
-            <li>Trigger workflows from webhooks when form submissions, payments, or CRM events fire</li>
+            <li>Log data to Google Sheets (see the <a href="/blog/n8n-google-sheets-integration.html">n8n and Google Sheets guide</a>).</li>
+            <li>Call any API without a dedicated node using the HTTP Request node (the <a href="/blog/n8n-http-request-node-tutorial.html">HTTP Request tutorial</a> covers auth, pagination and retries).</li>
+            <li>Trigger workflows from webhooks when form submissions, payments or CRM events fire.</li>
         </ul>
-
-        <p>Le Marquier, a premium outdoor kitchen brand, runs its customer inquiry routing and follow-up on a self-hosted n8n instance. The <a href="https://voxdonna.com/case-studies/le-marquier.html">full case study</a> has the numbers.</p>
-
-        <p>Our <a href="/roi-calculator.html">ROI calculator</a> puts a number on the financial case in two minutes.</p>
-
-        <h2 id="when-to-use-n8n-cloud-instead">When to Use N8N Cloud Instead</h2>
-
-        <p>Self-hosting is not always the right choice. Use N8N Cloud if:</p>
-
+        <p>If you are still choosing a platform, the <a href="/blog/n8n-vs-zapier-vs-make.html">n8n vs Zapier vs Make comparison</a> has the cost model. The <a href="/roi-calculator.html">ROI calculator</a> puts a number on the financial case in two minutes.</p>
+        <h2 id="when-to-use-n8n-cloud-instead">When to Use n8n Cloud Instead</h2>
+        <p>Self-hosting is not always the right choice. My view is that you should use n8n Cloud if:</p>
         <ul>
-            <li>You are evaluating N8N for the first time and do not want infrastructure overhead</li>
-            <li>Your team has no one comfortable managing a Linux server</li>
-            <li>You run fewer than 2,500 executions per month, where the &euro;20 Starter plan is competitive with a VPS once you price in your own time</li>
+            <li>You are evaluating n8n for the first time and do not want infrastructure work.</li>
+            <li>Nobody on your team is comfortable managing a Linux server, taking backups and applying updates.</li>
+            <li>You run few executions. Starter is &euro;20 a month billed annually for 2.5K executions, which can beat a server once you price your own time. That comparison is my judgment, not an n8n figure.</li>
         </ul>
-
-        <p>Not sure where to start? The <a href="/tools/ai-readiness-assessment.html">AI readiness assessment</a> points at the highest-impact process.</p>
-
-        <p>Want n8n without the infrastructure? Our <a href="/n8n-automation.html">n8n automation service</a> covers setup, workflow development and support.</p>
+        <p>Not sure where to start? The <a href="/tools/ai-readiness-assessment.html">AI readiness assessment</a> points at the highest-impact process. If you want n8n running without doing the infrastructure yourself, the <a href="/n8n-automation.html">n8n automation page</a> describes what I set up, build and support.</p>
 
         <!-- FAQ Section -->
         <div class="article-faq">
             <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
 
             <div class="faq-item">
-                <h3>How much does it cost to self-host N8N?</h3>
-                <p>Self-hosting n8n on a VPS costs between $5 and $20 per month depending on the provider. A 2 vCPU, 4 GB RAM server from DigitalOcean, Hetzner or Linode meets n8n's documented minimum. Compare that to n8n Cloud, which starts at &euro;20 per month for 2,500 executions and &euro;50 for 10,000.</p>
+                <h3>How much does it cost to self-host n8n?</h3>
+                <p>The software is free in the Community Edition; you pay for the server and your time. For comparison, n8n Cloud lists Starter at &euro;20 a month billed annually for 2.5K executions and Pro at &euro;50 a month billed annually for 10K executions (n8n pricing page, read 8 December 2026). I did not price VPS providers, so check a 2 vCPU / 4 GB plan with yours.</p>
             </div>
 
             <div class="faq-item">
-                <h3>What is the minimum server spec for N8N?</h3>
-                <p>n8n's own Docker Compose guide asks for at least 2 vCPUs and 4 GB of RAM. Smaller boxes will boot n8n, but n8n does not publish a supported figure below that, so treat 2 vCPU / 4 GB as the floor for anything you depend on. Storage tracks execution-history retention; 20 GB SSD is a safe start.</p>
+                <h3>What is the minimum server spec for n8n?</h3>
+                <p>n8n's Docker Compose guide asks for at least 2 vCPUs and 4 GB of RAM, though that guide includes the n8n Assistant sandbox stack. One idle n8n 3.5.4 container with SQLite used 422 MiB in my test. I would still start at 2 vCPU / 4 GB, because executions and a database add load.</p>
             </div>
 
             <div class="faq-item">
-                <h3>Is self-hosted N8N secure?</h3>
-                <p>Self-hosted n8n is secure when configured correctly. Use HTTPS with a valid certificate, create the owner account through n8n's built-in user management (basic auth was removed in n8n 1.0 and is no longer an option), restrict the firewall to ports 22, 80 and 443, and bind the n8n port to localhost so only the reverse proxy reaches it. Update the pinned image regularly.</p>
+                <h3>Is self-hosted n8n secure?</h3>
+                <p>It can be, if you configure it. Put HTTPS in front, create the owner account through n8n's user management (basic auth was removed in n8n 1.0), bind the n8n port to localhost so only the reverse proxy reaches it, set <code>N8N_PROXY_HOPS</code> behind a proxy, restrict the firewall, protect backups because they contain the encryption key, and update the pinned image regularly. n8n 3.0 also enforces a Content Security Policy by default.</p>
             </div>
 
             <div class="faq-item">
-                <h3>Can I migrate from N8N Cloud to self-hosted?</h3>
-                <p>Yes. Export your workflows from N8N Cloud using the menu in each workflow (Download as JSON) or the API. Import them into your self-hosted instance via Settings > Import Workflows. Credentials need to be re-entered manually since they are not exported for security reasons.</p>
+                <h3>Can I run n8n without Docker?</h3>
+                <p>Not from n8n 3.0. n8n's 3.0 breaking-changes page says self-hosted n8n requires a Docker-based deployment and that npm and npx installs are no longer supported. You can still install 2.x with npm.</p>
             </div>
 
             <div class="faq-item">
-                <h3>How do I update N8N when self-hosting with Docker?</h3>
-                <p>Bump <code>N8N_VERSION</code> in your <code>.env</code>, then run <code>docker compose pull &amp;&amp; docker compose up -d</code>. The container is recreated, with a few seconds of downtime. Back up the n8n_data volume before crossing a major version.</p>
+                <h3>Should I use n8n's one-line installer or this Compose file?</h3>
+                <p>The installer (<code>curl -fsSL https://get.n8n.io | sh</code>) is the path n8n documents first. According to those docs it also starts n8n Assistant sandbox services, one of which runs privileged with Docker-in-Docker, and n8n says to run it on a dedicated machine. I did not run it. The single-container file here is what I tested, and it has no privileged container.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3>How do I update n8n when self-hosting with Docker?</h3>
+                <p>Back up the volume, change <code>N8N_VERSION</code> in <code>.env</code>, then run <code>docker compose pull</code> and <code>docker compose up -d</code>. In my test, 2.50.8 to 3.5.4 kept the workflow, credential and owner login, and the instance was ready 12 seconds after <code>up -d</code>. Read the 3.0 breaking-changes page before crossing from 2.x.</p>
             </div>
         </div>
 
         <!-- CTA in article -->
         <h2 id="ready-to-get-started">Ready to Get Started?</h2>
-        <p>Book a free 30-minute discovery call. We'll identify your biggest opportunities and show you exactly what AI automation can do for your business.</p>
-        <p><a href="/qualify.html" class="btn-primary" style="display: inline-block; margin-top: var(--space-xs);">Book a Free Discovery Call</a></p>
+        <p>If you would rather have this set up and handed over, book a call. Tell me your execution volume and where your data has to live, and I will tell you whether self-hosting or n8n Cloud fits.</p>
+        <p><a href="/consulting.html" class="btn-primary" style="display: inline-block; margin-top: var(--space-xs);">See Consulting and Book a Call</a></p>
 
       <aside class="post-author" aria-label="About the author">
         <div class="post-author__mark" aria-hidden="true"><svg viewBox="0 0 96 80"><rect x="10" y="37" width="2.4" height="6" rx="1.2"/><rect x="15" y="29" width="2.4" height="22" rx="1.2"/><rect x="20" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="25" y="33.5" width="2.4" height="13" rx="1.2"/><rect x="30" y="29.5" width="2.4" height="21" rx="1.2"/><rect x="35" y="28" width="2.4" height="24" rx="1.2"/><rect x="40" y="34" width="2.4" height="12" rx="1.2"/><rect x="45" y="37" width="2.4" height="6" rx="1.2"/><rect x="50" y="33" width="2.4" height="14" rx="1.2"/><rect x="55" y="30.5" width="2.4" height="19" rx="1.2"/><rect x="60" y="36" width="2.4" height="8" rx="1.2"/><rect x="65" y="26" width="2.4" height="28" rx="1.2"/><rect x="70" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="75" y="34.5" width="2.4" height="11" rx="1.2"/><rect x="80" y="32" width="2.4" height="16" rx="1.2"/><path d="M84 40h6"/></svg></div>
