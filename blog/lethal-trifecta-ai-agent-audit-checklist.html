@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lethal Trifecta Checklist: Audit Your AI Agent's Tools</title>
+<meta name="description" content="A three-question audit for AI agent tools. I marked 157 MCP tools on 11 servers to find which sessions complete the lethal trifecta, and the cheapest fix.">
+<meta name="keywords" content="lethal trifecta AI agents, lethal trifecta checklist, prompt injection checklist, agents rule of two, MCP tool audit, AI agent security">
+<meta name="author" content="Suyash Raj">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://rajsuyash.com/blog/lethal-trifecta-ai-agent-audit-checklist.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajsuyash.com/blog/lethal-trifecta-ai-agent-audit-checklist.html">
+<meta property="og:title" content="Lethal Trifecta Checklist: Audit Your AI Agent's Tools">
+<meta property="og:description" content="A three-question audit for AI agent tools. I marked 157 MCP tools on 11 servers to find which sessions complete the lethal trifecta, and the cheapest fix.">
+<meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
+<meta property="og:site_name" content="Suyash Raj">
+<meta property="article:published_time" content="2026-12-10">
+<meta property="article:author" content="Suyash Raj">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lethal Trifecta Checklist: Audit Your AI Agent's Tools">
+<meta name="twitter:description" content="A three-question audit for AI agent tools. I marked 157 MCP tools on 11 servers to find which sessions complete the lethal trifecta, and the cheapest fix.">
+<meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": "The Lethal Trifecta Checklist: Can My Agent Do This?",
+            "description": "A three-question audit for AI agent tools. I marked 157 MCP tools on 11 servers to find which sessions complete the lethal trifecta, and the cheapest fix.",
+            "author": {
+                "@type": "Person",
+                "@id": "https://rajsuyash.com/about.html#person",
+                "name": "Suyash Raj",
+                "url": "https://rajsuyash.com/about.html"
+            },
+            "publisher": {
+                "@type": "Person",
+                "@id": "https://rajsuyash.com/about.html#person",
+                "name": "Suyash Raj"
+            },
+            "datePublished": "2026-12-10",
+            "dateModified": "2026-12-10",
+            "mainEntityOfPage": {
+                "@type": "WebPage",
+                "@id": "https://rajsuyash.com/blog/lethal-trifecta-ai-agent-audit-checklist.html"
+            },
+            "image": "https://rajsuyash.com/og-image.jpg"
+        }
+    </script>
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "What is the lethal trifecta in AI agents?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "It is Simon Willison's name for three capabilities that are dangerous together in one agent session: access to your private data, exposure to content an attacker can write, and the ability to communicate externally. An agent that has all three can be tricked by text it reads into sending your private data to the attacker."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Is the lethal trifecta the same as Meta's Agents Rule of Two?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "No. Meta's rule, published on 31 October 2025, says an agent should hold no more than two of three properties in a session: untrusted input, access to sensitive systems or private data, and the ability to change state or communicate externally. Its third property is wider than Willison's, because it includes any state change, not only sending data out."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Do MCP tool annotations tell me whether an agent is exposed?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Not reliably. The MCP specification calls every annotation a hint and says clients should never base tool use decisions on annotations from untrusted servers. In my audit, 70 of 157 tools declared no openWorldHint, which the specification treats as open-world, and 10 tools declared themselves closed-world while still able to return text an outsider wrote."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Which leg of the trifecta is cheapest to remove?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "It depends on the session. In my three test bundles the cheapest cut was private data for a browser agent, the URL fetcher for a workspace assistant, and the untrusted-input tools for a coding agent. For GitHub's server, one read-only setting removed all 19 write tools, which were exactly the tools I had rated as outbound channels."
+                    }
+                }
+            ]
+        }
+    </script>
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://rajsuyash.com/"},
+                {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://rajsuyash.com/blog/"},
+                {"@type": "ListItem", "position": 3, "name": "Lethal Trifecta Checklist", "item": "https://rajsuyash.com/blog/lethal-trifecta-ai-agent-audit-checklist.html"}
+            ]
+        }
+    </script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="../scrollcraft.css?v=8">
+<link rel="stylesheet" href="../site.css?v=8">
+<link rel="stylesheet" href="blog.css?v=8">
+</head>
+<body class="blog post">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="nav__mark" href="/">Suyash Raj <span class="nav__folio is-on" aria-hidden="true">Writing</span></a>
+    <ul class="nav__links">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <a class="btn btn--sm" href="/qualify.html">Book a call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<div class="menu" id="site-menu" hidden>
+  <nav class="menu__in" aria-label="Site">
+    <ul class="menu__list">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href="/qualify.html">Book a call</a>
+      <a class="trust trust--menu" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+    </div>
+  </nav>
+</div>
+<main id="main">
+  <header class="post-header" data-sc-act="flow">
+    <div class="post-header__in">
+      <p class="post-crumbs"><a href="/blog">Writing</a><span aria-hidden="true">/</span><span>AI agents</span></p>
+      <h1 class="display post-header__title">The Lethal Trifecta Checklist: Can My Agent Do This?</h1>
+      <p class="post-header__dek">I listed 157 tools across 11 MCP servers and marked each for private data, untrusted input and an outbound channel. One flag removed a whole leg.</p>
+      <p class="post-byline"><span class="post-byline__name">Suyash Raj</span><span>December 10, 2026</span><span>17 min read</span><span class="post-byline__topic">AI agents</span></p>
+    </div>
+  </header>
+
+  <div class="post-layout" data-sc-act="flow">
+    <nav class="post-toc" aria-label="On this page">
+      <details class="post-toc__details" id="toc" open>
+        <summary class="post-toc__summary">On this page</summary>
+        <ol class="post-toc__list">
+            <li><a href="#1-the-decision-and-who-owns-it">1. The decision, and who owns it</a></li>
+            <li><a href="#2-why-this-is-still-open-what-the-sources-say">2. Why this is still open: what the sources say</a></li>
+            <li><a href="#3-the-checklist-three-questions-per-tool">3. The checklist: three questions per tool</a></li>
+            <li><a href="#4-what-i-ran">4. What I ran</a></li>
+            <li><a href="#5-what-the-157-tools-showed">5. What the 157 tools showed</a></li>
+            <li><a href="#6-why-the-tools-own-annotations-do-not-answer-it">6. Why the tools' own annotations do not answer it</a></li>
+            <li><a href="#7-four-options-for-getting-to-two-of-three">7. Four options for getting to two of three</a></li>
+            <li><a href="#8-what-each-option-costs-measured-in-tools">8. What each option costs, measured in tools</a></li>
+            <li><a href="#9-one-control-i-measured-github-read-only-mode">9. One control I measured: GitHub read-only mode</a></li>
+            <li><a href="#10-decision-matrix">10. Decision matrix</a></li>
+            <li><a href="#11-recommendation-by-scenario">11. Recommendation by scenario</a></li>
+            <li><a href="#12-how-to-audit-your-own-agent-in-an-hour">12. How to audit your own agent in an hour</a></li>
+            <li><a href="#13-what-this-audit-does-not-show">13. What this audit does not show</a></li>
+            <li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li>
+        </ol>
+      </details>
+    </nav>
+    <article class="post-body" id="article">
+<div class="definition-block">
+<p><strong>Short answer:</strong> an AI agent can be talked into leaking your data when one session holds private data, reads content an outsider can write, and has a way to send things out. To check yours, list every tool in the session and mark which of those three it supplies. In the 11 MCP servers I audited, only three supply a strict outbound channel.</p>
+</div>
+
+<p><strong>Published 10 December 2026.</strong> I read the two Willison posts, Meta's Agents Rule of Two post, the MCP specification and the README files of two of the servers on 10 December 2026. The tool inventory, the classification and the tests are mine, run the same day. I did not run a live prompt-injection attack against any of these servers, so nothing below is an attack success rate. Every claim says who measured it.</p>
+
+<h2 id="1-the-decision-and-who-owns-it">1. The decision, and who owns it</h2>
+<p>The question a CTO or a security lead has to answer is short: for each agent we run, can one session do all three of the things below? If it can, we either remove one of them or accept that a human approves every consequential step.</p>
+<p>This is a decision for the engineer who connects the tools and the person who owns the data the agent can reach, together. It comes up at three moments: when someone adds a server to an agent's configuration, when an agent starts reading content from outside the company (a support inbox, a public issue tracker, the open web), and when a vendor ships a new version that adds tools. I picked an audit format for this post because a framework you can read in two minutes does not change what gets connected on a Tuesday afternoon. A list of tools with three marks next to each one does.</p>
+
+<h2 id="2-why-this-is-still-open-what-the-sources-say">2. Why this is still open: what the sources say</h2>
+<p>Simon Willison named the pattern on 16 June 2025. His <a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/" target="_blank" rel="noopener">lethal trifecta</a> is access to your private data, exposure to untrusted content, and the ability to communicate externally. His summary: "If your agent combines these three features, an attacker can easily trick it into accessing your private data and sending it to that attacker." He also points at the protocol most agents use to get their tools: MCP "encourages users to mix and match tools from different sources that can do different things." And he notes how little an outbound channel needs to be: "If a tool can make an HTTP request, to an API, or to load an image, or even providing a link for a user to click, that tool can be used to pass stolen information back to an attacker." (I replaced a dash in that sentence with commas; the meaning is his.)</p>
+<p>On 31 October 2025 Meta published the <a href="https://ai.meta.com/blog/practical-ai-agent-security/" target="_blank" rel="noopener">Agents Rule of Two</a>. It states that "agents must satisfy no more than two of the following three properties within a session": process untrustworthy inputs [A], have access to sensitive systems or private data [B], and change state or communicate externally [C]. If an agent needs all three without starting a fresh session, Meta says it "should not be permitted to operate autonomously and at a minimum requires supervision." Meta's third property is wider than Willison's. It includes changing state, not only sending data out.</p>
+<p>Willison's <a href="https://simonwillison.net/2025/Nov/2/new-prompt-injection-papers/" target="_blank" rel="noopener">2 November 2025 reply</a> to Meta adds one correction I use below. Meta's first diagram marked the pairing of untrusted input and state change as safe, and Willison objected: "Even without access to private systems or sensitive data that pairing can still produce harmful results." Meta's author responded that sensitive systems belong in circle B, and Meta changed the label from "safe" to "lower risk".</p>
+<p>The reason to design around the combination, and not filter for it, is the second paper in that same Willison post. <a href="https://arxiv.org/abs/2510.09023" target="_blank" rel="noopener">The Attacker Moves Second</a> (arXiv 2510.09023, 10 October 2025, fourteen authors) reports bypassing 12 recent prompt-injection and jailbreak defenses "with attack success rate above 90% for most", and notes that "the majority of defenses originally reported near-zero attack success rates." That is the paper's own result under adaptive attackers, and I did not reproduce it. It is the reason the sources above argue for removing a leg, not for adding a classifier.</p>
+
+<h2 id="3-the-checklist-three-questions-per-tool">3. The checklist: three questions per tool</h2>
+<p>I wrote this rubric down before I opened any server's tool list. It asks three questions of each tool, and a fourth for Meta's version of the rule.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Leg</th><th>Question to ask of each tool</th><th>Marked Y when</th><th>Marked C when</th></tr></thead>
+<tbody>
+<tr><td data-label="Leg">P: private data</td><td data-label="Question to ask of each tool">Does it return content or metadata from a store an outsider cannot read?</td><td data-label="Marked Y when">Local files, repository history, a private memory graph, a workspace. GitHub tools count as Y if the token can see private repositories.</td><td data-label="Marked C when">Only under a condition, such as a browser profile that happens to hold a login.</td></tr>
+<tr><td data-label="Leg">U: untrusted input</td><td data-label="Question to ask of each tool">Can the text or images it returns be written by someone outside your control?</td><td data-label="Marked Y when">Web pages, issue and pull request bodies and comments on a repository that accepts outside issues, third-party documentation.</td><td data-label="Marked C when">Content that is outsider-written only sometimes: downloaded files, cloned code, a shared workspace, notes stored earlier.</td></tr>
+<tr><td data-label="Leg">X: exfiltration channel</td><td data-label="Question to ask of each tool">Can it send data to a place the attacker can choose or read?</td><td data-label="Marked Y when">An HTTP request to a model-chosen URL, a browser navigation, a comment or file written to a public repository.</td><td data-label="Marked C when">Readable by the attacker only if a sharing setting allows it, such as a shared Notion page. A fixed vendor API does not count: the data leaves, but the attacker cannot read it there.</td></tr>
+<tr><td data-label="Leg">S: state change</td><td data-label="Question to ask of each tool">Does it write anything, locally or remotely?</td><td data-label="Marked Y when">Any write. Reported separately because it belongs to Meta's rule and not to Willison's.</td><td data-label="Marked C when">Not used.</td></tr>
+</tbody>
+</table></div>
+
+<p>A session is the set of servers connected to one agent context. A session has a leg at the highest level of any of its tools. I call it a strict trifecta when P, U and X are all Y, and a loose trifecta when all three are at least C. The classification of each tool is my judgment from its name, its description and, for a few, the project's own documentation. It is not a measurement of anything the tool does at runtime, and another reviewer would move some cells. The per-tool table has 157 rows, so I have not pasted it here; I can send it on request.</p>
+
+<h2 id="4-what-i-ran">4. What I ran</h2>
+<p>I wrote a Python client of about 40 lines that starts an MCP server over stdio, sends <code>initialize</code> and <code>tools/list</code>, follows pagination, and saves the raw JSON. I ran it against 11 servers with dummy credentials, so no call touched a real account. Ten of the 11 came from npm or PyPI at the versions in the table below. GitHub's server ran from its container image, pulled on 10 December 2026 (image created 24 November 2026).</p>
+
+<pre class="code"><code>def rpc_session(cmd, env_extra=None, timeout=90):
+    env = dict(os.environ); env.update(env_extra or {})
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, text=True, bufsize=1)
+    def send(o): p.stdin.write(json.dumps(o) + "\n"); p.stdin.flush()
+    def recv(want_id):
+        end = time.time() + timeout
+        while time.time() &lt; end:
+            r, _, _ = select.select([p.stdout], [], [], 1)
+            if not r:
+                if p.poll() is not None: raise RuntimeError("server exited: " + p.stderr.read()[-500:])
+                continue
+            line = p.stdout.readline()
+            if not line: raise RuntimeError("eof: " + p.stderr.read()[-500:])
+            try: m = json.loads(line)
+            except Exception: continue
+            if m.get("id") == want_id: return m
+        raise TimeoutError("timeout")
+    try:
+        send({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"trifecta-audit","version":"0.1"}}})
+        init = recv(1)
+        send({"jsonrpc":"2.0","method":"notifications/initialized"})
+        tools, cursor, i = [], None, 2
+        while True:
+            send({"jsonrpc":"2.0","id":i,"method":"tools/list","params":({"cursor":cursor} if cursor else {})})
+            r = recv(i); i += 1
+            tools += r["result"]["tools"]; cursor = r["result"].get("nextCursor")
+            if not cursor: break
+        return init["result"], tools</code></pre>
+
+<p>Run once per server, it produced these inventories. The legs are the highest level any tool in that server reaches.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Server (version it reported)</th><th>Tools</th><th>P</th><th>U</th><th>X</th><th>S</th></tr></thead>
+<tbody>
+<tr><td data-label="Server (version it reported)">GitHub official (v2.3.0)</td><td data-label="Tools">46</td><td data-label="P">Y</td><td data-label="U">Y</td><td data-label="X">Y</td><td data-label="S">Y</td></tr>
+<tr><td data-label="Server (version it reported)">Playwright (1.66.0-alpha-2026-11-18)</td><td data-label="Tools">25</td><td data-label="P">Y</td><td data-label="U">Y</td><td data-label="X">Y</td><td data-label="S">Y</td></tr>
+<tr><td data-label="Server (version it reported)">Notion (npm 2.6.1)</td><td data-label="Tools">24</td><td data-label="P">Y</td><td data-label="U">C</td><td data-label="X">C</td><td data-label="S">Y</td></tr>
+<tr><td data-label="Server (version it reported)">Everything reference (2.4.1)</td><td data-label="Tools">16</td><td data-label="P">C</td><td data-label="U">C</td><td data-label="X">C</td><td data-label="S">-</td></tr>
+<tr><td data-label="Server (version it reported)">Filesystem (2.4.2)</td><td data-label="Tools">16</td><td data-label="P">Y</td><td data-label="U">C</td><td data-label="X">-</td><td data-label="S">Y</td></tr>
+<tr><td data-label="Server (version it reported)">Git (2026.12.5)</td><td data-label="Tools">14</td><td data-label="P">Y</td><td data-label="U">C</td><td data-label="X">-</td><td data-label="S">Y</td></tr>
+<tr><td data-label="Server (version it reported)">Memory (2.2.3)</td><td data-label="Tools">9</td><td data-label="P">Y</td><td data-label="U">C</td><td data-label="X">-</td><td data-label="S">Y</td></tr>
+<tr><td data-label="Server (version it reported)">Time (2026.12.5)</td><td data-label="Tools">3</td><td data-label="P">-</td><td data-label="U">-</td><td data-label="X">-</td><td data-label="S">-</td></tr>
+<tr><td data-label="Server (version it reported)">Context7 (4.9.8)</td><td data-label="Tools">2</td><td data-label="P">-</td><td data-label="U">Y</td><td data-label="X">-</td><td data-label="S">-</td></tr>
+<tr><td data-label="Server (version it reported)">Fetch (2026.12.5)</td><td data-label="Tools">1</td><td data-label="P">-</td><td data-label="U">Y</td><td data-label="X">Y</td><td data-label="S">-</td></tr>
+<tr><td data-label="Server (version it reported)">Sequential thinking (2.2.1)</td><td data-label="Tools">1</td><td data-label="P">-</td><td data-label="U">-</td><td data-label="X">-</td><td data-label="S">-</td></tr>
+</tbody>
+</table></div>
+
+<p>That is 157 tools. 104 of them carry at least one of P, U or X at some level, and 53 carry none. I also wrote 143 checks that recount the headline numbers by a second route, for example by computing strict pairs with set algebra instead of the classifier's own helper. They pass. Passing means the arithmetic is consistent with my labels, not that my labels are right.</p>
+
+<h2 id="5-what-the-157-tools-showed">5. What the 157 tools showed</h2>
+<p><strong>One tool completes the strict trifecta by itself.</strong> It is Playwright's <code>browser_run_code_unsafe</code>, whose own description says it "executes arbitrary JavaScript in the Playwright server process and is RCE-equivalent." I marked it P (it can read anything the host can), U (it runs against page content) and X (it can make requests anywhere). I would not expose that tool to a model that reads web pages. A second Playwright tool, <code>browser_evaluate</code>, reaches the loose trifecta alone.</p>
+<p><strong>Two servers are a strict trifecta on their own.</strong> Playwright and GitHub's official server. For GitHub that depends on two assumptions I stated up front: the token can read private repositories, and it can write to at least one public repository. Those are common settings, not guaranteed ones. Notion and the Everything reference server reach the loose version only.</p>
+<p><strong>The outbound channel is the scarce leg.</strong> Six of the 11 servers supply P at the strict level, four supply U, and only three supply X: Fetch, GitHub and Playwright. Notion and Everything supply X conditionally.</p>
+<pre class="code"><code>single servers, strict: ['github-official', 'playwright']  loose-only: ['everything', 'notion']
+2-server sessions: 55 total, strict 23 (42%), loose 37 (67%)
+  emergent (strict as a set, no single member strict): 4 ['fetch + filesystem', 'fetch + git', 'fetch + memory', 'fetch + notion']
+3-server sessions: 165 total, strict 103 (62%), loose 142 (86%)
+  emergent (strict as a set, no single member strict): 22 </code></pre>
+<p>That output is from <code>analyze.py</code> on the raw tool lists. <strong>Composition is where the risk appears.</strong> Of the 55 possible two-server sessions, 23 are a strict trifecta (42%). That number is inflated, because any pair containing GitHub or Playwright qualifies trivially. The count that matters is pairs where neither member is a trifecta alone. There are four, and all four share one member: Fetch plus Filesystem, Fetch plus Git, Fetch plus Memory, and Fetch plus Notion. A server with one tool and no private data of its own turns four ordinary servers into a data-theft path. Among the 165 three-server sessions, 103 are strict (62%) and 22 of those have no single trifecta member. These percentages describe my 11 servers, not the MCP ecosystem. I chose them because they run without credentials. Treat them as an illustration of how fast combinations accumulate, not a prevalence estimate.</p>
+<p>One default made me change a label. Fetch's own README says the server "can access local/internal IP addresses and may represent a security risk", and then adds that by default it refuses private, loopback and link-local addresses, including cloud metadata endpoints. I had planned to mark Fetch as P-conditional. With that default, I left P blank. If you start it with <code>--allow-private-ips</code>, the README says that guard is off, and Fetch alone becomes a loose trifecta on a machine with an intranet.</p>
+
+<h2 id="6-why-the-tools-own-annotations-do-not-answer-it">6. Why the tools' own annotations do not answer it</h2>
+<p>MCP tools can carry annotations: <code>readOnlyHint</code>, <code>destructiveHint</code>, <code>idempotentHint</code> and <code>openWorldHint</code>. The last one sounds like the outbound-channel question. I checked whether it could replace the audit.</p>
+<p>The MCP specification (2025-06-18) says: "all properties in ToolAnnotations are hints. They are not guaranteed to provide a faithful description of tool behavior." It adds: "Clients should never make tool use decisions based on ToolAnnotations received from untrusted servers." It defines <code>openWorldHint</code> as true when the tool "may interact with an 'open world' of external entities", and its default is true.</p>
+<p>Against my 157 tools: 29 declare <code>openWorldHint</code> true, 58 declare it false, and 70 declare nothing. The 70 are every tool on the GitHub and Notion servers. By the spec's default they all count as open-world, so the hint cannot separate GitHub's 27 read tools from its 19 write tools, which is the distinction that decides the outbound leg. The other failure runs the opposite way. Ten tools explicitly declare themselves closed-world and, under my rubric, can still return text an outsider wrote: Filesystem's four read tools, Git's diff, log and show, and Memory's three read tools. A memory graph is the clearest case. It is closed-world by design, and it will faithfully return an instruction that was planted in it last week by a web page.</p>
+<p>Annotations are useful for a client's approval prompts. They are not an audit. Separately, Notion marks two read operations, <code>API-post-search</code> and <code>API-query-data-source</code>, as destructive, which reads as a side effect of the HTTP verb behind them. I mention it only because an automated policy that trusted that flag would block the two tools you most need to read.</p>
+
+<h2 id="7-four-options-for-getting-to-two-of-three">7. Four options for getting to two of three</h2>
+<p>Both Willison and Meta say the same thing in different words: design out one leg. You have four real choices, and doing nothing is a fifth that some teams choose without noticing.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Option</th><th>What it commits you to</th><th>Where it is hardest</th></tr></thead>
+<tbody>
+<tr><td data-label="Option">Drop P: no private data in this session</td><td data-label="What it commits you to">A separate session or sandbox for anything that reads the web or an inbox, with no mounted files, memory or logged-in profile.</td><td data-label="Where it is hardest">The agent is useful because of the data. It only works for research and triage jobs.</td></tr>
+<tr><td data-label="Option">Drop U: no outsider-written content</td><td data-label="What it commits you to">Only content from sources you control. No public issues, no open web, no inbound mail.</td><td data-label="Where it is hardest">Hard to prove. Memory and files can carry yesterday's untrusted text into today's session.</td></tr>
+<tr><td data-label="Option">Drop X: no outbound channel</td><td data-label="What it commits you to">Read-only tools, no URL fetching with model-chosen addresses, no writes to places an outsider can read.</td><td data-label="Where it is hardest">Every write the agent is meant to do is a possible channel. Output has to pass through a human.</td></tr>
+<tr><td data-label="Option">Keep all three, supervised</td><td data-label="What it commits you to">A person approves each consequential step, as Meta's rule allows.</td><td data-label="Where it is hardest">Approval fatigue. See my test of where approval gates hold in the <a href="/blog/ai-agent-approval-gate-placement.html">approval gate post</a>.</td></tr>
+<tr><td data-label="Option">Do nothing</td><td data-label="What it commits you to">Relying on the model, a system prompt or a filter to refuse.</td><td data-label="Where it is hardest">The adaptive-attack paper above is the evidence against this.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="8-what-each-option-costs-measured-in-tools">8. What each option costs, measured in tools</h2>
+<p>I built three session bundles from the 11 servers and counted how many tools you must switch off, or put behind approval, to take one leg out. These bundles are mine, chosen to resemble common setups, not a survey of how teams configure agents. The count is a measure of surface to manage, not of value lost: switching off GitHub's issue reader is one cheap-looking tool that may be the whole point of the agent.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Bundle (tools)</th><th>Drop P</th><th>Drop U</th><th>Drop X</th></tr></thead>
+<tbody>
+<tr><td data-label="Bundle (tools)">Coding agent: Filesystem, Git, GitHub, Fetch, Context7 (79)</td><td data-label="Drop P">38 strict, 39 with conditional</td><td data-label="Drop U">8 strict, 24 with conditional</td><td data-label="Drop X">11 strict, 20 with conditional</td></tr>
+<tr><td data-label="Bundle (tools)">Browser research agent: Playwright, Memory, Time, Sequential thinking (38)</td><td data-label="Drop P">4 strict, 9 with conditional</td><td data-label="Drop U">10 strict, 13 with conditional</td><td data-label="Drop X">7 strict, 7 with conditional</td></tr>
+<tr><td data-label="Bundle (tools)">Workspace assistant: Notion, Fetch, Memory (34)</td><td data-label="Drop P">17 strict, 17 with conditional</td><td data-label="Drop U">1 strict, 11 with conditional</td><td data-label="Drop X">1 strict, 11 with conditional</td></tr>
+</tbody>
+</table></div>
+
+<p>Two readings. In the browser bundle, the cheapest cut is private data: four tools, namely Memory's three reads and <code>browser_run_code_unsafe</code>. Take the memory server out of any session that browses, and do not expose the unsafe code tool, and the session loses P at the strict level. In the workspace bundle, one tool, Fetch, is the only strict supplier of both U and X. Remove it and the strict trifecta is gone, though Notion's own writes and shared content still leave a loose one. The coding bundle is the expensive one: the private leg is spread across 38 tools, so dropping it means giving up the agent's job.</p>
+
+<h2 id="9-one-control-i-measured-github-read-only-mode">9. One control I measured: GitHub read-only mode</h2>
+<p>GitHub's README offers a read-only mode. I started the same container image with <code>GITHUB_READ_ONLY=1</code> and listed the tools again. The count went from 46 to 27. The 19 tools that disappeared are exactly the 19 I had rated as an outbound channel, 10 at Y and 9 at C, and they are also exactly the 19 whose annotation says <code>readOnlyHint</code> false. No tool I rated X remained. That is the cleanest result in this audit: one flag removed the whole X leg of the largest server, and the tool list proves it.</p>
+<p>The same README documents a lockdown mode that filters content from authors without push access, and it is careful about what it promises. Lockdown "is a best-effort content filter intended to reduce the risk of prompt injection" and "is not an authorization boundary: it does not change what the underlying GitHub credential can read or write." I treat it as a reduction of U, not a removal, and I did not mark any tool differently because of it.</p>
+<p>Re-running the coding bundle with GitHub in read-only mode and without Fetch leaves P, U and S and no X, so it is no longer a trifecta. Under Meta's rule it still holds three properties, because Filesystem and Git together have 12 tools that write locally. So the read-only server gets you to two of three under Willison's definition, and the remaining local writes need a human approval or a sandbox under Meta's.</p>
+
+<h2 id="10-decision-matrix">10. Decision matrix</h2>
+<p>The scores are my judgment on a 1 to 5 scale where 5 is best, and the reasons are in the cells so you can disagree with them.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Option</th><th>Strength of the guarantee</th><th>Ease of enforcing</th><th>Keeps the agent useful</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td data-label="Option">Drop P</td><td data-label="Strength of the guarantee">5</td><td data-label="Ease of enforcing">3</td><td data-label="Keeps the agent useful">2</td><td data-label="Why">Nothing private to steal, but the session needs a hard boundary and loses the data it was built for.</td></tr>
+<tr><td data-label="Option">Drop U</td><td data-label="Strength of the guarantee">3</td><td data-label="Ease of enforcing">2</td><td data-label="Keeps the agent useful">3</td><td data-label="Why">Strong only if the source list is really closed; stored memory and files leak outsider text back in.</td></tr>
+<tr><td data-label="Option">Drop X</td><td data-label="Strength of the guarantee">4</td><td data-label="Ease of enforcing">4</td><td data-label="Keeps the agent useful">3</td><td data-label="Why">A flag or a short tool list enforces it, as read-only mode did. Remaining local writes still need review.</td></tr>
+<tr><td data-label="Option">Supervise all three</td><td data-label="Strength of the guarantee">3</td><td data-label="Ease of enforcing">3</td><td data-label="Keeps the agent useful">4</td><td data-label="Why">Holds while a person reads each prompt carefully, and weakens as approvals pile up.</td></tr>
+<tr><td data-label="Option">Do nothing</td><td data-label="Strength of the guarantee">1</td><td data-label="Ease of enforcing">5</td><td data-label="Keeps the agent useful">5</td><td data-label="Why">Costs nothing until the first successful injection.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="11-recommendation-by-scenario">11. Recommendation by scenario</h2>
+<p>My recommendation is to drop X wherever you can, because it was the leg I could remove and verify with a flag and a tool list. Where you cannot, drop P for anything that touches the open web. What flips each answer is named.</p>
+<ul>
+<li><strong>A coding agent on a repository that accepts outside issues.</strong> Run GitHub in read-only mode, keep Fetch out of that session, and send any write through a pull request a person reviews. It flips if the repository is private and only your own staff can file issues, which moves U from Y to C.</li>
+<li><strong>A browser research agent.</strong> Run it in a clean browser profile with no logins, keep the memory server out of the session, and do not expose <code>browser_run_code_unsafe</code>. It flips if the research needs a logged-in site, because then P is back.</li>
+<li><strong>A workspace assistant over Notion or similar.</strong> Remove the URL fetcher and require approval for any write to a page that is shared outside the team. It flips if guests or external forms can write into the workspace, because U is then Y and the shared-page writes become a real channel.</li>
+<li><strong>An internal agent with no outside text.</strong> Filesystem, Git and Memory fail the strict trifecta for lack of an outbound channel, so Willison's rule is met. Meta's rule is not: private data plus local writes is two, and U at C makes it a possible three. Keep writes inside one working directory and review diffs. It flips the first time the agent reads a downloaded file or a pasted ticket.</li>
+<li><strong>A documentation helper.</strong> Context7 plus Time plus Sequential thinking holds one property, untrusted input, so it passes. It flips the moment someone adds Filesystem and Fetch to it.</li>
+</ul>
+
+<h2 id="12-how-to-audit-your-own-agent-in-an-hour">12. How to audit your own agent in an hour</h2>
+<p>This is the migration path from "we connected what was convenient" to a session you can defend. I would do it in this order.</p>
+<ol>
+<li><strong>Write down each session, not each config file.</strong> A session is what is connected to one context window. Two servers in two sessions are not a trifecta. The same two in one session are.</li>
+<li><strong>List the tools.</strong> Start each server with a dummy credential, send <code>tools/list</code>, and save the raw JSON, as in the code above. Do not rely on a README, since GitHub's server ships 46 tools today and a release can change that.</li>
+<li><strong>Mark P, U, X and S for each tool with the rubric</strong> before you look at the totals, so the result cannot nudge the labels. Treat any tool that takes a URL, sends a message, opens a page or writes to a shared place as X until shown otherwise.</li>
+<li><strong>Find the sessions that hold all three at Y</strong>, then the ones at C. For each, pick the leg with the cheapest removal and check it by re-listing the tools afterwards, as I did with the read-only flag.</li>
+<li><strong>Put a human in front of what remains.</strong> The approval-gate and tool-trust results are in my posts on <a href="/blog/ai-agent-approval-gate-placement.html">where an approval gate must live</a> and on <a href="/blog/cve-2025-54136-mcpoison-tool-trust.html">CVE-2025-54136 and tool trust</a>.</li>
+<li><strong>Re-run it on every server upgrade.</strong> The audit is a function of the tool list, and the tool list changes with versions.</li>
+</ol>
+<p>If you are deciding whether an agent is the right shape for a job at all, my <a href="/blog/ai-agents-vs-workflows-decision-guide.html">agents versus workflows guide</a> comes first, and the <a href="/tools/ai-readiness-assessment.html">AI readiness assessment</a> covers the broader question. The <a href="/roi-calculator.html">ROI calculator</a> can price the review time that supervision adds. If you want a second pair of eyes on an agent you are about to connect to production data, that is the work on the <a href="/ai-agents.html">AI agents</a> page.</p>
+
+<h2 id="13-what-this-audit-does-not-show">13. What this audit does not show</h2>
+<p>I did not run an injection attack, so I cannot tell you that any bundle above is exploitable in practice, only that it has the ingredients. The classification is mine and some cells are judgment calls, such as GitHub's private-repository assumption and Fetch's default address guard. Eleven servers is a small sample, picked because they start without credentials, and the combination percentages do not describe the wider ecosystem. Tool counts stand in for management effort, which is not value. And the rule itself is a design principle with one acknowledged gap: Willison's objection that untrusted input plus state change is risky even without private data means a passing score on the trifecta is not a clean bill of health.</p>
+<p>I kept the rubric, the raw tool lists, the classifier, the analysis output and the 143 checks; they are not published on this page. I ran everything on 10 December 2026 against the versions in the table in section 4, and a newer release of any server may give different counts.</p>
+
+        <div class="article-faq">
+            <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
+            <div class="faq-item">
+                <h3>What is the lethal trifecta in AI agents?</h3>
+                <p>It is Simon Willison's name for three capabilities that are dangerous together in one agent session: access to your private data, exposure to content an attacker can write, and the ability to communicate externally. An agent that has all three can be tricked by text it reads into sending your private data to the attacker.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Is the lethal trifecta the same as Meta's Agents Rule of Two?</h3>
+                <p>No. Meta's rule, published on 31 October 2025, says an agent should hold no more than two of three properties in a session: untrusted input, access to sensitive systems or private data, and the ability to change state or communicate externally. Its third property is wider than Willison's, because it includes any state change, not only sending data out.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Do MCP tool annotations tell me whether an agent is exposed?</h3>
+                <p>Not reliably. The MCP specification calls every annotation a hint and says clients should never base tool use decisions on annotations from untrusted servers. In my audit, 70 of 157 tools declared no openWorldHint, which the specification treats as open-world, and 10 tools declared themselves closed-world while still able to return text an outsider wrote.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Which leg of the trifecta is cheapest to remove?</h3>
+                <p>It depends on the session. In my three test bundles the cheapest cut was private data for a browser agent, the URL fetcher for a workspace assistant, and the untrusted-input tools for a coding agent. For GitHub's server, one read-only setting removed all 19 write tools, which were exactly the tools I had rated as outbound channels.</p>
+            </div>
+        </div>
+
+      <aside class="post-author" aria-label="About the author">
+        <div class="post-author__mark" aria-hidden="true"><svg viewBox="0 0 96 80"><rect x="10" y="37" width="2.4" height="6" rx="1.2"/><rect x="15" y="29" width="2.4" height="22" rx="1.2"/><rect x="20" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="25" y="33.5" width="2.4" height="13" rx="1.2"/><rect x="30" y="29.5" width="2.4" height="21" rx="1.2"/><rect x="35" y="28" width="2.4" height="24" rx="1.2"/><rect x="40" y="34" width="2.4" height="12" rx="1.2"/><rect x="45" y="37" width="2.4" height="6" rx="1.2"/><rect x="50" y="33" width="2.4" height="14" rx="1.2"/><rect x="55" y="30.5" width="2.4" height="19" rx="1.2"/><rect x="60" y="36" width="2.4" height="8" rx="1.2"/><rect x="65" y="26" width="2.4" height="28" rx="1.2"/><rect x="70" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="75" y="34.5" width="2.4" height="11" rx="1.2"/><rect x="80" y="32" width="2.4" height="16" rx="1.2"/><path d="M84 40h6"/></svg></div>
+        <div class="post-author__text">
+          <p class="post-author__name"><a href="/about.html">Suyash Raj</a></p>
+          <p class="post-author__bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</p>
+          <p class="post-author__trust"><a class="trust" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a></p>
+        </div>
+      </aside>
+    </article>
+  </div>
+
+  <section class="post-related" aria-labelledby="related-h" data-sc-act="flow">
+    <div class="post-related__in">
+      <h2 class="display post-related__h" id="related-h">Related posts</h2>
+      <div class="post-related__grid">
+        <a class="post-related__card" href="/blog/cve-2025-54136-mcpoison-tool-trust.html"><span class="post-related__title">CVE-2025-54136 MCPoison Explained: Tool-Trust Lessons</span><span class="post-related__dek">Cursor trusted an MCP server by its name, so a swapped command ran with no new prompt.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/ai-agent-approval-gate-placement.html"><span class="post-related__title">AI Agent Approval Gate: Where It Must Live (Tested)</span><span class="post-related__dek">Four gate placements tested against destructive tool calls on a real Postgres.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/mcp-server-vs-webhook-automation-builders.html"><span class="post-related__title">MCP server vs webhook: when the server wins</span><span class="post-related__dek">One job rebuilt as an MCP server, both versions run, and what actually changed.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="endband" data-sc-act="flow">
+    <div class="endband__in">
+      <div>
+        <h2 class="display endband__title">Got something worth building?</h2>
+        <p class="endband__line">Thirty minutes, no deck. Tell me what you are trying to automate and I will tell you whether it is worth doing, who should do it, and roughly what it costs.</p>
+      </div>
+      <div class="endband__act">
+        <a class="btn btn--light" href="/qualify.html">Book a call <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="link link--light" href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
+        <a class="trust trust--light" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+      </div>
+    </div>
+    <footer class="foot">
+      <span class="foot__mark">Suyash Raj</span>
+      <ul>
+        <li><a href="/consulting.html">Consulting</a></li>
+        <li><a href="/ai-agents.html">AI Agents</a></li>
+        <li><a href="/n8n-automation.html">n8n Automation</a></li>
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://rajsuyash.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a></li>
+        <li><a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></li>
+      </ul>
+      <span>© 2026 Suyash Raj</span>
+    </footer>
+  </section>
+</main>
+<script src="../site.js?v=8"></script>
+<script src="../scrollcraft.js?v=8"></script>
+<script>window.SC = ScrollCraft.mount(document.body);</script>
+<script src="blog.js?v=8"></script>
+</body>
+</html>
