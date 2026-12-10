@@ -1,17 +1,15 @@
-/* Page-local motion for the profile prototype (v2). Reads scroll state and the
-   engine's --sc-p; writes only transform, opacity and clip-path. */
+/* Page-local motion for the profile prototype. Reads scroll state and the
+   engine's --sc-p; writes transform, opacity, the hero canvas and the hero's --p/--mx/--my. */
 (function () {
   'use strict';
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
-  var smooth = function (t) { return t * t * (3 - 2 * t); };
   var actP = function (el) { return parseFloat(el.style.getPropertyValue('--sc-p')) || 0; };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   var vh = innerHeight, vw = innerWidth;
-  addEventListener('resize', function () { vh = innerHeight; vw = innerWidth; }, { passive: true });
+  addEventListener('resize', function () { vh = innerHeight; vw = innerWidth; measure(); }, { passive: true });
 
   /* ---- nav: shrink once the page moves, running head per chapter */
   var nav = $('#nav');
@@ -19,30 +17,340 @@
   var chapters = $$('[data-folio]');
   var folioText = null;
 
-  /* ---- hero: the name rolls word by word into Devanagari; a white copy
-     shows wherever the name crosses the cobalt arch */
+  /* ---- hero: a particle sphere with two orbit rings on a fixed full-viewport canvas. .hero is a scroll runway
+     (--run viewport heights, see page.css) and .hero__stage stays pinned while t runs 0..1 over it:
+       name changes script, chips drift out, text column and grid ease out, the camera flies into the sphere
+       (radius grows exponentially, particles and rings scale with it and leave past the screen edges), then the
+       sphere's fill blends into the next section's surface. .statement sits under the canvas by then; at t = 1 the
+       canvas stops drawing and the pinned stage is hidden. Reduced motion: no runway, the sphere sits at rest and
+       scrolls away with the hero. t is the raw scroll position, so reverse scroll plays everything backwards exactly.
+     Every window below is a t range [from, to]. */
+  var ROLL = [0.02, 0.20];        // name changes Latin -> Devanagari
+  var ROLL_OVERLAP = 0.7;         // Latin has left by this fraction of ROLL, Devanagari starts arriving at 1 - this: the two overlap
+  var ROLL_LIFT = 1.2;            // the name rolls: each script slides this far (x name font-size) behind the name's clip edge, always full ink
+  var CHIP_FADE = [0, 0.18];      // chips fade out...
+  var CHIP_DRIFT = [0, 0.24];     // ...while drifting out along their own direction
+  var CHIP_DIST = 0.28;           // drift distance, x the scene width
+  var TEXT_OUT = { avail: [0.06, 0.20], role: [0.08, 0.24], line: [0.10, 0.26], act: [0.12, 0.28], grid: [0.14, 0.34], name: [0.24, 0.42] }; // ease-out windows
+  var TEXT_LIFT = 24;             // px the text rises while it leaves
+  var CLEAR = 40, CLEAR_BAND = 140; // text is hidden once the sphere's edge is within CLEAR px of it, and fades over the CLEAR_BAND px before that
+  var SHADOW_OUT = [0, 0.15];     // ground shadow
+  var CENTRE = [0, 0.7];          // sphere centre eases to the viewport centre
+  var GROW = [0.06, 0.86];        // r = r0 * (rEnd / r0) ^ u, u = t across this window: the camera flies in at a constant zoom rate
+  var PARTS_OUT = [0.62, 0.84];    // particles and rings, by now far outside the screen, fade
+  var BLEND = [0.84, 0.96];       // fill blends to flat cobalt, the practice section's surface (page.css), once the edge is off screen
+  var SCATTER = 1.2;              // how much further the shell's particles spread at full flight
+  var DOT_GROWTH = 0.55;          // dots grow with the scene scale ^ this, so they stay dots
+  var COBALT = [43, 63, 192]; // = .statement background in page.css
   var hero = $('#top');
+  var stage = $('#heroStage');
+  var scene = $('.hero__scene');
+  var chipsEl = $('#orbChips');
+  var orb = $('#orb');
+  var octx = orb.getContext('2d');
+  // Name: the Devanagari ships hidden; only this script un-hides it, so a stale script leaves the Latin name alone.
   var nameEl = $('#name');
-  var knock = $('#nameKnock');
-  Array.prototype.forEach.call(nameEl.children, function (c) { knock.appendChild(c.cloneNode(true)); });
-  // The Devanagari ships hidden. Only this script un-hides it, so a late or
-  // stale script leaves the Latin name alone at rest.
-  if (!reduce) $$('.roll__deva', hero).forEach(function (d) { d.hidden = false; });
-  var rolls = [$$('.roll__in', nameEl), $$('.roll__in', knock)];
-  var arch = $('.arch');
-  var lastRoll = '';
-  var lastKnock = '';
+  var nmLatin = $('.nm--latin', nameEl), nmDeva = $('.nm--deva', nameEl);
+  if (!reduce) nmDeva.hidden = false;
+  var ease = function (t) { return t * t * (3 - 2 * t); };
+  var win = function (t, w) { return clamp((t - w[0]) / (w[1] - w[0]), 0, 1); };
+  var mixc = function (a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
+  var rgb = function (c) { return 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')'; };
+  var TAU = 6.2832, M = 120, F = 5.5, N = 2000;
+  var COL = ['rgb(43,63,192)', 'rgb(174,184,242)', 'rgb(251,251,246)', 'rgb(17,19,24)'];
+  var seed = 7;
+  var rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  var pts = [], dust = [];
+  (function seedPoints() {
+    var i;
+    // shell: points spread evenly over a sphere
+    for (i = 0; i < N; i++) {
+      var y = 1 - 2 * (i + 0.5) / N, r = Math.sqrt(1 - y * y), a = i * 2.399963, k = rnd();
+      pts.push({ x: Math.cos(a) * r, y: y, z: Math.sin(a) * r, s: rnd(), w: rnd(), c: k < 0.5 ? 0 : (k < 0.8 ? 1 : (k < 0.94 ? 2 : 3)) });
+    }
+    // dust: a few specks drifting further out
+    for (i = 0; i < 44; i++) {
+      var u = rnd() * 2 - 1, th = rnd() * TAU, rr = Math.sqrt(1 - u * u), d = 1.7 + rnd() * 0.9;
+      dust.push({ x: Math.cos(th) * rr * d, y: u * d * 0.8, z: Math.sin(th) * rr * d, s: rnd(), w: 0, c: rnd() < 0.5 ? 0 : 1 });
+    }
+  })();
+  var pbuf = new Float32Array(N * 3), dbuf = new Float32Array(dust.length * 3);
+  var orbRings = [
+    { r: 1.36, tilt: 0.4, roll: -0.42, sp: 0.55, ph: 0.4, dir: 1, sats: [0], buf: new Float32Array((M + 2) * 3) },
+    { r: 1.58, tilt: 0.5, roll: 0.32, sp: -0.38, ph: 2.1, dir: -1, sats: [0, 3.3], buf: new Float32Array((M + 3) * 3) }
+  ];
+  var oT = 0, oLast = 0, oMx = 0, oMy = 0, oTx = 0, oTy = 0, oPos = '', oHidden = false;
+  addEventListener('pointermove', function (e) {
+    oTx = (e.clientX / Math.max(1, innerWidth)) * 2 - 1;
+    oTy = (e.clientY / Math.max(1, innerHeight)) * 2 - 1;
+  }, { passive: true });
 
-  /* ---- voice signature inside the arch */
-  var sigLayers = $$('.sig__layer').map(function (g) { return { el: g, depth: parseFloat(g.getAttribute('data-depth')) || 1 }; });
-  var sigBars = $$('.sig__bar');
-  var lean = { x: 0, y: 0, tx: 0, ty: 0 };
-  if (finePointer && !reduce) {
-    addEventListener('pointermove', function (e) {
-      var r = arch.getBoundingClientRect();
-      lean.tx = clamp((e.clientX - (r.left + r.width / 2)) / r.width, -1, 1);
-      lean.ty = clamp((e.clientY - (r.top + r.height / 2)) / r.height, -1, 1);
-    }, { passive: true });
+  // Text that leaves before the sphere reaches it. Each item hides on its time window AND on distance: whichever is
+  // further along wins, so the sphere's edge can never slice a glyph. rects are text boxes in viewport px at rest.
+  var fades = [
+    { el: $('.hero__avail'), win: TEXT_OUT.avail },
+    { el: $('.hero__role'), win: TEXT_OUT.role },
+    { el: $('.hero__line'), win: TEXT_OUT.line },
+    { el: $('.hero__act'), win: TEXT_OUT.act },
+    { el: $('.hero__grid'), win: TEXT_OUT.grid, still: true },
+    { el: nameEl, win: TEXT_OUT.name }
+  ];
+  var measure = function () {
+    var sb = stage.getBoundingClientRect();
+    fades.forEach(function (f) {
+      f.rects = [];
+      if (f.still) return; // grid lines: the time window only
+      var held = f.el.style.transform; f.el.style.transform = '';
+      var rg = document.createRange();
+      var nodes = f.el === nameEl ? [nmLatin] : f.el.classList.contains('hero__act') ? Array.prototype.slice.call(f.el.children) : [f.el];
+      nodes.forEach(function (n) {
+        rg.selectNodeContents(n);
+        var r = n === nmLatin ? { left: sb.left + nameEl.offsetLeft + n.offsetLeft, top: nameEl.offsetTop + n.offsetTop, width: n.offsetWidth, height: n.offsetHeight } : (function (b) { return { left: b.left, top: b.top - sb.top, width: b.width, height: b.height }; })(rg.getBoundingClientRect());
+        f.rects.push({ l: r.left, t: r.top, r: r.left + r.width, b: r.top + r.height });
+      });
+      f.el.style.transform = held;
+    });
+  };
+  var nearest = function (rs, x, y) {
+    var best = 1e9;
+    rs.forEach(function (r) {
+      var dx = Math.max(r.l - x, 0, x - r.r), dy = Math.max(r.t - y, 0, y - r.b);
+      best = Math.min(best, Math.sqrt(dx * dx + dy * dy));
+    });
+    return best;
+  };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); });
+  measure();
+
+  function project(list, buf, ry, rx, cx, cy, R, t, amp, scatter) {
+    var cyy = Math.cos(ry), syy = Math.sin(ry), cxx = Math.cos(rx), sxx = Math.sin(rx);
+    var i, q, d, x, y, z, x1, z1, y2, z2, sc, n = list.length;
+    for (i = 0; i < n; i++) {
+      q = list[i];
+      d = 1;
+      if (amp) d += amp * (Math.sin(3 * q.x + t * 0.9) * Math.sin(2.3 * q.y - t * 0.7) + 0.6 * Math.sin(4.1 * q.z + t * 1.3));
+      if (scatter) d += scatter * (0.3 + q.w * 1.5);
+      x = q.x * d; y = q.y * d; z = q.z * d;
+      x1 = x * cyy + z * syy; z1 = z * cyy - x * syy;
+      y2 = y * cxx - z1 * sxx; z2 = y * sxx + z1 * cxx;
+      sc = F / (F - z2);
+      buf[i * 3] = cx + x1 * R * sc; buf[i * 3 + 1] = cy - y2 * R * sc; buf[i * 3 + 2] = z2;
+    }
+  }
+  function ringPoints(g, ry, rx, cx, cy, R, t, p) {
+    var buf = g.buf, r = g.r * (1 + 0.45 * p);
+    var ct = Math.cos(g.tilt + 0.3 * p), st = Math.sin(g.tilt + 0.3 * p), cr = Math.cos(g.roll), sr = Math.sin(g.roll);
+    var cyy = Math.cos(ry * g.dir), syy = Math.sin(ry * g.dir), cxx = Math.cos(rx), sxx = Math.sin(rx);
+    var i, a, x, y, z, xx, yy, x1, z1, y2, z2, sc, total = M + 1 + g.sats.length;
+    for (i = 0; i < total; i++) {
+      a = i <= M ? (i / M) * TAU : t * g.sp + g.ph + g.sats[i - M - 1];
+      x = Math.cos(a) * r; z = Math.sin(a) * r;
+      y = -z * st; z = z * ct;
+      xx = x * cr - y * sr; yy = x * sr + y * cr;
+      x1 = xx * cyy + z * syy; z1 = z * cyy - xx * syy;
+      y2 = yy * cxx - z1 * sxx; z2 = yy * sxx + z1 * cxx;
+      sc = F / (F - z2);
+      buf[i * 3] = cx + x1 * R * sc; buf[i * 3 + 1] = cy - y2 * R * sc; buf[i * 3 + 2] = z2;
+    }
+  }
+  function strokeRing(buf, front) {
+    var i, on = false;
+    octx.beginPath();
+    for (i = 0; i < M; i++) {
+      if ((buf[i * 3 + 2] + buf[i * 3 + 5] >= 0) === front) {
+        if (!on) { octx.moveTo(buf[i * 3], buf[i * 3 + 1]); on = true; }
+        octx.lineTo(buf[i * 3 + 3], buf[i * 3 + 4]);
+      } else { on = false; }
+    }
+    octx.stroke();
+  }
+  function sats(g, front, unit, fade) {
+    var buf = g.buf, j, i, z, zc;
+    for (j = 0; j < g.sats.length; j++) {
+      i = (M + 1 + j) * 3; z = buf[i + 2];
+      if ((z >= 0) !== front) continue;
+      zc = z > 1.5 ? 1.5 : (z < -1.5 ? -1.5 : z);
+      octx.globalAlpha = (front ? 1 : 0.55) * fade;
+      octx.beginPath();
+      octx.arc(buf[i], buf[i + 1], (4.4 + 1.6 * zc) * unit, 0, TAU);
+      octx.fillStyle = COL[0]; octx.fill();
+      octx.lineWidth = 1.5 * unit; octx.strokeStyle = COL[2]; octx.stroke();
+    }
+    octx.globalAlpha = 1;
+  }
+  function dots(buf, list, front, unit, fade) {
+    var last = -1, n = list.length, i, z, zc, q;
+    for (i = 0; i < n; i++) {
+      z = buf[i * 3 + 2];
+      if (front ? z < 0 : z >= 0) continue;
+      q = list[i];
+      zc = z > 1 ? 1 : (z < -1 ? -1 : z);
+      if (q.c !== last) { octx.fillStyle = COL[q.c]; last = q.c; }
+      octx.globalAlpha = (front ? 0.5 + 0.5 * zc : 0.14 + 0.2 * (1 + zc)) * fade;
+      octx.beginPath();
+      octx.arc(buf[i * 3], buf[i * 3 + 1], (0.8 + 1.5 * q.s) * (1 + 0.42 * zc) * unit, 0, TAU);
+      octx.fill();
+    }
+    octx.globalAlpha = 1;
+  }
+  function hideOrb() {
+    octx.clearRect(0, 0, orb.width, orb.height);
+    orb.style.visibility = 'hidden';
+    chipsEl.style.visibility = 'hidden';
+    if (!reduce) stage.style.visibility = 'hidden';
+    oHidden = true; oPos = '';
+  }
+  function showOrb() {
+    orb.style.visibility = ''; chipsEl.style.visibility = ''; stage.style.visibility = '';
+    oHidden = false;
+  }
+  // inline opacity/transform writes are skipped when the value has not changed
+  function put(el, o, ty) {
+    var k = o.toFixed(3) + '|' + ty.toFixed(1);
+    if (el.__k === k) return;
+    el.__k = k;
+    el.style.opacity = o.toFixed(3);
+    el.style.transform = ty ? 'translateY(' + ty.toFixed(1) + 'px)' : '';
+    el.style.pointerEvents = o < 0.1 ? 'none' : '';
+    el.style.visibility = o < 0.02 ? 'hidden' : ''; // faded out: leave the tab order too
+  }
+  function setRoll(t) {
+    var tw = ease(win(t, ROLL));
+    var out = clamp(tw / ROLL_OVERLAP, 0, 1), inn = clamp((tw - (1 - ROLL_OVERLAP)) / ROLL_OVERLAP, 0, 1);
+    var key = out.toFixed(3) + '|' + inn.toFixed(3);
+    if (key === nameEl.__roll) return;
+    nameEl.__roll = key;
+        nmLatin.style.transform = 'translateY(calc(var(--wm-size) * ' + (-ROLL_LIFT * ease(out)).toFixed(4) + '))';
+    nmDeva.style.transform = 'translateY(calc(var(--wm-size) * ' + (ROLL_LIFT * (1 - ease(inn))).toFixed(4) + '))';
+  }
+  function heroFrame(now) {
+    var rect = hero.getBoundingClientRect();
+    var run = rect.height - stage.offsetHeight;
+    var t = reduce || run <= 0 ? 0 : clamp(-rect.top / run, 0, 1);
+    if (reduce ? rect.bottom < 0 : t >= 1) { if (!oHidden) hideOrb(); return; } // past the takeover: no per-frame work
+    if (oHidden) showOrb();
+    var cw = orb.clientWidth, ch = orb.clientHeight;
+    if (!cw || !ch) return;
+    var dpr = Math.min(devicePixelRatio || 1, 2);
+    var W = Math.round(cw * dpr), HH = Math.round(ch * dpr);
+    if (orb.width !== W || orb.height !== HH) { orb.width = W; orb.height = HH; }
+
+    var dt = oLast ? Math.min(0.05, Math.max(0, (now - oLast) / 1000)) : 0.016;
+    oLast = now;
+    if (!reduce) oT += dt;
+    var anim = oT;
+    oMx += (oTx - oMx) * 0.06;
+    oMy += (oTy - oMy) * 0.06;
+    var mx = oMx, my = oMy;
+    if (!reduce) setRoll(t);
+
+    var sr = scene.getBoundingClientRect();
+    var narrow = vw <= 760;
+    var R = Math.min(sr.width * (narrow ? 0.3 : 0.25), sr.height * (narrow ? 0.27 : 0.22));
+    var crRest = R * 0.58;
+    var rcx = sr.left + sr.width * (narrow ? 0.5 : 0.58) + mx * R * 0.07;
+    var rcy = sr.top + sr.height * (narrow ? 0.48 : 0.385) + my * R * 0.05;
+    var rEnd = Math.sqrt(cw * cw + ch * ch) / 2 * 1.04;
+    var ec = ease(win(t, CENTRE));
+    var eg = win(t, GROW);                                         // linear in the exponent: a constant zoom rate
+    var S = Math.exp(Math.log(rEnd / crRest) * eg);               // scene scale: 1 at rest, rEnd / crRest at full flight
+    var cx = rcx + (cw / 2 - rcx) * ec;
+    var cy0 = rcy + (ch / 2 - rcy) * ec;
+    var cy = cy0 + Math.sin(anim * 0.8) * R * 0.035 * (1 - eg);
+    var cr = crRest * S;
+
+    // text, grid and chips follow t, not the draw cadence
+    if (!reduce) {
+      fades.forEach(function (f) {
+        var o = 1 - ease(win(t, f.win));
+        if (!f.still && o > 0) {
+          // the guard's clearance and band shrink to fit a tight layout (phones), so it never fires at rest
+          var gap = nearest(f.rects, rcx, rcy) - crRest;
+          var clr = clamp(gap - 24, 8, CLEAR), band = clamp(gap - clr, 24, CLEAR_BAND);
+          o = Math.min(o, clamp((nearest(f.rects, cx, cy) - cr - clr) / band, 0, 1));
+        }
+        put(f.el, o, -TEXT_LIFT * (1 - o));
+      });
+      chipsEl.style.opacity = (1 - ease(win(t, CHIP_FADE))).toFixed(3);
+      chipsEl.style.setProperty('--c', (CHIP_DIST * sr.width * ease(win(t, CHIP_DRIFT))).toFixed(1));
+    }
+    chipsEl.style.setProperty('--mx', mx.toFixed(4));
+    chipsEl.style.setProperty('--my', my.toFixed(4));
+    var pos = sr.left.toFixed(1) + '|' + sr.top.toFixed(1) + '|' + sr.width.toFixed(1) + '|' + sr.height.toFixed(1);
+    if (pos !== oPos) {
+      oPos = pos;
+      chipsEl.style.width = sr.width + 'px'; chipsEl.style.height = sr.height + 'px';
+      chipsEl.style.transform = 'translate3d(' + sr.left.toFixed(2) + 'px,' + sr.top.toFixed(2) + 'px,0)';
+    }
+
+    var fade = reduce ? 1 : 1 - ease(win(t, PARTS_OUT));
+    var live = fade > 0.004;
+    var Rs = R * S, unit = R / 200 * Math.pow(S, DOT_GROWTH);
+    var k;
+    octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    octx.globalAlpha = 1;
+    octx.clearRect(0, 0, cw, ch);
+    octx.save();
+    if (reduce) { octx.beginPath(); octx.rect(sr.left, sr.top, sr.width, sr.height); octx.clip(); } // as v10: clipped to the scene box
+
+    // soft shadow on the ground under the sphere
+    var sa = 0.16 * (1 - win(t, SHADOW_OUT));
+    if (sa > 0.004) {
+      var shr = R * 0.7;
+      octx.save();
+      octx.translate(cx, cy0 + R * 1.2);
+      octx.scale(1, 0.085);
+      var sg = octx.createRadialGradient(0, 0, 0, 0, 0, shr);
+      sg.addColorStop(0, 'rgba(17,19,24,' + sa.toFixed(3) + ')');
+      sg.addColorStop(1, 'rgba(17,19,24,0)');
+      octx.fillStyle = sg;
+      octx.beginPath(); octx.arc(0, 0, shr, 0, TAU); octx.fill();
+      octx.restore();
+    }
+
+    // work out where everything sits this frame
+    var ry = anim * 0.22 + mx * 0.55 + eg * 2.6, rx = 0.28 + my * 0.3 + eg * 0.45;
+    if (live) {
+      var amp = 0.085 + 0.05 * Math.sin(anim * 1.7) * Math.sin(anim * 0.53) + 0.05 * eg;
+      project(pts, pbuf, ry, rx, cx, cy, Rs, anim, amp, eg * eg * SCATTER);
+      project(dust, dbuf, anim * 0.05 + mx * 0.9 + eg * 1.3, rx, cx, cy, Rs, anim, 0, 0);
+      for (k = 0; k < orbRings.length; k++) {
+        ringPoints(orbRings[k], mx * 0.5 + eg * 1.2 + Math.sin(anim * 0.15 + orbRings[k].ph) * 0.18, my * 0.3 + eg * 0.2, cx, cy, Rs, anim, eg * 2);
+      }
+
+      // far half first
+      dots(dbuf, dust, false, unit * 0.8, 0.9 * fade);
+      octx.lineWidth = 1.1; octx.strokeStyle = COL[0]; octx.globalAlpha = 0.26 * fade;
+      for (k = 0; k < orbRings.length; k++) strokeRing(orbRings[k].buf, false);
+      octx.globalAlpha = fade;
+      for (k = 0; k < orbRings.length; k++) sats(orbRings[k], false, unit, fade);
+      dots(pbuf, pts, false, unit, fade);
+    }
+
+    // solid core: stays a lit sphere (highlight scales with the radius) until its edge has left the screen, then blends to the cobalt surface
+    var b = ease(win(t, BLEND)), goal = COBALT;
+    var g = octx.createRadialGradient(cx - cr * 0.38, cy - cr * 0.42, cr * 0.04, cx, cy, cr);
+    g.addColorStop(0, rgb(mixc([122, 140, 246], goal, b)));
+    g.addColorStop(0.5, rgb(mixc(COBALT, goal, b)));
+    g.addColorStop(1, rgb(mixc([27, 40, 146], goal, b)));
+    octx.fillStyle = g;
+    octx.beginPath(); octx.arc(cx, cy, cr, 0, TAU); octx.fill();
+
+    if (live) {
+      // near half on top
+      dots(pbuf, pts, true, unit, fade);
+      octx.lineWidth = 1.1; octx.strokeStyle = COL[0]; octx.globalAlpha = 0.85 * fade;
+      for (k = 0; k < orbRings.length; k++) strokeRing(orbRings[k].buf, true);
+      octx.save();
+      octx.beginPath(); octx.arc(cx, cy, cr, 0, TAU); octx.clip();
+      octx.strokeStyle = COL[2]; octx.globalAlpha = 0.9 * fade;
+      for (k = 0; k < orbRings.length; k++) strokeRing(orbRings[k].buf, true);
+      octx.restore();
+      octx.globalAlpha = fade;
+      for (k = 0; k < orbRings.length; k++) sats(orbRings[k], true, unit, fade);
+      dots(dbuf, dust, true, unit * 0.8, 0.9 * fade);
+    }
+    octx.restore();
   }
 
   /* ---- statement: one span per word, whitespace kept as text nodes */
@@ -158,7 +466,7 @@
     });
   });
 
-  function frame() {
+  function frame(now) {
     var y = scrollY;
 
     nav.classList.toggle('is-scrolled', y > 24);
@@ -185,50 +493,9 @@
     }
     if (inked !== lastInked) { stmtStage.setAttribute('data-sc-verify-state', String(inked)); lastInked = inked; }
 
-    // knockout: the white copy is clipped to the arch's rectangle
-    var nr = nameEl.getBoundingClientRect(), ar = arch.getBoundingClientRect();
-    var kc = 'inset(' + Math.max(0, ar.top - nr.top).toFixed(0) + 'px ' + (nr.right - ar.right).toFixed(0) + 'px ' +
-      (nr.bottom - ar.bottom).toFixed(0) + 'px ' + (ar.left - nr.left).toFixed(0) + 'px)';
-    if (kc !== lastKnock) { knock.style.clipPath = kc; lastKnock = kc; }
+    heroFrame(now);
 
     if (!reduce) {
-      // name roll: both words change script together, so no frame mixes the two.
-      var hp = actP(hero);
-      var s = clamp((hp - 0.53) / 0.27, 0, 1);
-      var tw = smooth(clamp(s / 0.45, 0, 1));
-      var phone = vw < 900;
-      var key = tw.toFixed(3) + (phone ? 'p' : 'd');
-      if (key !== lastRoll) {
-        lastRoll = key;
-        rolls.forEach(function (set) {
-          set.forEach(function (inr) {
-            var lat = inr.children[0], dev = inr.children[1];
-            // strict sequence: Latin is fully gone before Devanagari starts, so the
-            // two scripts are never partly visible together. Desktop adds a short rise.
-            var out = clamp(tw * 2, 0, 1), inn = clamp(tw * 2 - 1, 0, 1);
-            var lift = phone ? 0 : 38;
-            lat.style.transform = 'translateY(' + (-lift * out).toFixed(2) + '%)';
-            lat.style.opacity = (1 - out).toFixed(3);
-            dev.style.transform = 'translateY(' + (lift * (1 - inn)).toFixed(2) + '%)';
-            dev.style.opacity = inn.toFixed(3);
-          });
-        });
-      }
-
-      // voice signature: layers drift at their own depth, bars breathe with scroll
-      lean.x += (lean.tx - lean.x) * 0.08;
-      lean.y += (lean.ty - lean.y) * 0.08;
-      for (var l = 0; l < sigLayers.length; l++) {
-        var L = sigLayers[l];
-        L.el.style.transform = 'translate(' + (L.depth * lean.x * 7).toFixed(2) + 'px,' +
-          (L.depth * (lean.y * 6 - (hp - 0.5) * 70)).toFixed(2) + 'px)';
-      }
-      var ph = hp * 9;
-      for (var b = 0; b < sigBars.length; b++) {
-        var sc = 0.84 + 0.16 * Math.sin(b * 0.7 + ph);
-        sigBars[b].style.transform = 'scaleY(' + sc.toFixed(3) + ')';
-      }
-
       // panels: the one underneath recedes as the next one covers it
       for (var j = 0; j < panels.length; j++) {
         var inner = panels[j].firstElementChild;
@@ -286,5 +553,8 @@
 
     requestAnimationFrame(frame);
   }
+  // Everything above ran: only now switch the page.css runway, pinned stage and cobalt takeover on (they are no-JS-safe by default).
+  document.documentElement.classList.add('hero-js');
+  measure();
   requestAnimationFrame(frame);
 })();

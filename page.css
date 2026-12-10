@@ -1,41 +1,74 @@
 /* Homepage layer. Loads after site.css. */
 /* ---------------------------------------------------------------- hero -- */
-.hero { position: relative; min-height: 100vh; min-height: 100svh; background: var(--paper);
-  padding: calc(var(--nav-h) + 2vh) var(--sc-gutter) 4.5vh;
-  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto 1fr; column-gap: 24px; overflow: clip; }
-.hero__intro { grid-column: 1 / 6; grid-row: 1; padding-top: 5vh; position: relative; z-index: 3; }
-.hero__role { font: italic 400 clamp(1.35rem, 1rem + 1vw, 1.9rem)/1.1 var(--sc-font-display); letter-spacing: -0.02em; margin: 0; }
-.hero__line { font-size: clamp(1.02rem, 0.92rem + 0.35vw, 1.22rem); line-height: 1.5; color: var(--sc-ink-soft);
-  max-width: 31ch; margin: 1.1rem 0 0; text-wrap: pretty; }
-.hero__act { display: flex; align-items: center; gap: 1.4rem; margin-top: 2rem; flex-wrap: wrap; }
-.hero__avail { display: inline-flex; align-items: center; gap: 0.55rem; font-size: 0.9rem; color: var(--sc-ink-soft); margin: 0; }
-.hero__avail::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--sc-accent); }
+/* Without JS (or with reduced motion) .hero is one ordinary screen that scrolls away. page.js adds html.hero-js once it is running;
+   then, if motion is allowed, .hero becomes the scroll runway: --run viewport heights of extra height that play the takeover while
+   .hero__stage stays pinned (position: sticky). The last stage-height of the runway is pulled under .statement (negative margin), so the
+   section is already in place beneath the sphere when the cover completes. .hero__stage is the size container (children size in cqw);
+   --k is one hero unit: 1cqw, capped by viewport height so a short laptop screen scales the whole hero down instead of overflowing.
+   page.js writes --mx/--my/--c (chips) and inline opacity/transform on the text, grid, chips and name. */
+.hero { --stage-h: max(100svh, 540px); --run: 1.2; position: relative; z-index: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-js .hero { pointer-events: none; height: calc(var(--stage-h) * (1 + var(--run))); margin-bottom: calc(var(--stage-h) * -1); }
+  .hero-js .hero__stage { position: sticky; top: 0; }
+}
+.hero__stage { --hero-serif: "Instrument Serif", "Times New Roman", Times, serif; --hero-line: color-mix(in oklab, var(--sc-ink) 7%, transparent);
+  --k: min(1cqw, 1.6svh); position: relative; z-index: 1; pointer-events: auto; overflow: clip; container-type: inline-size;
+  display: flex; flex-direction: column; box-sizing: border-box; height: var(--stage-h); max-width: 1760px; margin-inline: auto;
+  padding-top: var(--nav-h); background: var(--paper); }
+.hero__grid { position: absolute; z-index: 0; inset: 0 4%; pointer-events: none; border-right: 1px solid var(--hero-line);
+  background-image: repeating-linear-gradient(90deg, var(--hero-line) 0 1px, transparent 1px 8.3333%); }
+.hero__intro { position: relative; z-index: 2; flex: 1; min-height: 0; box-sizing: border-box; max-width: 57.67%; display: flex; flex-direction: column;
+  justify-content: center; gap: clamp(12px, 2.7svh, 24px); padding: 12px 0 12px var(--sc-gutter); }
+.hero__avail { margin: 0; display: flex; align-items: center; gap: 10px; font: 400 12px/1.2 var(--sc-font-mono);
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-ink-soft); }
+.hero__live { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--sc-accent); animation: hero-blink 2.4s ease-in-out infinite; }
+.hero__role { margin: 0; font: 400 clamp(40px, calc(6.6 * var(--k)), 112px)/0.96 var(--hero-serif); letter-spacing: -0.02em; }
+.hero__role em { display: block; font-style: italic; color: var(--sc-accent); }
+.hero__line { margin: 0; max-width: 27em; font-size: clamp(15px, calc(1.45 * var(--k)), 21px); line-height: 1.5; color: var(--sc-ink-soft); text-wrap: pretty; }
+.hero__act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 6px; }
+.hero .trust { font-size: 15px; }
+.btn--hero { gap: 12px; min-height: 56px; padding: 0 28px; border-radius: 999px; font-size: 17px; transition: background-color 250ms, transform 250ms; }
+.btn--hero svg { width: 18px; height: 18px; }
+@media (hover: hover) and (pointer: fine) { .btn--hero:hover { transform: translateY(-2px); } }
 
-.hero__frame { grid-column: 7 / 11; grid-row: 1 / span 2; align-self: end; position: relative; z-index: 1;
-  height: min(77vh, 780px); height: min(77svh, 780px); }
+.hero__scene { position: absolute; z-index: 3; top: 0; right: 0; bottom: 0; width: 54%; pointer-events: none; } /* layout anchor; the orb and chips are fixed layers on <main> */
+.hero__orb, .hero__chips { display: none; } /* drawn and positioned by page.js: nothing to show without it */
+.hero-js .hero__orb, .hero-js .hero__chips { display: block; }
+.hero__orb { position: fixed; inset: 0; z-index: 40; width: 100%; height: 100%; pointer-events: none; } /* below .menu (59) and .nav (60) */
+.hero__chips { position: fixed; left: 0; top: 0; z-index: 41; pointer-events: none; will-change: transform, opacity; }
+.chip { position: absolute; display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; white-space: nowrap;
+  border: 1px solid color-mix(in oklab, var(--sc-ink) 14%, transparent); border-radius: 999px;
+  background: color-mix(in oklab, var(--paper) 72%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 14px 30px rgb(17 17 36 / 0.12); font: 400 12px/1.2 var(--sc-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-ink);
+  /* --c (px, 0 at rest) is how far the chip has drifted out along (--dx, --dy); page.js writes it */
+  transform: translate3d(calc(var(--mx, 0) * var(--d) * 1px + var(--dx) * var(--c, 0) * 1px), calc(var(--my, 0) * var(--d) * 0.6px + var(--dy) * var(--c, 0) * 1px), 0);
+  animation: hero-bob 6s ease-in-out infinite; }
+.chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--sc-accent); }
+.chip--1 { --d: 16; --dx: -1; --dy: -0.5; left: 4%; top: 24%; }
+.chip--2 { --d: -10; --dx: 0.8; --dy: -1; right: 12%; top: 13%; animation-delay: -2s; }
+.chip--3 { --d: 24; --dx: 1; --dy: 0.7; right: 8%; top: 62%; animation-delay: -4s; }
 
-/* name: two words that roll from Latin to Devanagari, one word at a time */
-.hero__name { font-family: var(--sc-font-display); font-weight: 400; font-optical-sizing: auto; grid-column: 1 / -1; grid-row: 2;
-  align-self: end; position: relative; z-index: 2; font-size: clamp(4.4rem, 12.6vw, 13.5rem); line-height: 0.84;
-  letter-spacing: -0.045em; pointer-events: none; }
-.name { position: relative; display: block; margin: 0; font: inherit; letter-spacing: inherit; }
-.roll { display: block; overflow: hidden; padding: 0.12em 0 0.2em; margin: -0.12em 0 -0.2em; }
-.roll--2 { padding-left: 37.5vw; font-style: italic; letter-spacing: -0.03em; }
-.roll__in { display: block; position: relative; }
-.roll__latin { display: block; white-space: nowrap; }
-.roll__deva[hidden] { display: none; }
-.roll__deva { position: absolute; left: 0; top: 0; white-space: nowrap; font-family: var(--deva); font-style: normal;
-  letter-spacing: 0; opacity: 0; }
-.name--knock { position: absolute; inset: 0; color: #FFFFFF; clip-path: inset(0 0 0 100%); }
+/* The name: both scripts sit in one grid cell on a shared baseline and swap in place (page.js un-hides the Devanagari).
+   --deva-fit scales the Devanagari font-size so it matches the Latin's overall width and weight. */
+.hero__wm { --wm-size: calc(13.5 * var(--k)); --deva-fit: 0.95; position: relative; z-index: 2; box-sizing: border-box; display: grid; align-items: baseline;
+  padding: 0 var(--sc-gutter) 0.1em; margin-bottom: calc(2.6 * var(--k) - 0.1em); font: 400 var(--wm-size)/1 var(--hero-serif);
+  letter-spacing: -0.02em; white-space: nowrap; user-select: none; overflow: clip; animation: hero-rise 1s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+.hero__wm em { font-style: italic; }
+.nm { grid-area: 1 / 1; justify-self: start; }
+.nm--deva { font-family: var(--deva); font-size: calc(var(--wm-size) * var(--deva-fit)); letter-spacing: 0; transform: translateY(calc(var(--wm-size) * 1.2)); }
+@keyframes hero-bob { 50% { translate: 0 -10px; } }
+@keyframes hero-blink { 50% { opacity: 0.4; } }
+@keyframes hero-rise { from { transform: translateY(12%); } to { transform: none; } }
 
-@media (max-width: 899px) {
-  .hero { display: flex; flex-direction: column; padding-top: calc(var(--nav-h) + 10px); padding-bottom: 28px; }
-  .hero__frame { order: 1; align-self: flex-end; width: min(58vw, 300px); height: min(36svh, 330px); margin-right: 4px; }
-  .hero__name { order: 2; align-self: stretch; font-size: clamp(3.4rem, 19vw, 6rem); margin-top: -0.78em; letter-spacing: -0.04em; }
-  .roll--2 { padding-left: 0; }
-  .roll__deva { transform: none; } /* phones fade instead of rolling */
-  .hero__intro { order: 3; padding-top: 22px; }
-  .hero__act { margin-top: 1.25rem; }
+@media (max-width: 760px) {
+  .hero__stage { --k: 1cqw; }
+  .hero__grid { display: none; }
+  .hero__intro { flex: none; max-width: none; justify-content: flex-start; gap: 14px; padding: 10px var(--sc-gutter) 0; }
+  .hero__role { font-size: clamp(38px, 11.5cqw, 56px); }
+  .hero__line { font-size: 16px; line-height: 1.45; }
+  .btn--hero { min-height: 52px; }
+  .hero__scene { position: relative; top: auto; right: auto; bottom: auto; flex: 1 1 0; min-height: 120px; width: auto; margin: 0 var(--sc-gutter); }
+  .hero__wm { margin-bottom: 14px; }
 }
 
 /* ---------------------------------------------------------- statement -- */
@@ -45,6 +78,13 @@
   line-height: 1.12; letter-spacing: -0.028em; max-width: 21em; margin: 0; text-wrap: pretty; }
 .statement__text .w { opacity: 0.17; transition: none; }
 .statement__text .w--brand { font-style: italic; color: var(--sc-accent); }
+/* The takeover: the sphere stays cobalt and becomes this section's background. Only while it runs (JS on, motion allowed);
+   otherwise the section keeps the stone look above. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-js .statement { background: rgb(43 63 192); } /* = COBALT in page.js */
+  .hero-js .statement__text { color: #fff; }
+  .hero-js .statement__text .w--brand { color: #C9D0FA; }
+}
 
 /* ---------------------------------------------------------------- work -- */
 .work { background: var(--paper); padding-top: clamp(4rem, 9vh, 7rem); }
@@ -297,10 +337,10 @@
 
 /* ---------------------------------------------------------------- reduced motion -- */
 @media (prefers-reduced-motion: reduce) {
-  .arch, .sig__voice { animation: none; }
-  .sig__layer, .sig__bar { transform: none !important; }
-  .roll__deva { display: none; }
-  .roll__latin { transform: none !important; }
+  .hero *, .hero__chips * { animation: none !important; }
+  .nm--deva { display: none !important; }
+  .hero { height: auto; margin-bottom: 0; pointer-events: auto; }
+  .hero__stage { position: relative; height: auto; min-height: clamp(640px, 62vw, 960px); }
   .qa p { animation: none; }
   .track__fill { transform: scaleX(1) !important; }
   .statement__text .w { opacity: 1 !important; }
@@ -348,8 +388,6 @@
 .tutorials__all { justify-self: start; margin-top: 0.4rem; }
 @media (max-width: 899px) { .writing__cols { grid-template-columns: 1fr; } }
 
-/* ---------------------------------------------------------------- hero meta: availability + trust -- */
-.hero__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.4rem; }
 .close__act .trust { margin-left: 0.4rem; }
 /* phone close: leave room for the namaste mark above the colophon, clear of the trust line */
 @media (max-width: 899px) { .colophon { margin-top: 4.6rem; } }

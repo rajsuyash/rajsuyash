@@ -116,10 +116,10 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Tiro+Devanagari+Hindi&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Tiro+Devanagari+Hindi&display=swap">
 <link rel="stylesheet" href="scrollcraft.css?v=7">
 <link rel="stylesheet" href="site.css?v=7">
-<link rel="stylesheet" href="page.css?v=7">
+<link rel="stylesheet" href="page.css?v=8">
 <noscript><style>
   [data-sc-cue], [data-sc-in], [data-sc-stagger] > * { opacity: 1 !important; transform: none !important; }
   [data-sc-reveal] { clip-path: none !important; }
@@ -164,32 +164,34 @@
 
 <main id="main">
 
+  <!-- Hero orb layers: fixed to the viewport so the sphere can grow over the whole screen. page.js anchors them to .hero__scene. -->
+  <canvas id="orb" class="hero__orb" aria-hidden="true"></canvas>
+  <div class="hero__chips" id="orbChips" aria-hidden="true">
+    <span class="chip chip--1"><i></i>Voice</span>
+    <span class="chip chip--2"><i></i>WhatsApp</span>
+    <span class="chip chip--3"><i></i>Workflow</span>
+  </div>
+
   <!-- Title page -->
-  <section class="hero" id="top" data-sc-act="flow" data-folio="">
+  <section class="hero" id="top" data-folio="">
+  <div class="hero__stage" id="heroStage">
+    <div class="hero__grid" aria-hidden="true"></div>
+
     <div class="hero__intro">
-      <p class="hero__role">AI automation consultant.</p>
+      <p class="hero__avail"><span class="hero__live" aria-hidden="true"></span>Taking a handful of engagements</p>
+      <h1 class="sr-only">Suyash Raj. I build voice and automation agents.</h1>
+      <p class="hero__role">AI automation <em>consultant.</em></p>
       <p class="hero__line">I design and build voice, WhatsApp and workflow agents for businesses that would rather not hire a team to do it.</p>
       <div class="hero__act">
-        <a class="btn" href="/qualify.html">Book a call <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg></a>
-        <div class="hero__meta"><p class="hero__avail">Taking a handful of engagements</p><!--trust-hero--><a class="trust" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a><!--/trust-hero--></div>
+        <a class="btn btn--hero" href="/qualify.html">Book a call <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        <!--trust-hero--><a class="trust" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a><!--/trust-hero-->
       </div>
     </div>
 
-    <div class="hero__frame" data-sc-parallax="1.1">
-      <div class="arch" role="img" aria-label="A speech waveform drawn from the syllables of Suyash Raj, turning into a workflow of connected steps">
-        <div class="chamber sig__layer" data-depth="0.4" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <svg class="sig" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" focusable="false"><line class="sig__axis" x1="0" y1="200" x2="241" y2="200"/><g class="sig__layer sig__voice" data-depth="1"><rect class="sig__bar" x="24.0" y="198.5" width="4" height="3.0" rx="1.6"/><rect class="sig__bar" x="30.4" y="198.5" width="4" height="3.0" rx="1.6"/><rect class="sig__bar" x="36.8" y="177.1" width="4" height="45.7" rx="1.6"/><rect class="sig__bar" x="43.2" y="140.7" width="4" height="118.6" rx="1.6"/><rect class="sig__bar" x="49.6" y="127.0" width="4" height="145.9" rx="1.6"/><rect class="sig__bar sig__bar--lit" x="56.0" y="117.8" width="4" height="164.4" rx="1.6"/><rect class="sig__bar" x="62.4" y="118.1" width="4" height="163.8" rx="1.6"/><rect class="sig__bar" x="68.8" y="148.3" width="4" height="103.4" rx="1.6"/><rect class="sig__bar" x="75.2" y="172.9" width="4" height="54.1" rx="1.6"/><rect class="sig__bar" x="81.6" y="198.5" width="4" height="3.0" rx="1.6"/><rect class="sig__bar" x="88.0" y="198.5" width="4" height="3.0" rx="1.6"/><rect class="sig__bar" x="94.4" y="198.5" width="4" height="3.0" rx="1.6"/><rect class="sig__bar" x="100.8" y="180.6" width="4" height="38.9" rx="1.6"/><rect class="sig__bar" x="107.2" y="151.1" width="4" height="97.8" rx="1.6"/><rect class="sig__bar" x="113.6" y="146.2" width="4" height="107.7" rx="1.6"/><rect class="sig__bar" x="120.0" y="155.0" width="4" height="90.0" rx="1.6"/><rect class="sig__bar" x="126.4" y="137.8" width="4" height="124.5" rx="1.6"/><rect class="sig__bar sig__bar--lit" x="132.8" y="136.7" width="4" height="126.6" rx="1.6"/><rect class="sig__bar" x="139.2" y="123.0" width="4" height="153.9" rx="1.6"/><rect class="sig__bar" x="145.6" y="135.1" width="4" height="129.8" rx="1.6"/><rect class="sig__bar" x="152.0" y="141.2" width="4" height="117.5" rx="1.6"/><rect class="sig__bar" x="158.4" y="164.6" width="4" height="70.7" rx="1.6"/><rect class="sig__bar" x="164.8" y="184.4" width="4" height="31.2" rx="1.6"/><rect class="sig__bar" x="171.2" y="198.5" width="4" height="3.0" rx="1.6"/><rect class="sig__bar" x="177.6" y="198.5" width="4" height="3.0" rx="1.6"/><rect class="sig__bar" x="184.0" y="198.5" width="4" height="3.0" rx="1.6"/><rect class="sig__bar" x="190.4" y="175.5" width="4" height="48.9" rx="1.6"/><rect class="sig__bar" x="196.8" y="163.6" width="4" height="72.9" rx="1.6"/><rect class="sig__bar" x="203.2" y="153.6" width="4" height="92.9" rx="1.6"/><rect class="sig__bar" x="209.6" y="149.8" width="4" height="100.5" rx="1.6"/><rect class="sig__bar sig__bar--lit" x="216.0" y="140.5" width="4" height="118.9" rx="1.6"/><rect class="sig__bar" x="222.4" y="147.6" width="4" height="104.8" rx="1.6"/><rect class="sig__bar" x="228.8" y="164.6" width="4" height="70.7" rx="1.6"/><rect class="sig__bar" x="235.2" y="180.7" width="4" height="38.5" rx="1.6"/></g><g class="sig__layer sig__flow" data-depth="1.8"><path class="sig__wire" d="M243 200H344M300 200V118H362M300 200V282H362"/><circle class="sig__node" cx="265" cy="200" r="6"/><circle class="sig__node" cx="300" cy="200" r="7"/><circle class="sig__node sig__node--end" cx="362" cy="118" r="7"/><circle class="sig__node sig__node--end" cx="344" cy="200" r="7"/><circle class="sig__node sig__node--end" cx="362" cy="282" r="7"/></g></svg>
-      </div>
-    </div>
+    <div class="hero__scene" role="img" aria-label="A floating sphere of particles with two orbiting rings, tagged Voice, WhatsApp and Workflow"></div>
 
-    <div class="hero__name" data-sc-parallax="-0.9">
-      <h1 class="sr-only">Suyash Raj. I build voice and automation agents.</h1>
-      <div class="name" id="name" aria-hidden="true">
-        <span class="roll" aria-hidden="true"><span class="roll__in"><span class="roll__latin">Suyash</span><span class="roll__deva" lang="hi" hidden>सुयश</span></span></span>
-        <span class="roll roll--2" aria-hidden="true"><span class="roll__in"><span class="roll__latin">Raj</span><span class="roll__deva" lang="hi" hidden>राज</span></span></span>
-      </div>
-      <div class="name name--knock" id="nameKnock" aria-hidden="true"></div>
-    </div>
+    <div class="hero__wm" id="name" aria-hidden="true"><span class="nm nm--latin">Suyash <em>Raj</em></span><span class="nm nm--deva" hidden><span lang="hi">सुयश</span> <span lang="hi">राज</span></span></div>
+  </div>
   </section>
 
   <!-- Chapter: the practice -->
@@ -462,7 +464,7 @@
 <script src="scrollcraft.js?v=7"></script>
 <script>window.SC = ScrollCraft.mount(document.body);</script>
 <script src="site.js?v=7"></script>
-<script src="page.js?v=7"></script>
+<script src="page.js?v=8"></script>
 <script src="hours.js?v=7"></script>
 </body>
 </html>
