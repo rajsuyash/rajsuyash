@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prompt Caching Break-Even: Anthropic, OpenAI, Gemini</title>
+<meta name="description" content="Prompt caching break-even for Anthropic, OpenAI and Gemini: reads to repay a write, the hit share needed, and the gap that makes caching cost more.">
+<meta name="keywords" content="prompt caching break-even calculator, prompt caching cost calculator, anthropic vs openai vs gemini prompt caching, cache write cost, cache read price">
+<meta name="author" content="Suyash Raj">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://rajsuyash.com/blog/prompt-caching-break-even-calculator.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajsuyash.com/blog/prompt-caching-break-even-calculator.html">
+<meta property="og:title" content="Prompt Caching Break-Even: Anthropic, OpenAI, Gemini">
+<meta property="og:description" content="Prompt caching break-even for Anthropic, OpenAI and Gemini: reads to repay a write, the hit share needed, and the gap that makes caching cost more.">
+<meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
+<meta property="og:site_name" content="Suyash Raj">
+<meta property="article:published_time" content="2026-12-14">
+<meta property="article:author" content="Suyash Raj">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Prompt Caching Break-Even: Anthropic, OpenAI, Gemini">
+<meta name="twitter:description" content="Prompt caching break-even for Anthropic, OpenAI and Gemini: reads to repay a write, the hit share needed, and the gap that makes caching cost more.">
+<meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": "Prompt Caching Break-Even Calculator: Anthropic, OpenAI and Gemini",
+            "description": "Prompt caching break-even for Anthropic, OpenAI and Gemini: reads to repay a write, the hit share needed, and the gap that makes caching cost more.",
+            "author": {
+                "@type": "Person",
+                "@id": "https://rajsuyash.com/about.html#person",
+                "name": "Suyash Raj",
+                "url": "https://rajsuyash.com/about.html"
+            },
+            "publisher": {
+                "@type": "Person",
+                "@id": "https://rajsuyash.com/about.html#person",
+                "name": "Suyash Raj"
+            },
+            "datePublished": "2026-12-14",
+            "dateModified": "2026-12-14",
+            "mainEntityOfPage": {
+                "@type": "WebPage",
+                "@id": "https://rajsuyash.com/blog/prompt-caching-break-even-calculator.html"
+            },
+            "image": "https://rajsuyash.com/og-image.jpg"
+        }
+    </script>
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "How many cache reads does it take for prompt caching to pay off?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "On the paid-write rate cards I read on 14 December 2026, one read repays a 5-minute Anthropic write or a 30-minute OpenAI write, and two reads repay a 1-hour Anthropic write or a 12-hour OpenAI write. As a share of requests, about 21% must be hits for the short windows and 51% to 62% for the long ones."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Can prompt caching cost more than not using it?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes. If requests arrive at a fixed gap longer than the cache window, every request pays the write premium and none gets a read. With a 5-minute Anthropic window and a request every 6 minutes, the prefix costs 25% more than no caching. Rate cards with no write fee, such as the earlier OpenAI models and Gemini 4 until 11 January 2027, cannot cost more than no caching."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Does Gemini charge for cache writes?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Not today for Gemini 4 implicit caching. Google's caching page says that from 12 January 2027 cache writes on all Gemini 4 models cost 1.25x the base input rate, with a default minimum 5-minute window and a 95% read discount, and that writes can be turned off per request."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Should I use the 5-minute or the 1-hour cache on Anthropic?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Use the 5-minute write when requests come in bursts with gaps under five minutes, because it needs only about 21% of requests to be hits. Use the 1-hour write when a regular gap of 6 to 60 minutes is expected, because a fixed gap past five minutes makes the short write 25% dearer than no caching. The 1-hour write needs more than half of requests to be reads."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Does prompt caching reduce output token costs?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "No. The rate cards discount input tokens that repeat a cached prefix. Output tokens and any input tokens that change on each request are billed at the normal rates, which is why a 95% read discount on Claude Sonnet 5.5 produced a 74% saving on the worked bill in this post."
+                    }
+                }
+            ]
+        }
+    </script>
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://rajsuyash.com/"},
+                {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://rajsuyash.com/blog/"},
+                {"@type": "ListItem", "position": 3, "name": "Prompt Caching Break-Even", "item": "https://rajsuyash.com/blog/prompt-caching-break-even-calculator.html"}
+            ]
+        }
+    </script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="../scrollcraft.css?v=8">
+<link rel="stylesheet" href="../site.css?v=8">
+<link rel="stylesheet" href="blog.css?v=8">
+</head>
+<body class="blog post">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="nav__mark" href="/">Suyash Raj <span class="nav__folio is-on" aria-hidden="true">Writing</span></a>
+    <ul class="nav__links">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <a class="btn btn--sm" href="/qualify.html">Book a call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<div class="menu" id="site-menu" hidden>
+  <nav class="menu__in" aria-label="Site">
+    <ul class="menu__list">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href="/qualify.html">Book a call</a>
+      <a class="trust trust--menu" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+    </div>
+  </nav>
+</div>
+<main id="main">
+  <header class="post-header" data-sc-act="flow">
+    <div class="post-header__in">
+      <p class="post-crumbs"><a href="/blog">Writing</a><span aria-hidden="true">/</span><span>AI agents</span></p>
+      <h1 class="display post-header__title">Prompt Caching Break-Even Calculator: Anthropic, OpenAI and Gemini</h1>
+      <p class="post-header__dek">How many cache reads repay a write, what share of requests must hit, and why a fixed gap just past the window makes caching cost 25% more.</p>
+      <p class="post-byline"><span class="post-byline__name">Suyash Raj</span><span>December 14, 2026</span><span>14 min read</span><span class="post-byline__topic">AI agents</span></p>
+    </div>
+  </header>
+
+  <div class="post-layout" data-sc-act="flow">
+    <nav class="post-toc" aria-label="On this page">
+      <details class="post-toc__details" id="toc" open>
+        <summary class="post-toc__summary">On this page</summary>
+        <ol class="post-toc__list">
+            <li><a href="#1-the-decision-and-who-owns-it">1. The decision, and who owns it</a></li>
+            <li><a href="#2-what-the-three-rate-cards-say">2. What the three rate cards say on 14 December 2026</a></li>
+            <li><a href="#3-method-the-model">3. Method: the model and the tests</a></li>
+            <li><a href="#4-results-reads-hit-share-and-the-longest-gap">4. Results: reads, hit share and the longest gap that still pays</a></li>
+            <li><a href="#5-results-spacing-matters-more-than-the-discount">5. Results: spacing matters more than the discount</a></li>
+            <li><a href="#6-results-a-worked-bill">6. Results: a worked bill</a></li>
+            <li><a href="#7-gemini-4-starts-charging-for-writes-on-12-january-2027">7. Gemini 4 starts charging for writes on 12 January 2027</a></li>
+            <li><a href="#8-explicit-caches-that-charge-for-storage">8. Explicit caches that charge for storage</a></li>
+            <li><a href="#9-limitations">9. Limitations: what I did not measure</a></li>
+            <li><a href="#10-reproduce-it">10. Reproduce it</a></li>
+            <li><a href="#11-recommendation">11. Recommendation</a></li>
+            <li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li>
+        </ol>
+      </details>
+    </nav>
+    <article class="post-body" id="article">
+<div class="definition-block">
+<p><strong>Short answer:</strong> prompt caching pays for itself once roughly one request in five lands inside the cache window. On the rate cards I read on 14 December 2026, one cache read repays a 5-minute write (Anthropic) or a 30-minute write (OpenAI), and two reads repay a 1-hour or 12-hour write. Where a vendor charges no write fee, caching never costs more than skipping it. The risk is spacing: requests that arrive just after the window closes pay the write premium every time and cost 25% more than no caching at all.</p>
+</div>
+
+<p><strong>Published 14 December 2026.</strong> I fetched the Anthropic, OpenAI and Google pricing and caching pages on 14 December 2026, wrote the break-even math as a small Python module, and checked every price in it against the fetched pages with automated tests. I did not call any model API, so there is no measured hit rate or latency in this post. The prices are vendor-reported, the formulas are algebra, and the traffic results are simulated. Each claim below says which of the three it is.</p>
+
+<h2 id="1-the-decision-and-who-owns-it">1. The decision, and who owns it</h2>
+<p>The question is whether to turn on caching for a given workload, and for which window. It belongs to the engineer who owns the prompt and to whoever owns the model bill, because the answer depends on two things only the team knows: how large the repeated prefix is, and how the requests are spaced in time. A support agent with a 20,000-token system prompt and tool list, a nightly batch that re-reads the same policy manual, and an agent loop that calls the model every few seconds all have the same rate card and very different answers.</p>
+<p>The common advice is "caching saves up to 90%". That is the read price, not the bill. The bill also contains the write, the window, the tokens that change on every request, and the output tokens, none of which the headline discount touches. I wanted one table that puts the three vendors side by side with the same inputs, so that the decision can be made from your own request log instead of from a headline.</p>
+
+<h2 id="2-what-the-three-rate-cards-say">2. What the three rate cards say on 14 December 2026</h2>
+<p>All prices are USD per million tokens and were read on 14 December 2026 from the pages linked under the table. They change; every number below carries that date. Short-context rates are used throughout.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Model</th><th>Input</th><th>Cache write</th><th>Cache read</th><th>Window</th><th>Minimum prefix</th></tr></thead>
+<tbody>
+<tr><td data-label="Model">Claude Sonnet 5.5</td><td data-label="Input">$2.00</td><td data-label="Cache write">$2.50 (5m), $4.00 (1h)</td><td data-label="Cache read">$0.10 (0.05x)</td><td data-label="Window">5 minutes or 1 hour, refreshed on each read</td><td data-label="Minimum prefix">512 tokens</td></tr>
+<tr><td data-label="Model">Claude Opus 5.5</td><td data-label="Input">$4.00</td><td data-label="Cache write">$5.00 (5m), $8.00 (1h)</td><td data-label="Cache read">$0.20 (0.05x)</td><td data-label="Window">5 minutes or 1 hour</td><td data-label="Minimum prefix">512 tokens</td></tr>
+<tr><td data-label="Model">Claude Fable 5.2</td><td data-label="Input">$8.00</td><td data-label="Cache write">$10.00 (5m), $16.00 (1h)</td><td data-label="Cache read">$0.20 (0.025x)</td><td data-label="Window">5 minutes or 1 hour</td><td data-label="Minimum prefix">512 tokens</td></tr>
+<tr><td data-label="Model">gpt-6.2-sol</td><td data-label="Input">$2.00</td><td data-label="Cache write">$2.50 (30m), $5.00 (12h)</td><td data-label="Cache read">$0.10 (0.05x)</td><td data-label="Window">30 minutes default or 12 hours, a read refreshes to at least 30 minutes</td><td data-label="Minimum prefix">1,024 tokens (GPT-5.6 and later)</td></tr>
+<tr><td data-label="Model">gpt-6-sol</td><td data-label="Input">$2.00</td><td data-label="Cache write">$2.50 (30m), $5.00 (12h)</td><td data-label="Cache read">$0.20 (0.1x)</td><td data-label="Window">30 minutes or 12 hours</td><td data-label="Minimum prefix">1,024 tokens</td></tr>
+<tr><td data-label="Model">gpt-4.1</td><td data-label="Input">$2.00</td><td data-label="Cache write">no write fee</td><td data-label="Cache read">$0.50 (0.25x)</td><td data-label="Window">in-memory retention: typically 5 to 10 minutes of inactivity, up to 1 hour</td><td data-label="Minimum prefix">varies by model</td></tr>
+<tr><td data-label="Model">gpt-4o</td><td data-label="Input">$2.50</td><td data-label="Cache write">no write fee</td><td data-label="Cache read">$1.25 (0.5x)</td><td data-label="Window">same earlier-model behavior</td><td data-label="Minimum prefix">varies by model</td></tr>
+<tr><td data-label="Model">Gemini 4 Neon</td><td data-label="Input">$3.00</td><td data-label="Cache write">no write fee until 11 January 2027, then 1.25x ($3.75)</td><td data-label="Cache read">$0.15 (0.05x)</td><td data-label="Window">best effort today, 5-minute minimum from 12 January 2027</td><td data-label="Minimum prefix">4,096 tokens</td></tr>
+<tr><td data-label="Model">Gemini 3.1 Pro Preview</td><td data-label="Input">$2.00</td><td data-label="Cache write">no write fee (implicit)</td><td data-label="Cache read">$0.20 (0.1x)</td><td data-label="Window">best effort, up to 24 hours in memory</td><td data-label="Minimum prefix">4,096 tokens</td></tr>
+</tbody>
+</table></div>
+
+<p>Sources, all read on 14 December 2026: the <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Anthropic pricing page</a> and <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">prompt caching guide</a>, the <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener">OpenAI pricing page</a> and <a href="https://developers.openai.com/api/docs/guides/prompt-caching" target="_blank" rel="noopener">prompt caching guide</a>, and the Google <a href="https://aistudio.google.com/docs/pricing" target="_blank" rel="noopener">pricing</a> and <a href="https://aistudio.google.com/docs/caching" target="_blank" rel="noopener">context caching</a> pages. Three things in them shape everything that follows.</p>
+<p>First, the read price is not one number. Anthropic's page says a cache hit costs 0.1x the input price on most models and 0.05x on Claude Opus 5.5 and Claude Sonnet 5.5, and 0.025x on Claude Fable 5.2 and Claude Mythos 5.2. OpenAI's guide says reads cost 0.1x on most GPT-5.6 and later models and 0.05x on GPT-6.3 Astra, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6.1 Sol and GPT-6.1 Terra, while the older gpt-4.1 and gpt-4o rows on its pricing page work out to 0.25x and 0.5x. Google states a 95% discount on Gemini 4 and up to 90% on Gemini 3 and 2.5.</p>
+<p>Second, the write is where the vendors differ. Anthropic charges 1.25x input for a 5-minute write and 2x for a 1-hour write. OpenAI's GPT-5.6 and later models charge 1.25x for the default 30-minute lifetime and 2.5x for a 12-hour minimum lifetime. The earlier OpenAI models and Gemini's implicit caching have no write fee today.</p>
+<p>Third, a read extends the window. Anthropic: "The cache is refreshed for no additional cost each time the cached content is used." OpenAI: "A 30-minute read refreshes coverage to at least 30 minutes after that read." Google says that from 12 January 2027 the Gemini 4 cache lifetime refreshes as a prefix is reused. Refreshing is what makes steady traffic cheap and what makes a gap fatal, and the model in the next section depends on it.</p>
+
+<h2 id="3-method-the-model">3. Method: the model and the tests</h2>
+<p>Let <code>w</code> be the write price divided by the base input price and <code>h</code> the read price divided by the base input price. A prefix written once and read <code>r</code> times costs <code>w + r*h</code> prefix-units. The same requests without caching cost <code>1 + r</code>. They are equal when <code>r = (w - 1) / (1 - h)</code>. That is the number of reads that repays the write.</p>
+<p>Reads are not guaranteed, so the second quantity I wanted is the share of requests that must be hits. If a fraction <code>p</code> of requests find the prefix cached, expected cost per request is <code>p*h + (1 - p)*w</code>, which equals 1 at <code>p = (w - 1) / (w - h)</code>. And if requests arrive at random with a mean gap <code>m</code>, and every request refreshes the window, a request is a hit when the gap since the last one is shorter than the window, which has probability <code>1 - exp(-TTL / m)</code>. Setting that equal to the required share gives the longest mean gap that still breaks even.</p>
+
+<pre class="code"><code>def breakeven_reads(w, h):
+    return (w - 1) / (1 - h)
+
+def breakeven_hit_probability(w, h):
+    return (w - 1) / (w - h)
+
+def max_mean_gap(ttl, w, h):
+    p = breakeven_hit_probability(w, h)
+    return -ttl / math.log(1 - p)
+
+def simulate_poisson(ttl, mean_gap, w, h, n=200_000, seed=7):
+    rng = random.Random(seed)
+    t, alive_until, total = 0.0, -1.0, 0.0
+    for _ in range(n):
+        t += rng.expovariate(1 / mean_gap)
+        total += h if t &lt;= alive_until else w
+        alive_until = t + ttl       # a read or a write both reset the window
+    return total / n</code></pre>
+
+<p>The simulation exists to check the algebra, not to replace it. I ran 18 tests. Twelve check the math: for example that the algebra reproduces Anthropic's own statement that a 5-minute write pays off "after one cache read" and a 1-hour write "after two cache reads", and that a 400,000-request simulation at the computed maximum gap lands within 1% of break-even. Six are provenance tests that open the fetched vendor pages and assert that every price in the rate-card table appears in the page it came from. All 18 passed on 14 December 2026.</p>
+
+<h2 id="4-results-reads-hit-share-and-the-longest-gap">4. Results: reads, hit share and the longest gap that still pays</h2>
+<p>Observed in the calculator, from the rate cards above. "Reads to repay" is the fractional answer rounded up. "Minimum hit share" is the share of requests that must be hits. "Longest mean gap" assumes random arrivals and a window that every request refreshes.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Option</th><th>Write (w)</th><th>Read (h)</th><th>Reads to repay</th><th>Minimum hit share</th><th>Longest mean gap</th></tr></thead>
+<tbody>
+<tr><td data-label="Option">Claude Sonnet 5.5, 5-minute</td><td data-label="Write (w)">1.25x</td><td data-label="Read (h)">0.05x</td><td data-label="Reads to repay">0.26, so 1</td><td data-label="Minimum hit share">20.8%</td><td data-label="Longest mean gap">21.4 minutes</td></tr>
+<tr><td data-label="Option">Claude Sonnet 5.5, 1-hour</td><td data-label="Write (w)">2.00x</td><td data-label="Read (h)">0.05x</td><td data-label="Reads to repay">1.05, so 2</td><td data-label="Minimum hit share">51.3%</td><td data-label="Longest mean gap">83.4 minutes</td></tr>
+<tr><td data-label="Option">Claude Fable 5.2, 1-hour</td><td data-label="Write (w)">2.00x</td><td data-label="Read (h)">0.025x</td><td data-label="Reads to repay">1.03, so 2</td><td data-label="Minimum hit share">50.6%</td><td data-label="Longest mean gap">85.0 minutes</td></tr>
+<tr><td data-label="Option">Claude Sonnet 4.6, 5-minute</td><td data-label="Write (w)">1.25x</td><td data-label="Read (h)">0.10x</td><td data-label="Reads to repay">0.28, so 1</td><td data-label="Minimum hit share">21.7%</td><td data-label="Longest mean gap">20.4 minutes</td></tr>
+<tr><td data-label="Option">gpt-6.2-sol, 30-minute</td><td data-label="Write (w)">1.25x</td><td data-label="Read (h)">0.05x</td><td data-label="Reads to repay">0.26, so 1</td><td data-label="Minimum hit share">20.8%</td><td data-label="Longest mean gap">2.1 hours</td></tr>
+<tr><td data-label="Option">gpt-6.2-sol, 12-hour</td><td data-label="Write (w)">2.50x</td><td data-label="Read (h)">0.05x</td><td data-label="Reads to repay">1.58, so 2</td><td data-label="Minimum hit share">61.2%</td><td data-label="Longest mean gap">12.7 hours</td></tr>
+<tr><td data-label="Option">gpt-6-sol, 12-hour</td><td data-label="Write (w)">2.50x</td><td data-label="Read (h)">0.10x</td><td data-label="Reads to repay">1.67, so 2</td><td data-label="Minimum hit share">62.5%</td><td data-label="Longest mean gap">12.2 hours</td></tr>
+<tr><td data-label="Option">gpt-4.1, gpt-4o, Gemini 4 today</td><td data-label="Write (w)">1.00x</td><td data-label="Read (h)">0.05x to 0.5x</td><td data-label="Reads to repay">none needed</td><td data-label="Minimum hit share">0%</td><td data-label="Longest mean gap">no limit</td></tr>
+</tbody>
+</table></div>
+
+<p>Two things stand out. The long windows are expensive to justify: the 1-hour and 12-hour options need a hit on more than half of all requests, against about a fifth for the short ones. And Fable's 1-hour write sits just past one read (1.03), so a single reuse leaves you 1.25% worse off than no caching. Anthropic's own page says two reads, and the arithmetic agrees.</p>
+<p>The "longest mean gap" column is the surprising one. With a 5-minute window and random arrivals, caching still breaks even when requests arrive on average every 21 minutes, four times the window. That is because bursts do the work: a request that follows another within five minutes is a cheap read, and those cheap reads outweigh the occasional expensive write. It holds only if arrivals are random, which is the next section's point.</p>
+
+<h2 id="5-results-spacing-matters-more-than-the-discount">5. Results: spacing matters more than the discount</h2>
+<p>The hit-share result assumes random gaps. Real traffic is often not random. A scheduled job, a polling loop or a batch with a fixed delay produces the same gap every time, and a fixed gap longer than the window never hits. I ran the same 6-minute mean gap two ways against a 5-minute window at Claude Sonnet 5.5 rates, and compared both with not caching.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Arrival pattern (mean gap 6 minutes)</th><th>Cost versus no caching</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td data-label="Arrival pattern (mean gap 6 minutes)">Fixed: one request every 6 minutes</td><td data-label="Cost versus no caching">1.250</td><td data-label="Result">25% dearer, every request rewrites the cache</td></tr>
+<tr><td data-label="Arrival pattern (mean gap 6 minutes)">Random: exponential gaps, mean 6 minutes</td><td data-label="Cost versus no caching">0.599 simulated, 0.600 by formula</td><td data-label="Result">about 40% cheaper</td></tr>
+</tbody>
+</table></div>
+
+<p>Same average, opposite sign. The practical consequence is that "how often do requests arrive" is the wrong question and "what is the longest gap that happens regularly" is the right one. A job that runs every 10 minutes for a day (144 runs) shows how much the window choice matters. These are prefix costs only, for a 20,000-token prefix.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Job every 10 minutes, 144 runs</th><th>Cost versus no caching</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td data-label="Job every 10 minutes, 144 runs">Claude Sonnet 5.5, 5-minute write</td><td data-label="Cost versus no caching">1.250</td><td data-label="Result">25% dearer</td></tr>
+<tr><td data-label="Job every 10 minutes, 144 runs">Claude Sonnet 5.5, 1-hour write</td><td data-label="Cost versus no caching">0.064</td><td data-label="Result">93.6% cheaper</td></tr>
+<tr><td data-label="Job every 10 minutes, 144 runs">gpt-6.2-sol, 30-minute write</td><td data-label="Cost versus no caching">0.058</td><td data-label="Result">94.2% cheaper</td></tr>
+<tr><td data-label="Job every 10 minutes, 144 runs">gpt-6.2-sol, 12-hour write</td><td data-label="Cost versus no caching">0.067</td><td data-label="Result">93.3% cheaper</td></tr>
+</tbody>
+</table></div>
+
+<p>The default window on Anthropic is the 5-minute one, and that is the option that loses here. OpenAI's default is 30 minutes, which covers the same job without any setting. I am reporting what the rate cards imply, not how any vendor's defaults were chosen. The long-window rows pay because this job gets a hit on 143 of its 144 runs, far above the hit-share bar in the earlier table.</p>
+
+<h2 id="6-results-a-worked-bill">6. Results: a worked bill</h2>
+<p>Break-even tells you whether caching wins; a bill tells you by how much. The request I modeled has a 20,000-token reusable prefix, 500 tokens that change each time and 400 output tokens, repeated 10 times. Output tokens are priced at the model's output rate and are unaffected by caching, which is why the saving is smaller than the read discount.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Model and spacing</th><th>No caching</th><th>With caching</th><th>Saving</th></tr></thead>
+<tbody>
+<tr><td data-label="Model and spacing">Claude Sonnet 5.5, 20 seconds apart (5-minute write)</td><td data-label="No caching">$0.4500</td><td data-label="With caching">$0.1180</td><td data-label="Saving">73.8%</td></tr>
+<tr><td data-label="Model and spacing">Claude Sonnet 5.5, 6 minutes apart (5-minute write)</td><td data-label="No caching">$0.4500</td><td data-label="With caching">$0.5500</td><td data-label="Saving">-22.2%</td></tr>
+<tr><td data-label="Model and spacing">gpt-6.2-sol, 20 seconds apart (30-minute write)</td><td data-label="No caching">$0.4500</td><td data-label="With caching">$0.1180</td><td data-label="Saving">73.8%</td></tr>
+<tr><td data-label="Model and spacing">gpt-6.2-sol, 6 minutes apart (30-minute write)</td><td data-label="No caching">$0.4500</td><td data-label="With caching">$0.1180</td><td data-label="Saving">73.8%</td></tr>
+<tr><td data-label="Model and spacing">Gemini 4 Neon today, 20 seconds apart</td><td data-label="No caching">$0.6750</td><td data-label="With caching">$0.1620</td><td data-label="Saving">76.0%</td></tr>
+<tr><td data-label="Model and spacing">Gemini 4 Neon from 12 January 2027, 20 seconds apart</td><td data-label="No caching">$0.6750</td><td data-label="With caching">$0.1770</td><td data-label="Saving">73.8%</td></tr>
+</tbody>
+</table></div>
+
+<p>The two Claude Sonnet 5.5 rows are the whole post in miniature: the same model, the same prefix and the same read discount, a 74% saving at 20 seconds and a 22% loss at 6 minutes. The 6-minute row is the 25% write premium on the prefix, diluted by the parts of the bill that caching does not touch. I leave out a 6-minute row for Gemini 4 because the January 2027 rule is a minimum window of 5 minutes, not a maximum, so a fixed 6-minute gap could still hit; I cannot tell from the page, and I will not assert either result.</p>
+
+<h2 id="7-gemini-4-starts-charging-for-writes-on-12-january-2027">7. Gemini 4 starts charging for writes on 12 January 2027</h2>
+<p>This is the one dated change in the three pages, and it moves Gemini 4 from the "never loses" group to the "needs a hit share" group. Google's caching page says that starting 12 January 2027, cache writes on all Gemini 4 models cost 1.25x the service tier's base input rate, in exchange for a default minimum 5-minute window at the 95% read discount, and that you can turn writes off per request. Writes of unique prompts that are never reused are therefore billed at 1.25x unless you opt out.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Gemini 4 Neon, 20,000-token prefix</th><th>No caching</th><th>Until 11 January 2027</th><th>From 12 January 2027</th></tr></thead>
+<tbody>
+<tr><td data-label="Gemini 4 Neon, 20,000-token prefix">Used once, never reused</td><td data-label="No caching">$0.06000</td><td data-label="Until 11 January 2027">$0.06000</td><td data-label="From 12 January 2027">$0.07500 (1.25x)</td></tr>
+<tr><td data-label="Gemini 4 Neon, 20,000-token prefix">Reused once</td><td data-label="No caching">$0.12000</td><td data-label="Until 11 January 2027">$0.06300</td><td data-label="From 12 January 2027">$0.07800 (0.65x of no caching)</td></tr>
+<tr><td data-label="Gemini 4 Neon, 20,000-token prefix">Reused 3 times</td><td data-label="No caching">$0.24000</td><td data-label="Until 11 January 2027">$0.06900</td><td data-label="From 12 January 2027">$0.08400 (0.35x)</td></tr>
+<tr><td data-label="Gemini 4 Neon, 20,000-token prefix">Reused 9 times</td><td data-label="No caching">$0.60000</td><td data-label="Until 11 January 2027">$0.08700</td><td data-label="From 12 January 2027">$0.10200 (0.17x)</td></tr>
+</tbody>
+</table></div>
+
+<p>After the change, the break-even is the same as Anthropic's 5-minute option: 0.26 reads, or a 20.8% hit share. For workloads that reuse a prefix, the change costs a few cents per 20,000 tokens. For workloads made of unique documents, it adds 25% to the cacheable part of the input bill unless the opt-out is set. That is the case I would check first in a Gemini 4 migration. Separately, the pricing page lists Gemini 3.8 Flash at $0.75 per million input tokens through 31 December 2026 and $1.50 from 1 January 2027, so a calculator needs an effective date on every rate, not only on the write fee.</p>
+
+<h2 id="8-explicit-caches-that-charge-for-storage">8. Explicit caches that charge for storage</h2>
+<p>Gemini 3 and 2.5 models also offer explicit caching, with a custom lifetime and a storage charge. Gemini 4 does not support it. The break-even changes shape because there is no window to keep alive: you pay by the hour for as long as the cache exists, so the question is how many reads per hour of storage you need.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Model (explicit cache)</th><th>Storage per million tokens per hour</th><th>Saving per read per million tokens</th><th>Reads per hour to break even</th></tr></thead>
+<tbody>
+<tr><td data-label="Model (explicit cache)">Gemini 3.1 Pro Preview</td><td data-label="Storage per million tokens per hour">$4.50</td><td data-label="Saving per read per million tokens">$1.80</td><td data-label="Reads per hour to break even">2.50</td></tr>
+<tr><td data-label="Model (explicit cache)">Gemini 3.8 Flash, through 31 December 2026</td><td data-label="Storage per million tokens per hour">$0.50</td><td data-label="Saving per read per million tokens">$0.675</td><td data-label="Reads per hour to break even">0.74</td></tr>
+<tr><td data-label="Model (explicit cache)">Gemini 3.8 Flash, from 1 January 2027</td><td data-label="Storage per million tokens per hour">$1.00</td><td data-label="Saving per read per million tokens">$1.35</td><td data-label="Reads per hour to break even">0.74</td></tr>
+</tbody>
+</table></div>
+
+<p>This table rests on my reading of the page, and two assumptions are mine. Google says explicit caching is billed on cached token count and on the storage duration, and the page's own summary calls it "prorated storage billing". I assumed the request that creates the cache pays the normal input rate once and that storage accrues per hour held. If Google bills creation differently, the reads-per-hour figures move. The same page lists implicit caching on Gemini 3.1 Pro Preview at a 90% discount with no storage fee, so for that model the explicit cache only wins when you need retention that a best-effort implicit cache does not promise, and then only above about 2.5 reads per hour.</p>
+
+<h2 id="9-limitations">9. Limitations: what I did not measure</h2>
+<ul>
+<li>No API call was made. Hit rates in the vendors' systems depend on routing, eviction and prefix stability, none of which I observed. The simulation treats the window as exact.</li>
+<li>Anthropic's guide says a cache entry only becomes available after the first response starts, so parallel requests sent together do not hit. OpenAI's guide says traffic above 15 requests per minute on one prefix can overflow to other machines. Both reduce real hit rates below what the model assumes for bursty traffic.</li>
+<li>I did not model long-context price tiers (Claude Haiku 5.5 above 100,000 tokens, OpenAI's long-context columns, Gemini 3.1 Pro above 200,000 tokens), batch discounts, regional multipliers, or tokenizer differences between models.</li>
+<li>Any edit before the cached prefix invalidates it. A timestamp or a changed tool definition near the top of a prompt turns every read into a write. The model assumes a prefix that stays identical.</li>
+<li>Gemini 4 implicit caching has no guaranteed window today, so the Gemini rows assume the reads happen.</li>
+<li>Latency is out of scope. Reads are also meant to be faster; I did not time them.</li>
+</ul>
+
+<h2 id="10-reproduce-it">10. Reproduce it</h2>
+<p>The calculator is one Python file with no dependencies beyond the standard library. It holds a rate-card list, the functions above and a test class that opens the saved copies of the vendor pages. To redo this with your own numbers: set <code>w</code> and <code>h</code> from your model's page, set the window, and run <code>breakeven_hit_probability</code>. Then take the three usage fields your provider returns for each request, which are <code>cache_creation_input_tokens</code> and <code>cache_read_input_tokens</code> on Anthropic, <code>cached_tokens</code> and <code>cache_write_tokens</code> on OpenAI, and <code>total_cached_tokens</code> on Gemini's Interactions API, and compute the share of your requests that were reads. If that share is below the break-even in section 4 for the window you chose, caching is costing you money. I have not run this against any production log, and I can send the file on request.</p>
+
+<h2 id="11-recommendation">11. Recommendation</h2>
+<p>This section is my judgment, not a vendor statement.</p>
+<ol>
+<li>Choose the window from the longest gap that happens regularly, not from the average. If a job or a human step regularly leaves 6 to 30 minutes between calls, a 5-minute Anthropic window will lose money and a 30-minute OpenAI window or a 1-hour Anthropic window will pay.</li>
+<li>Only mark a prefix for caching when you expect at least one reuse inside the window. A write that is never read is a pure 25% to 150% premium on the prefix, depending on the option.</li>
+<li>Prefer the short window when traffic is bursty and the long window when it is steady, then check the hit-share bar for the long one: it needs more than half of requests to be reads.</li>
+<li>Where a vendor lets you turn writes off, turn them off for unique inputs. Gemini 4 offers this from 12 January 2027, and OpenAI's explicit-only mode skips writes after your last breakpoint.</li>
+<li>Re-check the rate card on a calendar, not on a feeling. In this one pass I found one scheduled write-fee change (12 January 2027) and one input-price change (1 January 2027) on pages I read in a single sitting.</li>
+</ol>
+<p>If you want this applied to a real workload, with your request log instead of my assumptions, that is the kind of cost review I do on the <a href="/consulting.html">consulting page</a>; the <a href="/roi-calculator.html">ROI calculator</a> and the <a href="/tools/ai-readiness-assessment.html">AI readiness assessment</a> cover the wider decision, and the <a href="/ai-agents.html">AI agents page</a> lists the related builds. The same arithmetic style, with every assumption stated, is in my <a href="/blog/self-hosted-llm-vs-api-break-even-cost-model.html">self-hosted LLM break-even model</a> and the <a href="/blog/ai-voice-agent-roi-small-business.html">voice agent ROI worked example</a>.</p>
+        <div class="article-faq">
+            <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
+            <div class="faq-item">
+                <h3>How many cache reads does it take for prompt caching to pay off?</h3>
+                <p>On the paid-write rate cards I read on 14 December 2026, one read repays a 5-minute Anthropic write or a 30-minute OpenAI write, and two reads repay a 1-hour Anthropic write or a 12-hour OpenAI write. As a share of requests, about 21% must be hits for the short windows and 51% to 62% for the long ones.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Can prompt caching cost more than not using it?</h3>
+                <p>Yes. If requests arrive at a fixed gap longer than the cache window, every request pays the write premium and none gets a read. With a 5-minute Anthropic window and a request every 6 minutes, the prefix costs 25% more than no caching. Rate cards with no write fee, such as the earlier OpenAI models and Gemini 4 until 11 January 2027, cannot cost more than no caching.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Does Gemini charge for cache writes?</h3>
+                <p>Not today for Gemini 4 implicit caching. Google's caching page says that from 12 January 2027 cache writes on all Gemini 4 models cost 1.25x the base input rate, with a default minimum 5-minute window and a 95% read discount, and that writes can be turned off per request.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Should I use the 5-minute or the 1-hour cache on Anthropic?</h3>
+                <p>Use the 5-minute write when requests come in bursts with gaps under five minutes, because it needs only about 21% of requests to be hits. Use the 1-hour write when a regular gap of 6 to 60 minutes is expected, because a fixed gap past five minutes makes the short write 25% dearer than no caching. The 1-hour write needs more than half of requests to be reads.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Does prompt caching reduce output token costs?</h3>
+                <p>No. The rate cards discount input tokens that repeat a cached prefix. Output tokens and any input tokens that change on each request are billed at the normal rates, which is why a 95% read discount on Claude Sonnet 5.5 produced a 74% saving on the worked bill in this post.</p>
+            </div>
+        </div>
+
+      <aside class="post-author" aria-label="About the author">
+        <div class="post-author__mark" aria-hidden="true"><svg viewBox="0 0 96 80"><rect x="10" y="37" width="2.4" height="6" rx="1.2"/><rect x="15" y="29" width="2.4" height="22" rx="1.2"/><rect x="20" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="25" y="33.5" width="2.4" height="13" rx="1.2"/><rect x="30" y="29.5" width="2.4" height="21" rx="1.2"/><rect x="35" y="28" width="2.4" height="24" rx="1.2"/><rect x="40" y="34" width="2.4" height="12" rx="1.2"/><rect x="45" y="37" width="2.4" height="6" rx="1.2"/><rect x="50" y="33" width="2.4" height="14" rx="1.2"/><rect x="55" y="30.5" width="2.4" height="19" rx="1.2"/><rect x="60" y="36" width="2.4" height="8" rx="1.2"/><rect x="65" y="26" width="2.4" height="28" rx="1.2"/><rect x="70" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="75" y="34.5" width="2.4" height="11" rx="1.2"/><rect x="80" y="32" width="2.4" height="16" rx="1.2"/><path d="M84 40h6"/></svg></div>
+        <div class="post-author__text">
+          <p class="post-author__name"><a href="/about.html">Suyash Raj</a></p>
+          <p class="post-author__bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</p>
+          <p class="post-author__trust"><a class="trust" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a></p>
+        </div>
+      </aside>
+    </article>
+  </div>
+
+  <section class="post-related" aria-labelledby="related-h" data-sc-act="flow">
+    <div class="post-related__in">
+      <h2 class="display post-related__h" id="related-h">Related posts</h2>
+      <div class="post-related__grid">
+        <a class="post-related__card" href="/blog/self-hosted-llm-vs-api-break-even-cost-model.html"><span class="post-related__title">Self-Hosted LLM vs API: A Break-Even Cost Model for CTOs</span><span class="post-related__dek">When does self-hosting an LLM beat an API? A rerunnable model with every assumption stated.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/ai-voice-agent-roi-small-business.html"><span class="post-related__title">What Is AI Voice Automation ROI? A Worked SMB Example</span><span class="post-related__dek">Labour saved plus missed-call revenue recovered, minus running cost, then a stricter version with handoffs.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/ai-voice-agent-pricing-cost-2026.html"><span class="post-related__title">AI Voice Agent Pricing 2026: $74-$349/mo for 300 Calls</span><span class="post-related__dek">Self-serve per-minute rates against packaged plans, with the monthly cost at 300 calls.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="endband" data-sc-act="flow">
+    <div class="endband__in">
+      <div>
+        <h2 class="display endband__title">Got something worth building?</h2>
+        <p class="endband__line">Thirty minutes, no deck. Tell me what you are trying to automate and I will tell you whether it is worth doing, who should do it, and roughly what it costs.</p>
+      </div>
+      <div class="endband__act">
+        <a class="btn btn--light" href="/qualify.html">Book a call <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="link link--light" href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
+        <a class="trust trust--light" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+      </div>
+    </div>
+    <footer class="foot">
+      <span class="foot__mark">Suyash Raj</span>
+      <ul>
+        <li><a href="/consulting.html">Consulting</a></li>
+        <li><a href="/ai-agents.html">AI Agents</a></li>
+        <li><a href="/n8n-automation.html">n8n Automation</a></li>
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://rajsuyash.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a></li>
+        <li><a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></li>
+      </ul>
+      <span>© 2026 Suyash Raj</span>
+    </footer>
+  </section>
+</main>
+<script src="../site.js?v=8"></script>
+<script src="../scrollcraft.js?v=8"></script>
+<script>window.SC = ScrollCraft.mount(document.body);</script>
+<script src="blog.js?v=8"></script>
+</body>
+</html>
