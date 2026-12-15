@@ -383,7 +383,7 @@ if __name__ == "__main__":
 
 <h2 id="8-scale-where-the-answer-flips">8. Scale: where the answer flips</h2>
 <p>Under about 300 million tokens a month, every API in the table is cheaper than one list-price GPU. Between roughly 700 million and 1.2 billion tokens a month, self-hosting starts to beat a $4-per-million frontier API, but only if a 70B-class model is good enough for the job, and only if the load is steady. Above several billion tokens a month, a steady high-load fleet gets cheaper per token than the $4 API, though it still does not undercut a cheap hosted open-weight API at list GPU prices.</p>
-<p>Volume is not the only variable. A workload that sends the same long prefix every time can lean on provider caching. A workload with a daily peak and a long quiet period leaves you paying for idle GPUs. A workload that grows 10 times in a quarter makes any fixed capacity plan wrong.</p>
+<p>Volume is not the only variable. A workload that sends the same long prefix every time can lean on <a href="/blog/prompt-caching-break-even-calculator.html">provider caching</a>. A workload with a daily peak and a long quiet period leaves you paying for idle GPUs. A workload that grows 10 times in a quarter makes any fixed capacity plan wrong.</p>
 
 <h2 id="9-decision-matrix-and-scorecard">9. Decision matrix and scorecard</h2>
 <p>I scored each option from 1 to 5, where 5 is best for the buyer. The scores are my judgment, and the reasoning follows each dimension, because a bare matrix is a listicle.</p>
