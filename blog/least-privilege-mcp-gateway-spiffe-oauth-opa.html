@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Least-Privilege MCP Gateway: SPIFFE, OAuth and OPA</title>
+<meta name="description" content="Build a least-privilege MCP gateway: SPIFFE JWT-SVIDs, OAuth tokens and OPA per-call policy, tested with 22 checks, measured latency and revocation delay.">
+<meta name="keywords" content="least-privilege MCP gateway, MCP authorization, SPIFFE JWT-SVID OAuth, OPA MCP tool policy, MCP gateway authentication, AI agent identity">
+<meta name="author" content="Suyash Raj">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://rajsuyash.com/blog/least-privilege-mcp-gateway-spiffe-oauth-opa.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajsuyash.com/blog/least-privilege-mcp-gateway-spiffe-oauth-opa.html">
+<meta property="og:title" content="Least-Privilege MCP Gateway: SPIFFE, OAuth and OPA">
+<meta property="og:description" content="Build a least-privilege MCP gateway: SPIFFE JWT-SVIDs, OAuth tokens and OPA per-call policy, tested with 22 checks, measured latency and revocation delay.">
+<meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
+<meta property="og:site_name" content="Suyash Raj">
+<meta property="article:published_time" content="2026-12-17">
+<meta property="article:author" content="Suyash Raj">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Least-Privilege MCP Gateway: SPIFFE, OAuth and OPA">
+<meta name="twitter:description" content="Build a least-privilege MCP gateway: SPIFFE JWT-SVIDs, OAuth tokens and OPA per-call policy, tested with 22 checks, measured latency and revocation delay.">
+<meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": "A Least-Privilege MCP Gateway with SPIFFE, OAuth and OPA, Tested",
+            "description": "Build a least-privilege MCP gateway: SPIFFE JWT-SVIDs, OAuth tokens and OPA per-call policy, tested with 22 checks, measured latency and revocation delay.",
+            "author": {
+                "@type": "Person",
+                "@id": "https://rajsuyash.com/about.html#person",
+                "name": "Suyash Raj",
+                "url": "https://rajsuyash.com/about.html"
+            },
+            "publisher": {
+                "@type": "Person",
+                "@id": "https://rajsuyash.com/about.html#person",
+                "name": "Suyash Raj"
+            },
+            "datePublished": "2026-12-17",
+            "dateModified": "2026-12-17",
+            "mainEntityOfPage": {
+                "@type": "WebPage",
+                "@id": "https://rajsuyash.com/blog/least-privilege-mcp-gateway-spiffe-oauth-opa.html"
+            },
+            "image": "https://rajsuyash.com/og-image.jpg"
+        }
+    </script>
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "Can a SPIFFE JWT-SVID authenticate an agent to an MCP authorization server?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes, with the jwt-spiffe client assertion type from the IETF working-group draft, which my token endpoint implemented. A raw SVID is not a valid RFC 7523 assertion because it has no iss claim, and MCP's client credentials extension requires authorization server metadata to list private_key_jwt or client_secret_basic. I did not test an official MCP SDK client, so a stock client will likely need an adapter."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Does the MCP specification require a gateway?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "No. Authorization is optional in the 2026-07-28 specification, and an MCP server can act as its own OAuth resource server. A gateway helps when several servers need one policy point. It must validate the token audience itself and use its own credential toward each upstream, because the specification says an MCP server must not pass through the token it received."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "How long until a removed agent loses access to MCP tools?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "In my lab, SPIRE stopped issuing new SVIDs for a deleted registration entry within 3.7 to 5.9 seconds, but an SVID fetched earlier kept obtaining access tokens for the whole 21 seconds I probed, and an issued access token worked until its own expiry. With 300 second lifetimes the bound is the remaining SVID life plus the token life, up to about 600 seconds."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Why must a gateway check Mcp-Name against the request body?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "MCP 2026-07-28 mirrors the method and tool name into HTTP headers, and the specification says servers that process the body must reject mismatches with HTTP 400 and error -32020. In my test, a gateway that authorized on the header and forwarded the body let a read-only agent run a delete tool."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Is the SPIFFE OAuth client authentication draft final?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "No. It is an IETF Internet-Draft, version 03 on 17 December 2026, so names such as jwt-spiffe and spiffe_jwt can still change. RFC 10070, published in November 2026, sets the same rule of a sole issuer-identifier audience for client authentication JWTs."
+                    }
+                }
+            ]
+        }
+    </script>
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://rajsuyash.com/"},
+                {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://rajsuyash.com/blog/"},
+                {"@type": "ListItem", "position": 3, "name": "Least-Privilege MCP Gateway", "item": "https://rajsuyash.com/blog/least-privilege-mcp-gateway-spiffe-oauth-opa.html"}
+            ]
+        }
+    </script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="../scrollcraft.css?v=8">
+<link rel="stylesheet" href="../site.css?v=8">
+<link rel="stylesheet" href="blog.css?v=8">
+</head>
+<body class="blog post">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="nav__mark" href="/">Suyash Raj <span class="nav__folio is-on" aria-hidden="true">Writing</span></a>
+    <ul class="nav__links">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <a class="btn btn--sm" href="/qualify.html">Book a call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<div class="menu" id="site-menu" hidden>
+  <nav class="menu__in" aria-label="Site">
+    <ul class="menu__list">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href="/qualify.html">Book a call</a>
+      <a class="trust trust--menu" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+    </div>
+  </nav>
+</div>
+<main id="main">
+  <header class="post-header" data-sc-act="flow">
+    <div class="post-header__in">
+      <p class="post-crumbs"><a href="/blog">Writing</a><span aria-hidden="true">/</span><span>AI agents</span></p>
+      <h1 class="display post-header__title">A Least-Privilege MCP Gateway with SPIFFE, OAuth and OPA, Tested</h1>
+      <p class="post-header__dek">I built the identity, token and policy layers on one VPS and attacked them with 22 checks. Here is what held, where the specs and SPIFFE disagree, and the revocation window I measured.</p>
+      <p class="post-byline"><span class="post-byline__name">Suyash Raj</span><span>December 17, 2026</span><span>18 min read</span><span class="post-byline__topic">AI agents</span></p>
+    </div>
+  </header>
+
+  <div class="post-layout" data-sc-act="flow">
+    <nav class="post-toc" aria-label="On this page">
+      <details class="post-toc__details" id="toc" open>
+        <summary class="post-toc__summary">On this page</summary>
+        <ol class="post-toc__list">
+            <li><a href="#1-the-decision-and-the-requirements">1. The decision and the requirements</a></li>
+            <li><a href="#2-what-the-specs-say-on-17-december-2026">2. What the specs say on 17 December 2026</a></li>
+            <li><a href="#3-the-architecture">3. The architecture</a></li>
+            <li><a href="#4-why-each-component-over-the-alternative">4. Why each component over the alternative</a></li>
+            <li><a href="#5-the-build">5. The build</a></li>
+            <li><a href="#6-what-i-attacked-and-what-held">6. What I attacked and what held</a></li>
+            <li><a href="#7-four-findings-the-specs-do-not-give-you">7. Four findings the specs do not give you</a></li>
+            <li><a href="#8-what-i-would-change-at-10x-and-what-this-lab-does-not-cover">8. What I would change at 10x, and what this lab does not cover</a></li>
+            <li><a href="#9-latency-and-cost">9. Latency and cost</a></li>
+            <li><a href="#10-build-it-use-the-stock-flow-or-buy-a-gateway">10. Build it, use the stock flow, or use a ready-made gateway</a></li>
+            <li><a href="#11-reproduce-it">11. Reproduce it</a></li>
+            <li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li>
+        </ol>
+      </details>
+    </nav>
+    <article class="post-body" id="article">
+<div class="definition-block">
+<p><strong>Short answer:</strong> a least-privilege MCP gateway chains four checks. The agent proves who it is with a short-lived SPIFFE JWT-SVID, so no secret sits on the agent host. An authorization server swaps that for a five-minute access token bound to one MCP server and a list of scopes. The gateway checks the token's audience and asks a policy engine about every tool call and its arguments. The upstream server trusts only the gateway's own identity. I built that on one VPS and ran 22 pass/fail checks against it; all 22 passed. Two results change how you should deploy it: a deleted agent identity keeps working for as long as its already-issued credentials live, and a gateway that trusts MCP's mirrored headers instead of the request body can be walked past its own policy.</p>
+</div>
+
+<p><strong>Published 17 December 2026.</strong> On 17 December 2026 I read the MCP 2026-07-28 authorization, security and Streamable HTTP pages, the OAuth client credentials extension, RFC 10070, RFC 7523, the SPIFFE JWT-SVID specification and the IETF working-group draft for SPIFFE client authentication. Everything marked "observed" below ran on one VPS the same day, against SPIRE 1.16.1 and Open Policy Agent 1.23.3. I did not test an official MCP SDK client against this gateway, I did not run it on Kubernetes, and every URL in the lab is plain HTTP on loopback. Nothing here is a production deployment claim.</p>
+
+<h2 id="1-the-decision-and-the-requirements">1. The decision and the requirements</h2>
+<p>An agent needs to call tools on MCP servers. Who proves which agent is calling, who decides which tools and arguments it may use, and how fast can you cut it off? MCP's answer is deliberately thin. The authorization page says "Authorization is OPTIONAL for MCP implementations", that HTTP transports "SHOULD conform", that stdio servers "SHOULD NOT follow this specification" and take credentials from the environment, and that the authorization server's implementation details "are beyond the scope of this specification." Whoever deploys agents against internal servers assembles the rest. That is usually a platform or security engineer, and the CTO who has to sign off on what an agent can touch.</p>
+<p>I wrote five requirements before I built anything, and every test below maps to one of them.</p>
+<ul>
+<li><strong>R1.</strong> No long-lived secret on the agent host.</li>
+<li><strong>R2.</strong> Every token is bound to one MCP server (its audience) and a minimal scope list.</li>
+<li><strong>R3.</strong> A decision on every call that looks at the tool name and the arguments, not only "is the token valid".</li>
+<li><strong>R4.</strong> The upstream server never sees the agent's token. The spec says an MCP server "MUST NOT pass through the token it received from the MCP client."</li>
+<li><strong>R5.</strong> Removing an agent has a bounded delay, and I know the number.</li>
+</ul>
+<p>The constraints were one VPS, one Unix user, no Kubernetes, no paid service, HTTP transport only, one trust domain. That shaped the identity layer (the Unix attestor, covered in section 8) and it is the main reason this is a lab and not a reference deployment.</p>
+
+<h2 id="2-what-the-specs-say-on-17-december-2026">2. What the specs say on 17 December 2026</h2>
+<p>Six documents decide how this fits together. The table lists what each one requires and where the lab exercised it.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Source</th><th>What it says</th><th>Where it showed up</th></tr></thead>
+<tbody>
+<tr><td data-label="Source"><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization" target="_blank" rel="noopener">MCP authorization, 2026-07-28</a></td><td data-label="What it says">Servers MUST implement RFC 9728 protected resource metadata. Clients MUST send the RFC 8707 <code>resource</code> parameter. Servers MUST validate that a token was issued for them and "MUST NOT accept or transit any other tokens." Insufficient scope should return 403 with a <code>WWW-Authenticate</code> header naming the scope needed.</td><td data-label="Where it showed up">Resource metadata endpoint (T01), 401 challenge (T02), audience checks (T09, T10), scope challenge (T07), no token forwarding (T11, T18).</td></tr>
+<tr><td data-label="Source"><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http" target="_blank" rel="noopener">MCP Streamable HTTP, 2026-07-28</a></td><td data-label="What it says">Every request carries <code>Mcp-Method</code> (and <code>Mcp-Name</code> for tool calls) as headers mirrored from the body. Servers that process the body MUST reject a mismatch with HTTP 400 and error -32020. Servers MUST validate <code>Origin</code>.</td><td data-label="Where it showed up">Header and Origin checks (T15, T16).</td></tr>
+<tr><td data-label="Source"><a href="https://modelcontextprotocol.io/extensions/auth/oauth-client-credentials" target="_blank" rel="noopener">MCP OAuth client credentials extension</a></td><td data-label="What it says">Machine-to-machine flow with pre-registered clients. JWT authentication per RFC 7523 is "RECOMMENDED". Authorization server metadata MUST list <code>private_key_jwt</code> or <code>client_secret_basic</code>.</td><td data-label="Where it showed up">My authorization server lists neither. See finding 1.</td></tr>
+<tr><td data-label="Source"><a href="https://www.rfc-editor.org/rfc/rfc10070.html" target="_blank" rel="noopener">RFC 10070</a> (November 2026)</td><td data-label="What it says">For client authentication the JWT's <code>aud</code> "MUST use the issuer identifier of the authorization server as its sole value", and the token endpoint URL MUST NOT be used.</td><td data-label="Where it showed up">Audience tests (T12).</td></tr>
+<tr><td data-label="Source"><a href="https://github.com/spiffe/spiffe/blob/main/standards/JWT-SVID.md" target="_blank" rel="noopener">SPIFFE JWT-SVID</a></td><td data-label="What it says"><code>sub</code> is the SPIFFE ID; <code>aud</code> and <code>exp</code> MUST be present; the token is a bearer credential that can be replayed until it expires, so keep <code>exp</code> short.</td><td data-label="Where it showed up">SVID shape (T03), expiry (T21), revocation window (T22).</td></tr>
+<tr><td data-label="Source"><a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-spiffe-client-auth/" target="_blank" rel="noopener">IETF draft: OAuth SPIFFE client authentication</a></td><td data-label="What it says">Defines client assertion type <code>urn:ietf:params:oauth:client-assertion-type:jwt-spiffe</code> and metadata value <code>spiffe_jwt</code>. The server validates claims, expiry, a sole issuer audience, the signature against the trust domain's keys, and that the SPIFFE ID maps to a registered client.</td><td data-label="Where it showed up">The token endpoint implements those five steps (T08 to T14).</td></tr>
+</tbody>
+</table></div>
+
+<p>One caveat on the last row. It is an Internet-Draft (version 03 was the latest listed on 17 December 2026), so both names can still change. RFC 10070 is final. The MCP extension's specification file sits under the <code>stable</code> directory of the <code>ext-auth</code> repository, labelled revision 2026-07-28.</p>
+
+<h2 id="3-the-architecture">3. The architecture</h2>
+<p>Six processes, all on loopback: the SPIRE server and agent, the authorization server, the gateway, the upstream and OPA. Ports are the ones in my lab.</p>
+
+<pre class="code"><code>agent (support-triage)      SPIRE agent        auth server :9102      gateway :9100        upstream :9101
+        |                         |                    |  (+ OPA :9103)       (+ OPA :9103)             |
+        | 1. JWT-SVID, aud=issuer |                    |                      |                         |
+        |------------------------&gt;|                    |                      |                         |
+        |&lt;--- SVID, 300 s, sub=spiffe://lab.../agent/support-triage            |                         |
+        | 2. POST /token: client_assertion=SVID (jwt-spiffe), resource=gateway, scope=tickets:read      |
+        |-------------------------------------------&gt;| verify signature, exp, sole aud, registration    |
+        |                                             | OPA: this SPIFFE ID, this resource, this scope?  |
+        |&lt;--- access token: ES256, typ at+jwt, aud=gateway, scope, exp 300 s                            |
+        | 3. POST /mcp  Authorization: Bearer ...  Mcp-Method / Mcp-Name headers                        |
+        |--------------------------------------------------------------&gt;| aud, iss, exp ok?           |
+        |                                                                | headers == body?            |
+        |                                                                | OPA: tool + arguments ok?   |
+        |                                                                | 4. own SVID, aud=upstream   |
+        |                                                                |----------------------------&gt;| caller == gateway?
+        |&lt;--- result (tools/list is filtered to the scopes in the token) |&lt;----------------------------|</code></pre>
+
+<p>Step 1 uses SPIRE's Workload API, so the agent holds nothing on disk. Step 2 is an OAuth 2.0 token request using the client credentials grant, with the SVID as the client assertion and the gateway's URL as the RFC 8707 resource. Step 3 is an ordinary MCP request with a bearer token. Step 4 is the part that is easy to skip: the gateway calls the upstream with its own SVID, minted for the upstream's audience, and the upstream accepts only that one caller.</p>
+
+<h2 id="4-why-each-component-over-the-alternative">4. Why each component over the alternative</h2>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Layer</th><th>Chosen</th><th>Alternative</th><th>Why, and what it costs</th></tr></thead>
+<tbody>
+<tr><td data-label="Layer">Agent identity</td><td data-label="Chosen">SPIFFE JWT-SVID, 300 s</td><td data-label="Alternative">Static client secret or a static signing key</td><td data-label="Why, and what it costs">Nothing is stored on the agent (R1), and the registration entry is a single object to delete. Cost: you run SPIRE.</td></tr>
+<tr><td data-label="Layer">Token the gateway sees</td><td data-label="Chosen">Access token from my authorization server</td><td data-label="Alternative">The SVID itself as the MCP bearer</td><td data-label="Why, and what it costs">An SVID has no scope and SPIRE will mint one for any audience a registered workload asks for (finding 2). The exchange adds audience and scope, and lets the gateway refuse raw SVIDs (T11).</td></tr>
+<tr><td data-label="Layer">Per-call policy</td><td data-label="Chosen">OPA, Rego, default deny</td><td data-label="Alternative">An allowlist in gateway code</td><td data-label="Why, and what it costs">The policy is data plus 83 lines of Rego across the two policies, with 12 unit tests, and every decision is logged as JSON. Cost: another process that must fail closed (T17).</td></tr>
+<tr><td data-label="Layer">What the policy inspects</td><td data-label="Chosen">Tool name and arguments</td><td data-label="Alternative">Scope only</td><td data-label="Why, and what it costs">A scope such as <code>tickets:read</code> cannot say "only the support queue". The argument check can (T06).</td></tr>
+<tr><td data-label="Layer">Upstream credential</td><td data-label="Chosen">Gateway's own SVID</td><td data-label="Alternative">Forward the client's token</td><td data-label="Why, and what it costs">The spec forbids passthrough, and the upstream can then check exactly one caller (R4).</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="5-the-build">5. The build</h2>
+<p>The Python is about 600 lines across four files (authorization server, gateway, upstream, shared helpers), the Rego is 83 lines, and the test script is 432 lines. I planned the attacks before I wrote the services. All code runs from a single directory with <code>run_all.sh</code>, which rebuilds the SPIRE trust domain from scratch each time, so every result below comes from a clean start.</p>
+
+<h3>SPIRE: one gotcha, one workaround</h3>
+<p>I downloaded the 1.16.1 musl tarball from the GitHub release and checked its SHA-256 against the published sum file. The agent config is the stock join-token setup with one change. My first run returned <code>PermissionDenied: no identity issued</code> for every workload even though the registration entries existed. The agent log said <code>registered=false</code>. The cause: the Unix workload attestor only emits <code>unix:path</code> selectors when <code>discover_workload_path = true</code>. Nothing in the error message points there.</p>
+
+<pre class="code"><code># agent.conf: the one change that mattered
+WorkloadAttestor "unix" { plugin_data { discover_workload_path = true } }
+
+# one hardlinked copy of spire-agent per workload; the attestor selects on the executable path
+ln -f "$SA" "$RUN/wl/support-triage"
+spire-server entry create -parentID "$PARENT" \
+  -spiffeID spiffe://lab.rajsuyash.test/agent/support-triage \
+  -selector unix:path:$RUN/wl/support-triage -jwtSVIDTTL 300
+
+# the workload asks for an SVID whose audience is the authorization server's issuer
+$RUN/wl/support-triage api fetch jwt -audience http://127.0.0.1:9102 \
+  -socketPath $RUN/agent.sock -output json</code></pre>
+
+<p>On a single Unix user, the only way I found to give each workload its own identity was the executable path, so each workload gets its own hardlink of the <code>spire-agent</code> binary and registers on that path. That is a lab shortcut with a real weakness, covered in section 8.</p>
+
+<h3>The token endpoint</h3>
+<p>The SVID arrives as a <code>client_assertion</code>. This is what the request looks like on the wire, with the token shortened:</p>
+
+<pre class="code"><code>POST /token HTTP/1.1
+Host: 127.0.0.1:9102
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials
+&amp;client_assertion_type=urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-spiffe
+&amp;client_assertion=eyJhbGciOiJFUzI1NiIs...
+&amp;resource=http%3A%2F%2F127.0.0.1%3A9100%2Fmcp
+&amp;scope=tickets%3Aread
+
+SVID, decoded (clean run):
+{"aud": ["http://127.0.0.1:9102"], "exp": 1797513467, "iat": 1797513167,
+ "sub": "spiffe://lab.rajsuyash.test/agent/support-triage"}
+
+Access token, decoded (earlier run):
+{"iss": "http://127.0.0.1:9102", "aud": "http://127.0.0.1:9100/mcp",
+ "sub": "spiffe://lab.rajsuyash.test/agent/support-triage",
+ "scope": "tickets:read", "iat": 1797512807, "exp": 1797513107}</code></pre>
+
+<p>The verifier does the work the SPIFFE specification and the draft ask for: restrict the algorithm to an asymmetric allowlist, find the key by <code>kid</code> in the trust domain's bundle (refreshing once on an unknown <code>kid</code>), require <code>exp</code>, <code>aud</code> and <code>sub</code>, and require the issuer identifier as the sole audience.</p>
+
+<pre class="code"><code>    def verify(self, token, expected_aud, sole_audience=True):
+        try:
+            header = jwt.get_unverified_header(token)
+        except jwt.PyJWTError as e:
+            raise SvidError(f"malformed: {e}")
+        alg = header.get("alg")
+        if alg not in SVID_ALGS:
+            raise SvidError(f"alg_not_allowed:{alg}")
+        kid = header.get("kid")
+        if kid not in self.keys:
+            self.refresh()
+        key = self.keys.get(kid)
+        if key is None:
+            raise SvidError("unknown_kid")
+        try:
+            claims = jwt.decode(
+                token, key, algorithms=[alg], audience=expected_aud,
+                options={"require": ["exp", "aud", "sub"]},
+            )
+        except jwt.ExpiredSignatureError:
+            raise SvidError("expired")
+        except jwt.InvalidAudienceError:
+            raise SvidError("audience_mismatch")
+        except jwt.PyJWTError as e:
+            raise SvidError(f"invalid:{type(e).__name__}")
+        aud = claims["aud"]
+        aud = [aud] if isinstance(aud, str) else aud
+        if sole_audience and aud != [expected_aud]:
+            raise SvidError("audience_not_sole_value")
+        if not str(claims["sub"]).startswith(f"spiffe://{TD}/"):
+            raise SvidError("sub_not_in_trust_domain")
+        return claims</code></pre>
+
+<p>After that the token endpoint asks OPA whether this SPIFFE ID may have this scope at this resource. Both the registry and the decision live in Rego and JSON, not in Python.</p>
+
+<h3>The gateway's checks, in order</h3>
+<p>The order matters. After the Origin check, authentication comes first (401), then header-versus-body validation (400), then policy (403). The header check is the part I would not have written without reading the transport page:</p>
+
+<pre class="code"><code>        if MODE == "strict":
+            bad = None
+            if h.get("MCP-Protocol-Version") != body_ver:
+                bad = "MCP-Protocol-Version"
+            elif h.get("Mcp-Method") != method:
+                bad = "Mcp-Method"
+            elif method == "tools/call" and c.decode_mcp_name(h.get("Mcp-Name", "")) != tool_body:
+                bad = "Mcp-Name"
+            if bad:
+                c.audit("gateway", "header_mismatch", header=bad, sub=sub, mode=MODE)
+                return self.rpc_error(400, -32020, f"Header mismatch: {bad} does not match request body", rid)
+            tool = tool_body</code></pre>
+
+<p>The per-call policy is small enough to read whole. It denies by default, derives the tool's required scope from data, and requires the <code>queue</code> argument to be a string the caller's registration allows:</p>
+
+<pre class="code"><code>package mcp.gw
+
+import rego.v1
+
+# input: {"sub": SPIFFE ID, "scopes": [..], "tool": name, "args": {..}}
+default decision := {"allow": false, "reason": "default_deny"}
+
+tool := data.tools[input.tool]
+
+client := data.clients[input.sub]
+
+missing_scope if {
+	tool
+	not tool.scope in input.scopes
+}
+
+queue_ok if {
+	is_string(input.args.queue)
+	input.args.queue in client.queues
+}
+
+decision := {"allow": true, "reason": "ok"} if {
+	tool
+	client
+	not missing_scope
+	queue_ok
+}
+
+decision := {"allow": false, "reason": "insufficient_scope", "scope": tool.scope} if {
+	tool
+	missing_scope
+}
+
+decision := {"allow": false, "reason": "argument_not_permitted"} if {
+	tool
+	client
+	not missing_scope
+	not queue_ok
+}
+
+decision := {"allow": false, "reason": "unknown_tool"} if {
+	not tool
+}
+
+visible := {name |
+	some name, t in data.tools
+	t.scope in input.scopes
+}</code></pre>
+
+<p>The gateway turns the decision into the status codes the spec describes: an <code>insufficient_scope</code> challenge naming the missing scope, a plain 403 for an argument violation, and 503 if OPA is unreachable.</p>
+
+<h2 id="6-what-i-attacked-and-what-held">6. What I attacked and what held</h2>
+<p>The labels (T01 and so on) are the ones in my test script. All of this is observed output from the clean-room run on 17 December 2026.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Test</th><th>What I tried</th><th>Observed result</th></tr></thead>
+<tbody>
+<tr><td data-label="Test">T02</td><td data-label="What I tried">Call with no token</td><td data-label="Observed result">401 with <code>resource_metadata</code> and <code>scope="tickets:read"</code> in <code>WWW-Authenticate</code></td></tr>
+<tr><td data-label="Test">T04, T05</td><td data-label="What I tried">Two agents, same gateway</td><td data-label="Observed result"><code>tools/list</code> shows the read agent one tool and the admin agent two. Nobody sees <code>tickets_delete</code>.</td></tr>
+<tr><td data-label="Test">T06</td><td data-label="What I tried">Read another queue, a forbidden queue, no queue, an array as the queue</td><td data-label="Observed result">All four 403, zero new calls reached the upstream</td></tr>
+<tr><td data-label="Test">T07, T08</td><td data-label="What I tried">Call a tool outside the token's scope; ask the token endpoint for write or delete scope the agent is not registered for</td><td data-label="Observed result">403 <code>insufficient_scope</code> naming the scope; token endpoint answers 400 <code>invalid_scope</code></td></tr>
+<tr><td data-label="Test">T09, T10</td><td data-label="What I tried">Unregistered resource, no resource parameter, a valid token minted for another resource</td><td data-label="Observed result"><code>invalid_target</code> at the token endpoint; 401 at the gateway</td></tr>
+<tr><td data-label="Test">T11</td><td data-label="What I tried">Raw SVID at the gateway; the gateway's own SVID at the gateway; the client's access token at the upstream; an agent's SVID minted for the upstream audience</td><td data-label="Observed result">401, 401, 401, and 403 "caller is not the gateway"</td></tr>
+<tr><td data-label="Test">T12</td><td data-label="What I tried">Client assertion with the gateway as audience, two audiences, the token endpoint URL as audience</td><td data-label="Observed result">All refused, with reasons <code>audience_mismatch</code>, <code>audience_not_sole_value</code>, <code>audience_mismatch</code>. Issuer as sole audience accepted.</td></tr>
+<tr><td data-label="Test">T13</td><td data-label="What I tried">Self-signed with the real <code>kid</code>, <code>alg: none</code>, HS256, unknown <code>kid</code>, tampered <code>sub</code>, garbage</td><td data-label="Observed result">All six 401</td></tr>
+<tr><td data-label="Test">T14</td><td data-label="What I tried">A valid SVID of an unregistered identity (the gateway's own)</td><td data-label="Observed result">401 <code>invalid_client</code>, reason <code>unregistered_client</code></td></tr>
+<tr><td data-label="Test">T15a</td><td data-label="What I tried">Strict gateway: header says <code>tickets_read</code>, body says <code>tickets_delete</code>; mismatched method; mismatched protocol version; a correct base64 sentinel name</td><td data-label="Observed result">All three mismatches got 400, and the name mismatch returned error -32020; the correct sentinel was accepted</td></tr>
+<tr><td data-label="Test">T16, T17</td><td data-label="What I tried">Foreign <code>Origin</code>; stop OPA</td><td data-label="Observed result">403; gateway and token endpoint both 503 (denied), 200 again after OPA restarted</td></tr>
+<tr><td data-label="Test">T18</td><td data-label="What I tried">Cross-check the audit trail</td><td data-label="Observed result">Upstream executions equal allowed calls on both gateways; every upstream call came from the gateway's SPIFFE ID; every denial carries a reason</td></tr>
+<tr><td data-label="Test">T21</td><td data-label="What I tried">6-second SVID, used fresh and again after it expired</td><td data-label="Observed result">Accepted, then 401 with reason <code>expired</code></td></tr>
+</tbody>
+</table></div>
+
+<p>The part I distrust most is that everything passed. A test script I wrote against a service I wrote shares my blind spots. The forged-assertion and audience cases are the ones I would trust, because they test behaviour the specs spell out. The ones I would not rely on yet are anything that depends on how another implementation behaves: I did not point an off-the-shelf authorization server, gateway product or MCP client at any of this.</p>
+
+<h2 id="7-four-findings-the-specs-do-not-give-you">7. Four findings the specs do not give you</h2>
+
+<h3>Finding 1. A JWT-SVID is not a valid RFC 7523 client assertion, and MCP's extension asks for one</h3>
+<p>Observed (T03): the SVID SPIRE issued has exactly four claims, <code>sub</code>, <code>aud</code>, <code>exp</code> and <code>iat</code>, signed ES256, with a 300 second life. There is no <code>iss</code>. RFC 7523 section 3 says the JWT "MUST contain an 'iss' (issuer) claim" and that for client authentication the subject "MUST be the 'client_id' of the OAuth client." So an SVID cannot be presented as a standard <code>jwt-bearer</code> assertion. The IETF draft exists to close that gap with its own assertion type, which my token endpoint implements.</p>
+<p>The consequence is in the MCP extension. Its authorization server metadata MUST list <code>private_key_jwt</code> or <code>client_secret_basic</code>, and its example sends <code>jwt-bearer</code>. My server advertises only <code>spiffe_jwt</code>, so by the extension's own wording it is not conformant. The SDK sample on the extension's page builds the assertion by signing it with a private key the client holds. That is the opposite of R1. I did not test the SDK, so I cannot tell you whether a small adapter would work. My recommendation, untested: keep the SVID exchange in a sidecar next to the agent, and have the authorization server accept both <code>private_key_jwt</code> for stock clients and <code>spiffe_jwt</code> for workloads.</p>
+
+<h3>Finding 2. SPIRE mints an SVID for any audience a registered workload asks for</h3>
+<p>Observed (T11): the read-only triage agent asked the Workload API for an SVID with the upstream server as audience. SPIRE issued it. The SPIFFE specification calls audience values "site-specific", so this is by design. What stopped the call was the upstream's own rule that the caller's <code>sub</code> must be the gateway's SPIFFE ID (403). Audience restricts where a token is accepted. It does not say who may ask for one. Every receiver needs its own allowlist of subjects.</p>
+<p>A smaller trap in the same area: the <code>spire-agent api fetch jwt -audience</code> flag takes one comma-separated list, and repeating the flag keeps only the last value. My first "two audiences" test silently sent one wrong audience, failed for the wrong reason, and looked like a pass until I read the <code>-help</code> output.</p>
+
+<h3>Finding 3. A gateway that trusts the mirrored headers can be walked past its own policy</h3>
+<p>MCP 2026-07-28 mirrors <code>Mcp-Method</code> and <code>Mcp-Name</code> into headers so intermediaries can route without parsing the body. The spec says servers that process the body MUST reject a mismatch, and gives the reason: different components in the network may rely on different sources of truth. I wrote a second gateway on another port that does what a lazy implementation would. It authorizes on the <code>Mcp-Name</code> header and forwards the body unchanged.</p>
+<p>Observed (T15b): the triage agent, holding only <code>tickets:read</code>, sent <code>Mcp-Name: tickets_read</code> with a body that called <code>tickets_delete</code>. The naive gateway allowed it, the upstream executed the delete, and the response was <code>deleted</code>. Against the strict gateway the equivalent mismatch (T15a) got 400 and -32020, and nothing reached the upstream. This is a deliberately weakened variant I wrote to show the failure. I am not claiming any product has this flaw.</p>
+
+<h3>Finding 4. Revoking an identity does not revoke what it already holds</h3>
+<p>I deleted the triage agent's registration entry from SPIRE and watched three things. Observed (T22):</p>
+<ul>
+<li>The agent stopped issuing new SVIDs for that workload after 3.7 seconds in a first run and 5.9 seconds in the clean run. I did not change the agent's sync interval.</li>
+<li>An SVID fetched before the deletion kept getting access tokens from my authorization server on 21 of 21 probes over the next 21 seconds. The server checks the signature and the registry, never whether the SPIFFE entry still exists. The SVID's life is 300 seconds, so the real window is longer than my probe, but I did not wait it out.</li>
+<li>An access token with a 10 second life, issued 0.1 seconds before the deletion, kept working until 9.0 seconds after it.</li>
+</ul>
+<p>So in this design the delay between "I removed the agent" and "it can no longer call a tool" is bounded by the remaining life of the SVID plus the life of the access token. With the 300 second values I used, that is up to 600 seconds. For a token that can be replayed from anywhere until it expires (the JWT-SVID specification says so itself), short lives are the control. Recommendation, untested: shorten both, and have the token endpoint refuse SVIDs whose registration entry has gone, which needs a channel from SPIRE's registry to the token endpoint that I did not build. The 6 second entry in T21 shows SPIRE accepts very short SVID lives.</p>
+
+<h2 id="8-what-i-would-change-at-10x-and-what-this-lab-does-not-cover">8. What I would change at 10x, and what this lab does not cover</h2>
+<p>Observed, and the first thing I would fix: every test in this post got the ops-admin identity by running the ops-admin binary from my own shell. The Unix attestor identifies a caller by executable path, and my two agents run as the same user, so any process of that user can run either binary and receive either identity. On a real host each workload needs its own user or a platform attestor such as Kubernetes. This lab proves the token and policy layers, not workload isolation.</p>
+<p>The rest are recommendations, not measurements.</p>
+<ul>
+<li><strong>TLS everywhere.</strong> The 2026-07-28 security page says "All authorization server endpoints MUST be served over HTTPS." My lab is HTTP on loopback. JWT-SVIDs and access tokens are bearer credentials, so a plaintext hop hands them out.</li>
+<li><strong>A Workload API client library, not a CLI.</strong> Fetching an SVID by spawning <code>spire-agent</code> cost 157 ms at the median (section 9). A long-running client with a streaming bundle subscription avoids both the spawn and my five-second bundle refresh. I did not measure one.</li>
+<li><strong>Signing keys in a KMS.</strong> My authorization server generates its signing key in memory at start, and rotation is a restart.</li>
+<li><strong>Policy as a reviewed repository.</strong> Rego and its data in version control with the unit tests as a merge gate, and decision logs shipped somewhere. OPA's console decision log is in my run directory and is not tamper-evident.</li>
+<li><strong>Rate limits and a stolen-token story.</strong> Bearer tokens replay until they expire. Sender-constrained tokens or mutual TLS are the standard answers, and I did not try either.</li>
+<li><strong>Not covered at all:</strong> stdio servers (the spec says they should not use this flow), user-delegated access, refresh tokens, step-up authorization, high availability of any component, and server-sent event responses and subscriptions.</li>
+</ul>
+
+<h2 id="9-latency-and-cost">9. Latency and cost</h2>
+<p>All numbers are observed, loopback only, sequential unless stated, on one VPS. This is not a load test.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Step</th><th>Median</th><th>95th percentile</th><th>Samples</th></tr></thead>
+<tbody>
+<tr><td data-label="Step">Tool call through the gateway, token cached</td><td data-label="Median">3.1 ms</td><td data-label="95th percentile">4.1 ms</td><td data-label="Samples">300</td></tr>
+<tr><td data-label="Step">Same call straight to the upstream</td><td data-label="Median">1.0 ms</td><td data-label="95th percentile">1.2 ms</td><td data-label="Samples">300</td></tr>
+<tr><td data-label="Step">OPA decision, as the gateway measured it</td><td data-label="Median">0.8 ms</td><td data-label="95th percentile">1.2 ms</td><td data-label="Samples">304</td></tr>
+<tr><td data-label="Step">Token endpoint (verify SVID, OPA call, sign)</td><td data-label="Median">2.6 ms</td><td data-label="95th percentile">3.7 ms</td><td data-label="Samples">30</td></tr>
+<tr><td data-label="Step">Fetch an SVID by spawning the <code>spire-agent</code> CLI</td><td data-label="Median">157.6 ms</td><td data-label="95th percentile">168.7 ms</td><td data-label="Samples">30</td></tr>
+</tbody>
+</table></div>
+
+<p>The gateway adds about two milliseconds at the median over calling the upstream directly: roughly 0.8 ms of that is the policy decision, the rest is token validation, JSON handling and the extra hop. With 8 client threads the gateway served 460 requests per second, all 400 calls returning 200. That is a single-process Python server on loopback, so read it as "the overhead is small", not as capacity.</p>
+<p>There is no dollar figure because there was no new spend: three open-source binaries (SPIRE server and agent, OPA) and Python on a machine I already had. The cost is operational. You now run an identity service, a policy engine and an authorization server, you must keep their data in sync, and the revocation delay in finding 4 is a number you own.</p>
+
+<h2 id="10-build-it-use-the-stock-flow-or-buy-a-gateway">10. Build it, use the stock flow, or use a ready-made gateway</h2>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Your situation</th><th>What I would do</th></tr></thead>
+<tbody>
+<tr><td data-label="Your situation">Humans using agents interactively</td><td data-label="What I would do">The standard MCP authorization code flow with PKCE. This pattern is for callers with no user present.</td></tr>
+<tr><td data-label="Your situation">One machine caller, one server, you already run an authorization server</td><td data-label="What I would do">The MCP client credentials extension with <code>private_key_jwt</code>, which is its recommended method. Rotate the key. Add the argument-level policy only if scopes are too coarse.</td></tr>
+<tr><td data-label="Your situation">Many agents, several servers, no stored secrets allowed, SPIFFE already deployed</td><td data-label="What I would do">This pattern. Budget for the revocation window, the draft-status assertion type and a shim for stock MCP clients.</td></tr>
+<tr><td data-label="Your situation">Already on Kubernetes with a mesh or an agent gateway</td><td data-label="What I would do">Start from what exists. Dash0's guide, <a href="https://www.dash0.com/guides/safeguard-mcp-tool-access-agentgateway-spire" target="_blank" rel="noopener">Securing MCP Tool Access with agentgateway and SPIRE</a>, shows the Kubernetes route with JWT-SVID validation at the gateway. I have not run it.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="11-reproduce-it">11. Reproduce it</h2>
+<p>I have not published the repository. The excerpts above are the parts that carry the logic, and the inputs are public. To rebuild the lab: download SPIRE 1.16.1 and OPA 1.23.3 from their GitHub releases, set <code>discover_workload_path = true</code> in the agent's Unix attestor, register one entry per workload with a path selector and a <code>-jwtSVIDTTL</code>, load the Rego above together with a data file that maps SPIFFE IDs to scopes, resources and queues, and write the token endpoint and gateway against the spec sections in the table. Run the T-numbered attacks from section 6 in order. If your numbers for finding 3 or finding 4 differ from mine, I would like to know which setting moved them.</p>
+<p>If you are putting agents in front of internal tools and want the identity and policy layer reviewed, my <a href="/ai-agents.html">AI agents</a> page describes how I work, and the <a href="/tools/ai-readiness-assessment.html">AI readiness assessment</a> and <a href="/roi-calculator.html">ROI calculator</a> are the quick way to size the rest. The same series covers <a href="/blog/cve-2025-54136-mcpoison-tool-trust.html">tool-trust failures in MCP clients</a>, the <a href="/blog/lethal-trifecta-ai-agent-audit-checklist.html">lethal trifecta audit of 157 MCP tools</a> and <a href="/blog/ai-agent-approval-gate-placement.html">where an approval gate has to live</a>. For the protocol side, <a href="/blog/mcp-server-vs-webhook-automation-builders.html">MCP server versus webhook</a> explains when you need MCP at all.</p>
+
+        <div class="article-faq">
+            <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
+            <div class="faq-item">
+                <h3>Can a SPIFFE JWT-SVID authenticate an agent to an MCP authorization server?</h3>
+                <p>Yes, with the jwt-spiffe client assertion type from the IETF working-group draft, which my token endpoint implemented. A raw SVID is not a valid RFC 7523 assertion because it has no iss claim, and MCP's client credentials extension requires authorization server metadata to list private_key_jwt or client_secret_basic. I did not test an official MCP SDK client, so a stock client will likely need an adapter.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Does the MCP specification require a gateway?</h3>
+                <p>No. Authorization is optional in the 2026-07-28 specification, and an MCP server can act as its own OAuth resource server. A gateway helps when several servers need one policy point. It must validate the token audience itself and use its own credential toward each upstream, because the specification says an MCP server must not pass through the token it received.</p>
+            </div>
+            <div class="faq-item">
+                <h3>How long until a removed agent loses access to MCP tools?</h3>
+                <p>In my lab, SPIRE stopped issuing new SVIDs for a deleted registration entry within 3.7 to 5.9 seconds, but an SVID fetched earlier kept obtaining access tokens for the whole 21 seconds I probed, and an issued access token worked until its own expiry. With 300 second lifetimes the bound is the remaining SVID life plus the token life, up to about 600 seconds.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Why must a gateway check Mcp-Name against the request body?</h3>
+                <p>MCP 2026-07-28 mirrors the method and tool name into HTTP headers, and the specification says servers that process the body must reject mismatches with HTTP 400 and error -32020. In my test, a gateway that authorized on the header and forwarded the body let a read-only agent run a delete tool.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Is the SPIFFE OAuth client authentication draft final?</h3>
+                <p>No. It is an IETF Internet-Draft, version 03 on 17 December 2026, so names such as jwt-spiffe and spiffe_jwt can still change. RFC 10070, published in November 2026, sets the same rule of a sole issuer-identifier audience for client authentication JWTs.</p>
+            </div>
+        </div>
+
+      <aside class="post-author" aria-label="About the author">
+        <div class="post-author__mark" aria-hidden="true"><svg viewBox="0 0 96 80"><rect x="10" y="37" width="2.4" height="6" rx="1.2"/><rect x="15" y="29" width="2.4" height="22" rx="1.2"/><rect x="20" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="25" y="33.5" width="2.4" height="13" rx="1.2"/><rect x="30" y="29.5" width="2.4" height="21" rx="1.2"/><rect x="35" y="28" width="2.4" height="24" rx="1.2"/><rect x="40" y="34" width="2.4" height="12" rx="1.2"/><rect x="45" y="37" width="2.4" height="6" rx="1.2"/><rect x="50" y="33" width="2.4" height="14" rx="1.2"/><rect x="55" y="30.5" width="2.4" height="19" rx="1.2"/><rect x="60" y="36" width="2.4" height="8" rx="1.2"/><rect x="65" y="26" width="2.4" height="28" rx="1.2"/><rect x="70" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="75" y="34.5" width="2.4" height="11" rx="1.2"/><rect x="80" y="32" width="2.4" height="16" rx="1.2"/><path d="M84 40h6"/></svg></div>
+        <div class="post-author__text">
+          <p class="post-author__name"><a href="/about.html">Suyash Raj</a></p>
+          <p class="post-author__bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</p>
+          <p class="post-author__trust"><a class="trust" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a></p>
+        </div>
+      </aside>
+    </article>
+  </div>
+
+  <section class="post-related" aria-labelledby="related-h" data-sc-act="flow">
+    <div class="post-related__in">
+      <h2 class="display post-related__h" id="related-h">Related posts</h2>
+      <div class="post-related__grid">
+        <a class="post-related__card" href="/blog/lethal-trifecta-ai-agent-audit-checklist.html"><span class="post-related__title">Lethal Trifecta Checklist: Audit Your AI Agent's Tools</span><span class="post-related__dek">A three-question audit applied to 157 MCP tools on 11 servers.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/cve-2025-54136-mcpoison-tool-trust.html"><span class="post-related__title">CVE-2025-54136 MCPoison Explained: Tool-Trust Lessons</span><span class="post-related__dek">Cursor trusted an MCP server by its name, so a swapped command ran with no new prompt.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/ai-agent-approval-gate-placement.html"><span class="post-related__title">AI Agent Approval Gate: Where It Must Live (Tested)</span><span class="post-related__dek">Four gate placements tested against destructive tool calls on a real Postgres.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="endband" data-sc-act="flow">
+    <div class="endband__in">
+      <div>
+        <h2 class="display endband__title">Got something worth building?</h2>
+        <p class="endband__line">Thirty minutes, no deck. Tell me what you are trying to automate and I will tell you whether it is worth doing, who should do it, and roughly what it costs.</p>
+      </div>
+      <div class="endband__act">
+        <a class="btn btn--light" href="/qualify.html">Book a call <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="link link--light" href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
+        <a class="trust trust--light" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+      </div>
+    </div>
+    <footer class="foot">
+      <span class="foot__mark">Suyash Raj</span>
+      <ul>
+        <li><a href="/consulting.html">Consulting</a></li>
+        <li><a href="/ai-agents.html">AI Agents</a></li>
+        <li><a href="/n8n-automation.html">n8n Automation</a></li>
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://rajsuyash.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a></li>
+        <li><a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></li>
+      </ul>
+      <span>© 2026 Suyash Raj</span>
+    </footer>
+  </section>
+</main>
+<script src="../site.js?v=8"></script>
+<script src="../scrollcraft.js?v=8"></script>
+<script>window.SC = ScrollCraft.mount(document.body);</script>
+<script src="blog.js?v=8"></script>
+</body>
+</html>
