@@ -346,7 +346,7 @@ v2 score 0.0 success False</code></pre>
 
         <h3>2. Task completion rate</h3>
 
-        <p>Precision says whether the calls were right. Task completion says whether the job got done. In this harness a case is complete when every expected call happened and the reply contains the required text. That is a deterministic definition I chose, written down per case. DeepEval's <a href="https://deepeval.com/docs/metrics-task-completion" rel="noopener noreferrer"><code>TaskCompletionMetric</code></a> takes a different route: an LLM judge reads the agent's full trace, which requires setting up tracing. Use the deterministic version wherever "done" can be written as events, and a judge where it cannot.</p>
+        <p>Precision says whether the calls were right. Task completion says whether the job got done. In this harness a case is complete when every expected call happened and the reply contains the required text. That is a deterministic definition I chose, written down per case. DeepEval's <a href="https://deepeval.com/docs/metrics-task-completion" rel="noopener noreferrer"><code>TaskCompletionMetric</code></a> takes a different route: an LLM judge reads the agent's full trace, which requires setting up tracing. The attribute names that tracing relies on are still in Development status and have moved repositories, which <a href="/blog/opentelemetry-genai-conventions-moved-still-development.html">this post on OpenTelemetry's GenAI conventions</a> counts. Use the deterministic version wherever "done" can be written as events, and a judge where it cannot.</p>
 
         <h3>3. Faithfulness</h3>
 
