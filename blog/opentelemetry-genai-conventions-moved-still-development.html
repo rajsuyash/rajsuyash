@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OpenTelemetry GenAI Conventions: Moved, Still in Development</title>
+<meta name="description" content="OpenTelemetry's GenAI conventions moved repos and are all still Development status. Registry diffs, a pin-and-check CI test and an alias map.">
+<meta name="keywords" content="OpenTelemetry GenAI semantic conventions, gen_ai attributes, GenAI conventions stability, semantic-conventions-genai, OpenTelemetry LLM instrumentation, GenAI schema URL">
+<meta name="author" content="Suyash Raj">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://rajsuyash.com/blog/opentelemetry-genai-conventions-moved-still-development.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajsuyash.com/blog/opentelemetry-genai-conventions-moved-still-development.html">
+<meta property="og:title" content="OpenTelemetry GenAI Conventions: Moved, Still in Development">
+<meta property="og:description" content="OpenTelemetry's GenAI conventions moved repos and are all still Development status. Registry diffs, a pin-and-check CI test and an alias map.">
+<meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
+<meta property="og:site_name" content="Suyash Raj">
+<meta property="article:published_time" content="2026-12-21">
+<meta property="article:author" content="Suyash Raj">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="OpenTelemetry GenAI Conventions: Moved, Still in Development">
+<meta name="twitter:description" content="OpenTelemetry's GenAI conventions moved repos and are all still Development status. Registry diffs, a pin-and-check CI test and an alias map.">
+<meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": "OpenTelemetry's GenAI Conventions Moved Repos and Are Still in Development",
+            "description": "OpenTelemetry's GenAI conventions moved repos and are all still Development status. Registry diffs, a pin-and-check CI test and an alias map.",
+            "author": {
+                "@type": "Person",
+                "@id": "https://rajsuyash.com/about.html#person",
+                "name": "Suyash Raj",
+                "url": "https://rajsuyash.com/about.html"
+            },
+            "publisher": {
+                "@type": "Person",
+                "@id": "https://rajsuyash.com/about.html#person",
+                "name": "Suyash Raj"
+            },
+            "datePublished": "2026-12-21",
+            "dateModified": "2026-12-21",
+            "mainEntityOfPage": {
+                "@type": "WebPage",
+                "@id": "https://rajsuyash.com/blog/opentelemetry-genai-conventions-moved-still-development.html"
+            },
+            "image": "https://rajsuyash.com/og-image.jpg"
+        }
+    </script>
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "Are OpenTelemetry's GenAI semantic conventions stable?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "No. On 21 December 2026 all 286 stability markers in the semantic-conventions-genai model read development. Its first release, v0.1.0 (21 November 2026), lists 20 breaking changes, and 13 more breaking entries were queued for the next release at commit 2c35770e6."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Where are the gen_ai semantic conventions now?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "In the open-telemetry/semantic-conventions-genai repository. Semantic-conventions v1.42.0 (12 June 2026) deprecated every gen_ai.*, mcp.* and openai.* definition in the main repository and pointed instrumentations to the new one. The opentelemetry.io GenAI page under version 1.46.0 now says the page has moved."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Which schema URL should GenAI telemetry use?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "The new repository's README says to use https://opentelemetry.io/schemas/semconv-genai-dev/X.Y.Z-dev for telemetry that follows release vX.Y.Z. On 21 December 2026 the 0.1.0-dev URL returned 404, and the README says to load the registry from the release's manifest-dev.yaml asset until it is served. opentelemetry-util-genai 1.4b0 stamps 0.1.0-dev while emitting one attribute that exists only on main."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Should I import GEN_AI constants from opentelemetry-semantic-conventions?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Not without a check. In version 0.67b2 (17 December 2026), 13 of the 60 GEN_AI_ constants are deprecated in the registry, and 48 of the 95 live gen_ai.* attributes on main have no constant. Keep the names in a module you own and test them against a pinned registry release."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Should I wait for the conventions to stabilise before instrumenting agents?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "I would not. Nothing in the registry is past development and I found no promotion date. Build on a pinned release, run a contract test in CI, store raw names and query through an alias view, and emit your own stable names if the telemetry feeds billing or audits."
+                    }
+                }
+            ]
+        }
+    </script>
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://rajsuyash.com/"},
+                {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://rajsuyash.com/blog/"},
+                {"@type": "ListItem", "position": 3, "name": "OpenTelemetry GenAI Conventions", "item": "https://rajsuyash.com/blog/opentelemetry-genai-conventions-moved-still-development.html"}
+            ]
+        }
+    </script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="../scrollcraft.css?v=8">
+<link rel="stylesheet" href="../site.css?v=8">
+<link rel="stylesheet" href="blog.css?v=8">
+</head>
+<body class="blog post">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="nav__mark" href="/">Suyash Raj <span class="nav__folio is-on" aria-hidden="true">Writing</span></a>
+    <ul class="nav__links">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <a class="btn btn--sm" href="/qualify.html">Book a call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<div class="menu" id="site-menu" hidden>
+  <nav class="menu__in" aria-label="Site">
+    <ul class="menu__list">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href="/qualify.html">Book a call</a>
+      <a class="trust trust--menu" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+    </div>
+  </nav>
+</div>
+<main id="main">
+  <header class="post-header" data-sc-act="flow">
+    <div class="post-header__in">
+      <p class="post-crumbs"><a href="/blog">Writing</a><span aria-hidden="true">/</span><span>AI agents</span></p>
+      <h1 class="display post-header__title">OpenTelemetry's GenAI Conventions Moved Repos and Are Still in Development</h1>
+      <p class="post-header__dek">I diffed ten registry releases, scanned six instrumentation packages and emitted real spans. Here is what changed, what is still unstable, and how I would pin a moving schema.</p>
+      <p class="post-byline"><span class="post-byline__name">Suyash Raj</span><span>December 21, 2026</span><span>16 min read</span><span class="post-byline__topic">AI agents</span></p>
+    </div>
+  </header>
+
+  <div class="post-layout" data-sc-act="flow">
+    <nav class="post-toc" aria-label="On this page">
+      <details class="post-toc__details" id="toc" open>
+        <summary class="post-toc__summary">On this page</summary>
+        <ol class="post-toc__list">
+            <li><a href="#1-what-development-means-counted">1. What "Development" means, counted</a></li>
+            <li><a href="#2-the-conventions-moved-repositories">2. The conventions moved repositories</a></li>
+            <li><a href="#3-eight-quiet-releases-and-one-large-one">3. Eight quiet releases and one large one</a></li>
+            <li><a href="#4-what-changed-between-1-41-0-and-v0-1-0">4. What changed between 1.41.0 and v0.1.0</a></li>
+            <li><a href="#5-what-is-already-queued-for-0-2-0">5. What is already queued for 0.2.0</a></li>
+            <li><a href="#6-what-instrumentation-emits-today">6. What instrumentation emits today</a></li>
+            <li><a href="#7-the-drift-tool-and-the-contract-test">7. The drift tool and the contract test</a></li>
+            <li><a href="#8-a-pinning-strategy-for-a-moving-schema">8. A pinning strategy for a moving schema</a></li>
+            <li><a href="#9-build-on-it-now-or-wait">9. Build on it now, or wait</a></li>
+            <li><a href="#10-what-i-did-not-test">10. What I did not test</a></li>
+            <li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li>
+        </ol>
+      </details>
+    </nav>
+    <article class="post-body" id="article">
+<div class="definition-block">
+<p><strong>Short answer:</strong> yes, OpenTelemetry's GenAI semantic conventions are still unstable. On 21 December 2026, every one of the 286 stability markers in the GenAI registry says <code>development</code>, and none says stable or release candidate. The bigger news is that the conventions no longer live where most guides send you. Since semantic-conventions v1.42.0 (12 June 2026) the whole <code>gen_ai.*</code> namespace is deprecated in the main repository and maintained in <code>semantic-conventions-genai</code>, which cut its first release, v0.1.0, on 21 November 2026 with 20 breaking-change entries. I diffed the registries, scanned six instrumentation packages and emitted real spans to see what that means in practice. My advice is to build on it now, pin one registry release, and fail your build when emitted names drift from the pin.</p>
+</div>
+
+<p><strong>Published 21 December 2026.</strong> Everything marked "observed" ran on one VPS on 21 December 2026 against blobless git clones of both registries, wheels downloaded from PyPI the same day, and PyYAML 6.0.5, opentelemetry-sdk 1.46.2 and opentelemetry-util-genai 1.4b0 on Python 3.12.3. I read the registries as files. I did not run Weaver, the project's own registry tool, I did not run any instrumented LLM client against a real provider, and my package scan is static. It shows which names a package's code can emit, not which names one call does emit.</p>
+
+<h2 id="1-what-development-means-counted">1. What "Development" means, counted</h2>
+<p>The question this article answers is the one a platform engineer asks before wiring agent telemetry into a dashboard: is the spec stable enough to build on? The OpenTelemetry stability labels are the project's own answer, so I counted them instead of reading a banner.</p>
+<p><strong>Observed.</strong> I searched the <code>model/</code> directory of <code>semantic-conventions-genai</code> at commit <code>2c35770e6</code> (19 December 2026) for <code>stability:</code> markers. There are 286. All 286 read <code>development</code>. The registry manifest also declares <code>stability: development</code> at the top. Then I parsed both registry formats and counted definitions that are not deprecated.</p>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Definition type</th><th>genai v0.1.0 (21 Nov 2026)</th><th>genai main (19 Dec 2026)</th><th>Stability of all of them</th></tr></thead>
+<tbody>
+<tr><td data-label="Definition type">Attributes</td><td data-label="genai v0.1.0 (21 Nov 2026)">102</td><td data-label="genai main (19 Dec 2026)">110</td><td data-label="Stability of all of them">development</td></tr>
+<tr><td data-label="Definition type">Metrics</td><td data-label="genai v0.1.0 (21 Nov 2026)">26</td><td data-label="genai main (19 Dec 2026)">26</td><td data-label="Stability of all of them">development</td></tr>
+<tr><td data-label="Definition type">Span definitions</td><td data-label="genai v0.1.0 (21 Nov 2026)">16</td><td data-label="genai main (19 Dec 2026)">16</td><td data-label="Stability of all of them">development</td></tr>
+<tr><td data-label="Definition type">Events</td><td data-label="genai v0.1.0 (21 Nov 2026)">11</td><td data-label="genai main (19 Dec 2026)">11</td><td data-label="Stability of all of them">development</td></tr>
+</tbody></table></div>
+<p>The counts cover the <code>gen_ai</code>, <code>mcp</code>, <code>openai</code>, <code>a2a</code> and <code>aws</code> namespaces that live in that repository. Between v0.1.0 and main, ten attributes were added and two were removed, in four weeks.</p>
+<p>The label is not decoration. Sections 2 to 5 show what changes underneath it, using the project's own changelogs.</p>
+
+<h2 id="2-the-conventions-moved-repositories">2. The conventions moved repositories</h2>
+<p>Most articles on this topic describe GenAI conventions as a section of the main semantic-conventions repository. That stopped being true in June.</p>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Date</th><th>Event</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td data-label="Date">28 Apr 2026</td><td data-label="Event">semantic-conventions v1.41.0, the last release that defines <code>gen_ai.*</code> as live conventions: 58 attributes, 11 metrics, 3 events.</td><td data-label="Source"><a href="https://github.com/open-telemetry/semantic-conventions/releases/tag/v1.41.0" target="_blank" rel="noopener">GitHub release</a>, my count</td></tr>
+<tr><td data-label="Date">5 May 2026</td><td data-label="Event"><code>open-telemetry/semantic-conventions-genai</code> is created.</td><td data-label="Source"><a href="https://github.com/open-telemetry/semantic-conventions-genai" target="_blank" rel="noopener">GitHub API, created_at</a></td></tr>
+<tr><td data-label="Date">12 Jun 2026</td><td data-label="Event">semantic-conventions v1.42.0 lists "Move Generative AI semantic conventions to a dedicated repository" as a breaking change. All <code>gen_ai.*</code> definitions under <code>model/gen-ai/</code>, <code>model/openai/</code> and <code>model/mcp/</code> are deprecated there. "Instrumentations following the new repository's conventions should refer to it for the corresponding <code>schema_url</code> to use."</td><td data-label="Source"><a href="https://github.com/open-telemetry/semantic-conventions/releases/tag/v1.42.0" target="_blank" rel="noopener">v1.42.0 release notes</a></td></tr>
+<tr><td data-label="Date">21 Nov 2026</td><td data-label="Event">semantic-conventions-genai v0.1.0, the first standalone release. It depends on semantic-conventions v1.45.0 and lists changes since v1.41.0.</td><td data-label="Source"><a href="https://github.com/open-telemetry/semantic-conventions-genai/releases/tag/v0.1.0" target="_blank" rel="noopener">GitHub release</a></td></tr>
+<tr><td data-label="Date">21 Dec 2026</td><td data-label="Event">The opentelemetry.io page for Generative AI under "Semantic conventions 1.46.0" reads "Moved" and says the page "is no longer maintained in this repository."</td><td data-label="Source"><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/" target="_blank" rel="noopener">opentelemetry.io</a>, fetched today</td></tr>
+</tbody></table></div>
+<p>The move also changed how you identify a version. The new repository's README says to use <code>https://opentelemetry.io/schemas/semconv-genai-dev/X.Y.Z-dev</code> as the schema URL for telemetry that follows release <code>vX.Y.Z</code>. That is a separate version line from the <code>1.x</code> schema URLs of the main repository, so "which semantic-conventions version are you on" no longer answers the question for GenAI data. The same README adds that until opentelemetry.io serves the manifest at that URL, you load the registry in Weaver from the <code>manifest-dev.yaml</code> asset on the matching GitHub release.</p>
+<p><strong>Observed.</strong> I requested <code>https://opentelemetry.io/schemas/semconv-genai-dev/0.1.0-dev</code> today and got HTTP 404. A control, <code>https://opentelemetry.io/schemas/1.41.0</code>, returned 200. So the schema URL you are told to stamp on GenAI telemetry does not resolve yet. That matches the README's own caveat. I did not check whether any backend fetches schema URLs, but if one tried it would get a 404, so do not count on schema translation between GenAI versions.</p>
+
+<h2 id="3-eight-quiet-releases-and-one-large-one">3. Eight quiet releases and one large one</h2>
+<p>Before the move, how unstable was the namespace? I wrote a small tool, shown in section 7, that loads the registry files at any git tag and counts what was live, removed, retyped or stripped of enum values between two tags. I ran it across the ten tags from v1.34.0 to v1.42.0.</p>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Step</th><th>Date of the later tag</th><th>Live attributes before to after</th><th>Breaking-type changes found</th></tr></thead>
+<tbody>
+<tr><td data-label="Step">v1.34.0 to v1.35.0</td><td data-label="Date of the later tag">30 Jun 2025</td><td data-label="Live attributes before to after">32 to 32</td><td data-label="Breaking-type changes found">1 enum value removed from <code>gen_ai.system</code></td></tr>
+<tr><td data-label="Step">v1.35.0 to v1.36.0</td><td data-label="Date of the later tag">5 Jul 2025</td><td data-label="Live attributes before to after">32 to 32</td><td data-label="Breaking-type changes found">none</td></tr>
+<tr><td data-label="Step">v1.36.0 to v1.37.0</td><td data-label="Date of the later tag">25 Aug 2025</td><td data-label="Live attributes before to after">32 to 35</td><td data-label="Breaking-type changes found">4 attributes deprecated (<code>gen_ai.system</code> and three OpenAI-specific ones), 5 events deprecated (per-role message events and <code>gen_ai.choice</code>)</td></tr>
+<tr><td data-label="Step">v1.37.0 to v1.38.0</td><td data-label="Date of the later tag">29 Oct 2025</td><td data-label="Live attributes before to after">35 to 43</td><td data-label="Breaking-type changes found">none</td></tr>
+<tr><td data-label="Step">v1.38.0 to v1.39.0</td><td data-label="Date of the later tag">12 Jan 2026</td><td data-label="Live attributes before to after">43 to 48</td><td data-label="Breaking-type changes found">none</td></tr>
+<tr><td data-label="Step">v1.39.0 to v1.40.0</td><td data-label="Date of the later tag">19 Feb 2026</td><td data-label="Live attributes before to after">48 to 54</td><td data-label="Breaking-type changes found">none</td></tr>
+<tr><td data-label="Step">v1.40.0 to v1.41.0</td><td data-label="Date of the later tag">27 Apr 2026</td><td data-label="Live attributes before to after">54 to 58</td><td data-label="Breaking-type changes found">none</td></tr>
+<tr><td data-label="Step">v1.41.0 to v1.41.1</td><td data-label="Date of the later tag">11 May 2026</td><td data-label="Live attributes before to after">58 to 58</td><td data-label="Breaking-type changes found">none</td></tr>
+<tr><td data-label="Step">v1.41.1 to v1.42.0</td><td data-label="Date of the later tag">12 Jun 2026</td><td data-label="Live attributes before to after">58 to 0</td><td data-label="Breaking-type changes found">all 58 attributes, 11 metrics and 3 events deprecated as "moved"</td></tr>
+</tbody></table></div>
+<p>The table is easy to misread, so two cautions. First, the tag dates are the commit dates of the tags, which can sit a day before the GitHub release date. Second, the registry-level quiet in the middle rows does not mean nothing changed. My tool does not look at requirement levels, notes, span kinds or metric bucket advice. What it does show is that, as far as names and types go, the pre-move registry mostly grew. One real rename event (<code>gen_ai.system</code> to <code>gen_ai.provider.name</code>, v1.37.0) and then the move.</p>
+<p>The move itself is less destructive than "58 to 0" suggests. Of the 58 live attributes in v1.41.0, 55 carry over into v0.1.0 under the same name. The three that do not are <code>gen_ai.token.type</code>, <code>gen_ai.usage.cache_creation.input_tokens</code> and <code>gen_ai.workflow.name</code>. So the namespace survived. What changed is who owns it, how it is versioned, and what happened to the names that were renamed on the way.</p>
+
+<h2 id="4-what-changed-between-1-41-0-and-v0-1-0">4. What changed between 1.41.0 and v0.1.0</h2>
+<p>Here are the two views of the same interval. The first is what my registry diff can see. The second is what the maintainers wrote down.</p>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>View</th><th>Attributes</th><th>Metrics</th><th>Events</th></tr></thead>
+<tbody>
+<tr><td data-label="View">Live in semantic-conventions v1.41.0</td><td data-label="Attributes">58</td><td data-label="Metrics">11</td><td data-label="Events">3</td></tr>
+<tr><td data-label="View">Live in genai v0.1.0</td><td data-label="Attributes">102</td><td data-label="Metrics">26</td><td data-label="Events">11</td></tr>
+<tr><td data-label="View">Added</td><td data-label="Attributes">47</td><td data-label="Metrics">18</td><td data-label="Events">8</td></tr>
+<tr><td data-label="View">Removed from the live set</td><td data-label="Attributes">3</td><td data-label="Metrics">3</td><td data-label="Events">0</td></tr>
+<tr><td data-label="View">Retyped, or lost an enum value</td><td data-label="Attributes">1 retyped, 1 enum value removed</td><td data-label="Metrics">0</td><td data-label="Events">0</td></tr>
+</tbody></table></div>
+<p>The three removed metrics are <code>gen_ai.client.token.usage</code>, <code>gen_ai.client.operation.time_to_first_chunk</code> and <code>gen_ai.client.operation.time_per_output_chunk</code>. The retype is <code>gen_ai.request.top_k</code>, from double to int. The lost enum value is <code>mistral_ai</code> under <code>gen_ai.provider.name</code>, renamed <code>mistral</code>.</p>
+<p>The maintainers' view is bigger. The v0.1.0 changelog has 20 entries under "Breaking changes", 2 under deprecations, 1 new component, 30 enhancements, 4 bug fixes and 19 clarifications. A few of the breaking ones a registry diff cannot see at all. The <code>invoke_workflow</code> span is merged into <code>gen_ai.invoke_agent.internal</code>. The <code>gen_ai.client.token.usage</code> histogram and its <code>gen_ai.token.type</code> attribute are replaced by separate input and output token histograms, which changes how you build a "tokens per day" chart. The required <code>gen_ai.provider.name</code> is dropped from the internal agent span. Inference operations are no longer reported on <code>gen_ai.client.operation.duration</code> and move to a new <code>gen_ai.client.inference.duration</code> metric.</p>
+<p>That last one is the example I would put in front of a CTO. The old duration metric still exists in v0.1.0, so a dashboard query on it should keep returning a line after the upgrade, but inference calls are no longer in it. I did not test a dashboard. That is how I read the changelog entry and the registry.</p>
+
+<h2 id="5-what-is-already-queued-for-0-2-0">5. What is already queued for 0.2.0</h2>
+<p>Four weeks after v0.1.0, <code>main</code> is 99 commits ahead. At commit <code>2c35770e6</code> the <code>changelog.d/</code> directory holds 36 unreleased entries for the next release: 13 breaking, 10 clarifications, 10 enhancements and 3 bug fixes. I read all 13 breaking ones and sorted them by whether a name-and-type registry diff would flag them. The classification is mine, from the text of each entry.</p>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Entry</th><th>What changes</th><th>My registry diff flags it?</th></tr></thead>
+<tbody>
+<tr><td data-label="Entry">#718</td><td data-label="What changes">Removes <code>openai.request.service_tier</code> and <code>openai.response.service_tier</code>; use <code>gen_ai.request.service_tier</code> and <code>gen_ai.response.service_tier</code>.</td><td data-label="My registry diff flags it?">Yes, both removals</td></tr>
+<tr><td data-label="Entry">#743</td><td data-label="What changes">Removes the OpenAI-specific refinement of <code>gen_ai.client.operation.duration</code>.</td><td data-label="My registry diff flags it?">No, I do not parse refinements</td></tr>
+<tr><td data-label="Entry">#776, #783</td><td data-label="What changes">Span kind <code>INTERNAL</code> no longer allowed on <code>gen_ai.client.inference</code> and <code>gen_ai.memory.client</code>; it must be <code>CLIENT</code>.</td><td data-label="My registry diff flags it?">No, I chose not to diff spans</td></tr>
+<tr><td data-label="Entry">#655, #745, #779</td><td data-label="What changes">Histogram bucket advice changes: decimal subdivisions, and a 6-hour boundary replaces a 5-hour one on two agent duration metrics.</td><td data-label="My registry diff flags it?">No</td></tr>
+<tr><td data-label="Entry">#676</td><td data-label="What changes"><code>gen_ai.tool.call.result</code> becomes an object with <code>value</code> and <code>parts</code>, not the result itself.</td><td data-label="My registry diff flags it?">No, the attribute keeps its declared type</td></tr>
+<tr><td data-label="Entry">#678</td><td data-label="What changes">Recommends <code>interrupted</code> instead of <code>error</code> in <code>gen_ai.response.finish_reasons</code> when a caller closes a stream without an error and no finish reason arrived.</td><td data-label="My registry diff flags it?">No</td></tr>
+<tr><td data-label="Entry">#759</td><td data-label="What changes">MCP <code>error.type</code> becomes <code>_OTHER</code> instead of <code>tool_error</code> when <code>CallToolResult.isError</code> is true.</td><td data-label="My registry diff flags it?">No</td></tr>
+<tr><td data-label="Entry">#769</td><td data-label="What changes">Undocumented message part, tool definition and server tool call types are recorded as <code>_OTHER</code> with the provider type in <code>type_original</code>.</td><td data-label="My registry diff flags it?">No</td></tr>
+<tr><td data-label="Entry">#771</td><td data-label="What changes">Omit GenAI properties with no value instead of setting them to null, except in arrays.</td><td data-label="My registry diff flags it?">No</td></tr>
+<tr><td data-label="Entry">unnumbered</td><td data-label="What changes">Include <code>gen_ai.tool.definitions</code> in the shared content-capture configuration.</td><td data-label="My registry diff flags it?">No</td></tr>
+</tbody></table></div>
+<p>One of 13 is visible to a name-and-type diff, and two more would be if I added span kinds. The rest change values, shapes and recommendations. Sections 7 and 8 come back to what to do about that.</p>
+
+<h2 id="6-what-instrumentation-emits-today">6. What instrumentation emits today</h2>
+<p>A spec in motion only hurts if the code you install follows a different version than your dashboards expect. I downloaded the latest wheels on 21 December 2026 for six GenAI instrumentation and helper packages, without their dependencies, and scanned their code for <code>gen_ai.*</code>, <code>mcp.*</code> and <code>openai.*</code> names. I resolved constant references such as <code>GenAIAttributes.GEN_AI_SYSTEM</code> through the constant modules, and I sorted every name against the live and deprecated sets of four registry snapshots.</p>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Package (version)</th><th>Distinct names</th><th>Live in genai main</th><th>Deprecated names</th><th>Not in any registry</th></tr></thead>
+<tbody>
+<tr><td data-label="Package (version)">opentelemetry-util-genai 1.4b0 (16 Dec 2026)</td><td data-label="Distinct names">95</td><td data-label="Live in genai main">95</td><td data-label="Deprecated names">0</td><td data-label="Not in any registry">0</td></tr>
+<tr><td data-label="Package (version)">opentelemetry-instrumentation-openai-v2 2.4b0 (1 May 2026)</td><td data-label="Distinct names">28</td><td data-label="Live in genai main">20</td><td data-label="Deprecated names">8, including <code>gen_ai.system</code></td><td data-label="Not in any registry">0</td></tr>
+<tr><td data-label="Package (version)">opentelemetry-instrumentation-openai 0.64.1</td><td data-label="Distinct names">48</td><td data-label="Live in genai main">20</td><td data-label="Deprecated names">5, including <code>gen_ai.prompt</code></td><td data-label="Not in any registry">23</td></tr>
+<tr><td data-label="Package (version)">opentelemetry-instrumentation-anthropic 0.64.1 (14 Dec 2026)</td><td data-label="Distinct names">26</td><td data-label="Live in genai main">18</td><td data-label="Deprecated names">4</td><td data-label="Not in any registry">4</td></tr>
+<tr><td data-label="Package (version)">opentelemetry-instrumentation-langchain 0.64.1</td><td data-label="Distinct names">38</td><td data-label="Live in genai main">24</td><td data-label="Deprecated names">4</td><td data-label="Not in any registry">10</td></tr>
+<tr><td data-label="Package (version)">opentelemetry-instrumentation-vertexai 0.64.1 (14 Dec 2026)</td><td data-label="Distinct names">15</td><td data-label="Live in genai main">9</td><td data-label="Deprecated names">5, including <code>gen_ai.system</code></td><td data-label="Not in any registry">1</td></tr>
+</tbody></table></div>
+<p>Read the table with three caveats. "Not in any registry" is not "wrong": vendor extensions such as <code>gen_ai.task.*</code> in the LangChain package are legal, they just have no cross-vendor meaning. The scan is static, so a name that sits behind a legacy code path counts. And the OpenAI v2 package says so itself: its documentation states that without <code>OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental</code> "the instrumentation stays on v1.30.0 conventions." Its eight deprecated names are the documented default, not a bug. I did not run it.</p>
+<p>Two other findings matter more than the table.</p>
+<p><strong>The Python constants package is behind the registry.</strong> <code>opentelemetry-semantic-conventions</code> 0.67b2, released 17 December 2026, still ships 60 <code>GEN_AI_*</code> attribute constants. I compared their values to the genai registry on <code>main</code>. 47 are live. 13 are deprecated, including <code>GEN_AI_SYSTEM</code>, <code>GEN_AI_USAGE_PROMPT_TOKENS</code> and <code>GEN_AI_USAGE_CACHE_CREATION_INPUT_TOKENS</code>. In the other direction, 95 <code>gen_ai.*</code> attributes are live on <code>main</code>, and 48 of them have no constant at all. If you import names from that package you will get a mix of current and retired ones with no warning.</p>
+<p><strong>The package that follows the new repository does not match its own schema URL.</strong> I emitted a span from <code>opentelemetry-util-genai</code> 1.4b0 and read the schema URL off the instrumentation scope. It is <code>semconv-genai-dev/0.1.0-dev</code>. But the package emits <code>gen_ai.agent.invocation.root</code>, which does not exist in v0.1.0. It was added after the release and is only on <code>main</code>. So the package declares one version and speaks a slightly newer one, and the declared URL returns 404. The next section shows that check.</p>
+
+<h2 id="7-the-drift-tool-and-the-contract-test">7. The drift tool and the contract test</h2>
+<p>Everything above came from a 141-line registry differ and a 101-line emit-and-check script. The first loads a registry snapshot from any git ref. The registry exists in two YAML formats, the older <code>groups</code> layout and the newer <code>definition/2</code> layout, so it normalises both. This is how it reduces an attribute's type, so that "this enum lost a value" is a set comparison:</p>
+<pre class="code"><code>def norm_type(t):
+    if isinstance(t, dict) and "members" in t:
+        return {"kind": "enum", "values": sorted(str(m.get("value", m.get("id"))) for m in t["members"])}
+    return {"kind": str(t), "values": []}</code></pre>
+<p>This is the rule that decides what counts as breaking. A name that was live in snapshot A and is missing, deprecated, retyped or short an enum value in snapshot B is breaking. Added names are additive. I skip spans on purpose, because the two formats name span definitions differently (<code>span.gen_ai.inference.client</code> against <code>gen_ai.client.inference</code>), and those ids are registry bookkeeping, not wire names.</p>
+<pre class="code"><code>def diff(a, b):
+    """Breaking = a live thing in A that is gone, deprecated, retyped or lost an enum value in B."""
+    rep = {}
+    for kind in a:
+        if kind == "spans":  # registry span ids are not wire identifiers (v1 'span.x.client' vs v2 'x.client'); count only
+            rep[kind] = {"removed_or_deprecated": [], "added": [], "retyped": [], "enum_values_removed": [],
+                         "enum_values_added": [], "stability_changed": [], "breaking_total": 0,
+                         "note": "not diffed: registry ids are not wire identifiers"}
+            continue
+        la, lb = live(a[kind]), live(b[kind])
+        r = {"removed_or_deprecated": [], "added": sorted(set(lb) - set(la)), "retyped": [],
+             "enum_values_removed": [], "enum_values_added": [], "stability_changed": []}
+        for k in sorted(la):
+            if k not in lb:
+                r["removed_or_deprecated"].append(k)
+                continue
+            va, vb = la[k], lb[k]
+            if kind == "attributes":
+                if va["kind"] != vb["kind"]:
+                    r["retyped"].append((k, va["kind"], vb["kind"]))
+                gone, new = set(va["values"]) - set(vb["values"]), set(vb["values"]) - set(va["values"])
+                if gone:
+                    r["enum_values_removed"].append((k, sorted(gone)))
+                if new:
+                    r["enum_values_added"].append((k, sorted(new)))
+            elif kind == "metrics":
+                if (va["instrument"], va["unit"]) != (vb["instrument"], vb["unit"]):
+                    r["retyped"].append((k, (va["instrument"], va["unit"]), (vb["instrument"], vb["unit"])))
+            elif kind == "spans":
+                if va["kind"] != vb["kind"]:
+                    r["retyped"].append((k, va["kind"], vb["kind"]))
+            if va["stability"] != vb["stability"]:
+                r["stability_changed"].append((k, va["stability"], vb["stability"]))
+        r["breaking_total"] = len(r["removed_or_deprecated"]) + len(r["retyped"]) + len(r["enum_values_removed"])
+        rep[kind] = r
+    return rep</code></pre>
+<p>The second script is the one worth copying into a repository. It emits real telemetry with <code>opentelemetry-util-genai</code> into in-memory exporters, with no network and no model call, collects every <code>gen_ai.*</code>, <code>mcp.*</code> and <code>openai.*</code> name that came out on spans and metrics, and checks them against a pinned registry ref:</p>
+<pre class="code"><code>def emit():
+    exp = InMemorySpanExporter()
+    tp = TracerProvider()
+    tp.add_span_processor(SimpleSpanProcessor(exp))
+    reader = InMemoryMetricReader()
+    mp = MeterProvider(metric_readers=[reader])
+    h = TelemetryHandler(tracer_provider=tp, meter_provider=mp, instrumentation_scope_name="lab.emit")
+    with h.invoke_local_agent(request_model="m-1", agent_name="triage") as agent:
+        with h.inference("openai", request_model="m-1", server_address="api.example.test", server_port=443) as inf:
+            inf.temperature = 0.2
+            inf.response_model_name = "m-1-2026"
+            inf.response_id = "resp_1"
+            inf.finish_reasons = ["stop"]
+            inf.input_tokens = 120
+            inf.output_tokens = 45
+        with h.tool("lookup_order", tool_type="function") as tool:
+            pass
+    ...
+
+def check(emitted, repo, ref):
+    snap = drift.snapshot(repo, ref)
+    live_attr = {k for k, v in snap["attributes"].items() if not v["deprecated"]}
+    dep_attr = {k for k, v in snap["attributes"].items() if v["deprecated"]}
+    live_metric = {k for k, v in snap["metrics"].items() if not v["deprecated"]}
+    # attributes the registry does not define belong to the wider semconv (server.*, error.type, ...): only gen_ai/mcp/openai are checked
+    mine = lambda n: n.split(".")[0] in ("gen_ai", "mcp", "openai")
+    attrs = {a for v in emitted["span_attrs"].values() for a in v} | {a for v in emitted["metrics"].values() for a in v}
+    attrs = {a for a in attrs if mine(a)}
+    return {
+        "ref": f"{repo}@{ref}",
+        "attributes_checked": len(attrs),
+        "attributes_live": sorted(attrs &amp; live_attr),
+        "attributes_deprecated": sorted(attrs &amp; dep_attr),
+        "attributes_unknown": sorted(attrs - live_attr - dep_attr),
+        "metrics_checked": len(emitted["metrics"]),
+        "metrics_unknown": sorted(m for m in emitted["metrics"] if m not in live_metric),
+    }</code></pre>
+<p>I ran it twice, once pinned to v0.1.0 and once to <code>main</code>. The first run exits 1, the second exits 0:</p>
+<pre class="code"><code>schema_url on emitted scope: https://opentelemetry.io/schemas/semconv-genai-dev/0.1.0-dev
+span names: ['chat m-1', 'execute_tool lookup_order', 'invoke_agent triage']
+ span 'chat m-1' 11 attrs
+ span 'execute_tool lookup_order' 3 attrs
+ span 'invoke_agent triage' 4 attrs
+metrics: {'gen_ai.client.inference.duration': 6, 'gen_ai.client.inference.operation.input_tokens': 6,
+  'gen_ai.client.inference.operation.output_tokens': 6, 'gen_ai.client.inference.usage.input_tokens': 7,
+  'gen_ai.client.inference.usage.output_tokens': 7, 'gen_ai.execute_tool.duration': 2,
+  'gen_ai.invoke_agent.duration': 4}
+
+repos/genai@v0.1.0: 14 gen_ai/mcp/openai attribute names emitted, 13 live, 0 deprecated, 1 unknown; 7 metrics, 0 unknown
+  unknown attrs: ['gen_ai.agent.invocation.root']
+
+repos/genai@origin/main: 14 gen_ai/mcp/openai attribute names emitted, 14 live, 0 deprecated, 0 unknown; 7 metrics, 0 unknown
+
+PIN v0.1.0: FAIL (1 names: ['gen_ai.agent.invocation.root'])
+exit code with --pin v0.1.0: 1
+PIN origin/main: PASS
+exit code with --pin origin/main: 0</code></pre>
+<p>That is a contract test in the ordinary sense. It does not need a provider key, it runs in about a second on this VPS, and it fails on exactly the situation from section 6: the instrumentation moved ahead of the version you decided to follow. Change the pin deliberately, in a reviewed commit, when you are ready to take the newer names. The test only covers names. It does not know that a histogram's bucket advice changed or that a result attribute became an object, which is most of the list in section 5.</p>
+
+<h2 id="8-a-pinning-strategy-for-a-moving-schema">8. A pinning strategy for a moving schema</h2>
+<p>This section is my recommendation, built on the counts above. It is not an OpenTelemetry guideline.</p>
+<ol>
+<li><strong>Pin a registry release and write it down.</strong> Choose a genai release tag, record it with the date and commit, and put the matching <code>schema_url</code> on your telemetry if your instrumentation lets you set it. When the pin changes, that is a change request, not a dependency bump.</li>
+<li><strong>Keep GenAI attribute names in one module you own.</strong> Do not import them from the Python constants package. Section 6 shows that 13 of its 60 constants are retired and 48 live names are missing.</li>
+<li><strong>Run the emit-and-check test in CI against the pin.</strong> Exit 1 on deprecated or unknown names. It catches the instrumentation-ahead-of-pin case in a pull request instead of on a dashboard.</li>
+<li><strong>Store raw names, query through an alias view.</strong> Backends keep old data under old names. A query that reads only the new name silently drops history. The table below is the alias map I would start from. Every row comes from a deprecation note or a changelog entry I read today.</li>
+<li><strong>Add golden-span tests for what names cannot show.</strong> Span kind, the shape of <code>gen_ai.tool.call.result</code>, error values. Section 5 shows these are most of the real breakage, and no registry diff will find them for you.</li>
+</ol>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Old name</th><th>Current name</th><th>Where it is documented</th></tr></thead>
+<tbody>
+<tr><td data-label="Old name"><code>gen_ai.system</code></td><td data-label="Current name"><code>gen_ai.provider.name</code></td><td data-label="Where it is documented">Deprecation note in the v1.46.0 registry; deprecated from v1.37.0</td></tr>
+<tr><td data-label="Old name"><code>gen_ai.usage.prompt_tokens</code>, <code>gen_ai.usage.completion_tokens</code></td><td data-label="Current name"><code>gen_ai.usage.input_tokens</code>, <code>gen_ai.usage.output_tokens</code></td><td data-label="Where it is documented">Deprecation notes in the v1.46.0 registry</td></tr>
+<tr><td data-label="Old name"><code>gen_ai.prompt</code>, <code>gen_ai.completion</code></td><td data-label="Current name">none; "Removed, no replacement at this time"</td><td data-label="Where it is documented">Deprecation notes in the v1.46.0 registry</td></tr>
+<tr><td data-label="Old name"><code>gen_ai.usage.cache_creation.input_tokens</code></td><td data-label="Current name"><code>gen_ai.usage.cache_write.input_tokens</code></td><td data-label="Where it is documented">genai v0.1.0 changelog, #440</td></tr>
+<tr><td data-label="Old name"><code>gen_ai.workflow.name</code></td><td data-label="Current name"><code>gen_ai.agent.name</code></td><td data-label="Where it is documented">genai v0.1.0 changelog, #126, #354, #410 and #571</td></tr>
+<tr><td data-label="Old name"><code>gen_ai.client.token.usage</code> with <code>gen_ai.token.type</code></td><td data-label="Current name"><code>gen_ai.client.inference.operation.input_tokens</code> and <code>...output_tokens</code></td><td data-label="Where it is documented">genai v0.1.0 changelog, #374 and #536</td></tr>
+<tr><td data-label="Old name"><code>gen_ai.openai.request.service_tier</code></td><td data-label="Current name"><code>gen_ai.request.service_tier</code> (via <code>openai.request.service_tier</code>, removed in #718, unreleased)</td><td data-label="Where it is documented">v1.46.0 deprecation note; genai changelog fragment 718</td></tr>
+<tr><td data-label="Old name">provider value <code>mistral_ai</code></td><td data-label="Current name">provider value <code>mistral</code></td><td data-label="Where it is documented">genai v0.1.0 changelog, #506</td></tr>
+</tbody></table></div>
+<p>Cache write tokens are the row most teams will hit, because cost dashboards for prompt caching read them. If that is you, the billing side of the same quantity is in my <a href="/blog/prompt-caching-break-even-calculator.html">prompt caching break-even calculator</a>, which uses the vendors' own cache-write terms.</p>
+
+<h2 id="9-build-on-it-now-or-wait">9. Build on it now, or wait</h2>
+<p>The queue entry for this article framed the decision as "build on OTel GenAI now versus wait for stabilization". The counts say waiting has no visible end date. Nothing in the registry is past development, the first standalone release carries 20 breaking entries, and 13 more are queued for the next. I found no promotion date in the repository's README, RELEASING.md or changelog, so I would not plan around one.</p>
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Your situation</th><th>My recommendation</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td data-label="Your situation">Agent or LLM telemetry going into production in the next quarter</td><td data-label="My recommendation">Build now on a pinned genai release, with the CI check and alias view</td><td data-label="Reason">There is no stable level to wait for, and the official helper library, <code>opentelemetry-util-genai</code>, already follows the new repository.</td></tr>
+<tr><td data-label="Your situation">Telemetry feeds audited reports or billing</td><td data-label="My recommendation">Emit your own stable internal names too, and map to <code>gen_ai.*</code> at export</td><td data-label="Reason">A rename must not change a number someone signs. Own the schema that carries money.</td></tr>
+<tr><td data-label="Your situation">Dashboards already built on pre-June <code>gen_ai.*</code> names</td><td data-label="My recommendation">Inventory what names your data holds, then add the alias view before upgrading any instrumentation package</td><td data-label="Reason">The upgrade changes names and metrics together. Old history stays under old names.</td></tr>
+<tr><td data-label="Your situation">One small service, no dashboards, traces only for debugging</td><td data-label="My recommendation">Use the library defaults and skip the machinery</td><td data-label="Reason">The cost of drift is a changed label in a trace viewer.</td></tr>
+</tbody></table></div>
+<p>If you are weighing this against an existing observability stack, the cost of re-instrumenting is an ordinary engineering estimate. The <a href="/roi-calculator.html">ROI calculator</a> is a place to put that estimate next to the expected benefit, and the <a href="/tools/ai-readiness-assessment.html">AI readiness assessment</a> is a quick check on whether the rest of your agent setup is ready for this work. If you want help with an agent telemetry design, the <a href="/ai-agents.html">AI agents</a> page covers my consulting in this area, and you can <a href="/consulting.html">book a call</a>.</p>
+<p>The registry also defines <code>gen_ai.evaluation.result</code> events and MCP client and server spans, so the work connects to two things I have written about: <a href="/blog/ai-agent-evals-builders.html">evaluating an agent before deployment</a> and <a href="/blog/least-privilege-mcp-gateway-spiffe-oauth-opa.html">a least-privilege MCP gateway</a>. I did not add OpenTelemetry to that gateway lab, so nothing here claims it emits these names.</p>
+
+<h2 id="10-what-i-did-not-test">10. What I did not test</h2>
+<ul>
+<li>I did not run Weaver. The project uses it (pinned at v0.30.0 in the repository's <code>versions.env</code>) for registry checks, and it may report differences my 141-line tool does not.</li>
+<li>I did not run any instrumented client against a real provider. The package scan is static, and the emit test used <code>opentelemetry-util-genai</code>'s handler directly with made-up model and server names.</li>
+<li>I did not diff span definitions, requirement levels, notes or metric refinements. Section 5 shows how much that leaves out.</li>
+<li>I did not test JavaScript, Java or Go instrumentation, and I did not look at how any backend maps these names.</li>
+<li>The counts are a snapshot of 21 December 2026. <code>main</code> moves daily and v0.2.0 will change several of them. Re-run the scripts, and treat any number in this article as dated.</li>
+</ul>
+<p><strong>Reproduce it.</strong> The scripts are <code>drift.py</code>, <code>series.py</code>, <code>scan_instr.py</code> and <code>emit_and_check.py</code>, driven by one <code>run_all.sh</code>. They need two blobless git clones (<code>open-telemetry/semantic-conventions</code> and <code>open-telemetry/semantic-conventions-genai</code>), PyYAML, <code>opentelemetry-sdk</code> and <code>opentelemetry-util-genai==1.4b0</code>, and the wheels listed in section 6. Pin the refs I used: v0.1.0 is <code>d0e74ba6c</code>, genai <code>main</code> is <code>2c35770e6</code>, and semantic-conventions v1.41.0, v1.42.0 and v1.46.0 are <code>e018fe6f9</code>, <code>ae3a98640</code> and <code>e89c49e80</code>.</p>
+
+        <div class="article-faq">
+            <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
+            <div class="faq-item">
+                <h3>Are OpenTelemetry's GenAI semantic conventions stable?</h3>
+                <p>No. On 21 December 2026 all 286 stability markers in the semantic-conventions-genai model read development. Its first release, v0.1.0 (21 November 2026), lists 20 breaking changes, and 13 more breaking entries were queued for the next release at commit 2c35770e6.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Where are the gen_ai semantic conventions now?</h3>
+                <p>In the open-telemetry/semantic-conventions-genai repository. Semantic-conventions v1.42.0 (12 June 2026) deprecated every gen_ai.*, mcp.* and openai.* definition in the main repository and pointed instrumentations to the new one. The opentelemetry.io GenAI page under version 1.46.0 now says the page has moved.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Which schema URL should GenAI telemetry use?</h3>
+                <p>The new repository's README says to use https://opentelemetry.io/schemas/semconv-genai-dev/X.Y.Z-dev for telemetry that follows release vX.Y.Z. On 21 December 2026 the 0.1.0-dev URL returned 404, and the README says to load the registry from the release's manifest-dev.yaml asset until it is served. opentelemetry-util-genai 1.4b0 stamps 0.1.0-dev while emitting one attribute that exists only on main.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Should I import GEN_AI constants from opentelemetry-semantic-conventions?</h3>
+                <p>Not without a check. In version 0.67b2 (17 December 2026), 13 of the 60 GEN_AI_ constants are deprecated in the registry, and 48 of the 95 live gen_ai.* attributes on main have no constant. Keep the names in a module you own and test them against a pinned registry release.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Should I wait for the conventions to stabilise before instrumenting agents?</h3>
+                <p>I would not. Nothing in the registry is past development and I found no promotion date. Build on a pinned release, run a contract test in CI, store raw names and query through an alias view, and emit your own stable names if the telemetry feeds billing or audits.</p>
+            </div>
+        </div>
+
+      <aside class="post-author" aria-label="About the author">
+        <div class="post-author__mark" aria-hidden="true"><svg viewBox="0 0 96 80"><rect x="10" y="37" width="2.4" height="6" rx="1.2"/><rect x="15" y="29" width="2.4" height="22" rx="1.2"/><rect x="20" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="25" y="33.5" width="2.4" height="13" rx="1.2"/><rect x="30" y="29.5" width="2.4" height="21" rx="1.2"/><rect x="35" y="28" width="2.4" height="24" rx="1.2"/><rect x="40" y="34" width="2.4" height="12" rx="1.2"/><rect x="45" y="37" width="2.4" height="6" rx="1.2"/><rect x="50" y="33" width="2.4" height="14" rx="1.2"/><rect x="55" y="30.5" width="2.4" height="19" rx="1.2"/><rect x="60" y="36" width="2.4" height="8" rx="1.2"/><rect x="65" y="26" width="2.4" height="28" rx="1.2"/><rect x="70" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="75" y="34.5" width="2.4" height="11" rx="1.2"/><rect x="80" y="32" width="2.4" height="16" rx="1.2"/><path d="M84 40h6"/></svg></div>
+        <div class="post-author__text">
+          <p class="post-author__name"><a href="/about.html">Suyash Raj</a></p>
+          <p class="post-author__bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</p>
+          <p class="post-author__trust"><a class="trust" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a></p>
+        </div>
+      </aside>
+    </article>
+  </div>
+
+  <section class="post-related" aria-labelledby="related-h" data-sc-act="flow">
+    <div class="post-related__in">
+      <h2 class="display post-related__h" id="related-h">Related posts</h2>
+      <div class="post-related__grid">
+        <a class="post-related__card" href="/blog/prompt-caching-break-even-calculator.html"><span class="post-related__title">Prompt Caching Break-Even: Anthropic, OpenAI, Gemini</span><span class="post-related__dek">Reads to repay a cache write, the hit share needed, and the gap that makes caching cost more.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/ai-agent-evals-builders.html"><span class="post-related__title">How to Evaluate an AI Agent Before Deployment: 5 Metrics</span><span class="post-related__dek">Five metrics, a validated golden set and a CI release gate, with the code output shown.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/least-privilege-mcp-gateway-spiffe-oauth-opa.html"><span class="post-related__title">Least-Privilege MCP Gateway: SPIFFE, OAuth and OPA</span><span class="post-related__dek">A local MCP gateway built and attacked with 22 checks, with a measured revocation delay.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="endband" data-sc-act="flow">
+    <div class="endband__in">
+      <div>
+        <h2 class="display endband__title">Got something worth building?</h2>
+        <p class="endband__line">Thirty minutes, no deck. Tell me what you are trying to automate and I will tell you whether it is worth doing, who should do it, and roughly what it costs.</p>
+      </div>
+      <div class="endband__act">
+        <a class="btn btn--light" href="/qualify.html">Book a call <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="link link--light" href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
+        <a class="trust trust--light" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+      </div>
+    </div>
+    <footer class="foot">
+      <span class="foot__mark">Suyash Raj</span>
+      <ul>
+        <li><a href="/consulting.html">Consulting</a></li>
+        <li><a href="/ai-agents.html">AI Agents</a></li>
+        <li><a href="/n8n-automation.html">n8n Automation</a></li>
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://rajsuyash.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a></li>
+        <li><a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></li>
+      </ul>
+      <span>© 2026 Suyash Raj</span>
+    </footer>
+  </section>
+</main>
+<script src="../site.js?v=8"></script>
+<script src="../scrollcraft.js?v=8"></script>
+<script>window.SC = ScrollCraft.mount(document.body);</script>
+<script src="blog.js?v=8"></script>
+</body>
+</html>
