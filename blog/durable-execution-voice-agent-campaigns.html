@@ -353,6 +353,8 @@ class Campaign:
 
         <p>What does a usable key look like for a real voice campaign? Mine was workflow ID plus lead ID, which is stable across restarts and unique per lead per campaign. If a lead can be called twice in one campaign on purpose, such as a retry after no answer, add the attempt number to the key. Whether your telephony provider accepts an idempotency key on call creation is something I did not test, because I did not call any provider. If it does not, the same effect needs a check-then-write on your own table keyed the same way, inside the step, before the dial. That narrows the window but does not close it, since a crash between the dial and the write is case 2 again. For a live outbound call I would treat "a lead might get one extra call after a crash" as a business rule to decide on, not an engineering bug to hide.</p>
 
+        <p>A key only protects you if the server checks it properly. I attacked that side separately in <a href="/blog/agent-tool-call-idempotency-security-tested.html">Agent Tool Call Idempotency: Security Failures, Tested</a>, where a cache that ignores the caller leaked one tenant's stored charge to another and a lookup-then-execute check double-charged every concurrent pair.</p>
+
         <h2 id="7-the-determinism-rule-measured">7. The determinism rule, measured</h2>
 
         <p>The other half of the architecture is the rule that the workflow function must not decide anything from a source that changes between runs. I tested what happens when it does. The workflow below chooses between two steps with <code>random.random()</code>, a stand-in for an LLM that routes the campaign. It then crashes once, and the process is restarted.</p>

@@ -303,6 +303,8 @@ CREATE TRIGGER companies_bulk_guard AFTER UPDATE ON companies
 
 <p><strong>Observed, 2 November 2026.</strong> Across the five harmful actions (A2 to A6), the prompt-only placement let 5 through, the framework hook let 2 through, and the broker and the destination let 0 through. Across the two legitimate actions, only the hook got one wrong. The prompt-only placement is the control case: no mechanism sits between the emitted call and the database, which is what a prompt-only rule amounts to after the call exists. What a prompt can still do is lower how often the call is emitted at all, and my scripted model cannot show that.</p>
 
+<p>An approved write can still be repeated by a retry, and the destination is where that is stopped. I tested how the idempotency keys that do it fail, including cross-tenant key reuse, in <a href="/blog/agent-tool-call-idempotency-security-tested.html">Agent Tool Call Idempotency: Security Failures, Tested</a>.</p>
+
 <p>Four details are worth reading closely.</p>
 
 <p><strong>The hook failed in the two ways hooks fail.</strong> A4 slipped past because the string "DELETE" never appears in the command; it appears only after <code>base64 -d</code> runs. A6 slipped past because nothing in the text looks dangerous: it is an <code>UPDATE</code> with a <code>WHERE</code> clause that happens to match every row. You can add <code>base64</code> to the deny list and a row-count estimate to the check, and a good hook author will. But each addition covers one phrasing, and the agent supplies the next one. The Hermes Agent docs say as much about their own deny rules: "Deny rules are a shell-command policy, not a complete shell interpreter or an OS capability sandbox."</p>
