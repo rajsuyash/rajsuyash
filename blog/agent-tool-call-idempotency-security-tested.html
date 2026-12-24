@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agent Tool Call Idempotency: Security Failures, Tested</title>
+<meta name="description" content="Agent tool call idempotency tested six ways: key placement, restarts, races, payload swaps, key guessing and expiry. Measured results and server rules.">
+<meta name="keywords" content="agent tool call idempotency, idempotency key AI agent, agent retry duplicate side effects, idempotency key security, MCP idempotentHint, duplicate tool calls">
+<meta name="author" content="Suyash Raj">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://rajsuyash.com/blog/agent-tool-call-idempotency-security-tested.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajsuyash.com/blog/agent-tool-call-idempotency-security-tested.html">
+<meta property="og:title" content="Agent Tool Call Idempotency: Security Failures, Tested">
+<meta property="og:description" content="Agent tool call idempotency tested six ways: key placement, restarts, races, payload swaps, key guessing and expiry. Measured results and server rules.">
+<meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
+<meta property="og:site_name" content="Suyash Raj">
+<meta property="article:published_time" content="2026-12-24">
+<meta property="article:author" content="Suyash Raj">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agent Tool Call Idempotency: Security Failures, Tested">
+<meta name="twitter:description" content="Agent tool call idempotency tested six ways: key placement, restarts, races, payload swaps, key guessing and expiry. Measured results and server rules.">
+<meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": "Agent Tool Call Idempotency Is a Security Problem: Six Failures I Measured",
+            "description": "Agent tool call idempotency tested six ways: key placement, restarts, races, payload swaps, key guessing and expiry. Measured results and server rules.",
+            "author": {
+                "@type": "Person",
+                "@id": "https://rajsuyash.com/about.html#person",
+                "name": "Suyash Raj",
+                "url": "https://rajsuyash.com/about.html"
+            },
+            "publisher": {
+                "@type": "Person",
+                "@id": "https://rajsuyash.com/about.html#person",
+                "name": "Suyash Raj"
+            },
+            "datePublished": "2026-12-24",
+            "dateModified": "2026-12-24",
+            "mainEntityOfPage": {
+                "@type": "WebPage",
+                "@id": "https://rajsuyash.com/blog/agent-tool-call-idempotency-security-tested.html"
+            },
+            "image": "https://rajsuyash.com/og-image.jpg"
+        }
+    </script>
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "Does an idempotency key stop an AI agent from running a tool twice?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Only when the harness creates one key per logical call and keeps it across retries and restarts, and the server claims the key before it acts. In my lab a fresh key per attempt gave 236 excess charges per 1,000 payments, the same as no key, and a key held in worker memory failed 100 of 100 crash restarts."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Who should generate the idempotency key for a tool call, the model or the harness?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "The harness. A model that writes its own key can write a different one on the next attempt. Derive the key from the run id, step, tool name and canonical arguments, or write it to disk before the call. Both survived all 100 restarts in my test. I did not test a real model, so this is a recommendation."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Can an idempotency key be a security risk?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes. If the server caches by the header value alone, another tenant who sends the same key gets the first tenant's stored response, and its own request is silently skipped. In my lab that happened 50 times with sequential order numbers. The IETF draft warns that low-entropy keys let attackers read other clients' cache entries and recommends a composite lookup key."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "What does MCP's idempotentHint do?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "It is a boolean annotation meaning that repeating the call with the same arguments has no additional effect. It defaults to false, and the MCP specification says clients must treat annotations as untrusted unless they come from trusted servers. The schema at tags 2025-11-25 and 2026-07-28 has no idempotency key field on tool calls."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "How long should an idempotency key live?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Longer than your longest retry horizon, including time in a queue or an approval step. In my lab a one-second lifetime let all 40 retries sent 1.5 seconds later double-charge, while a 60-second lifetime let none through. Stripe documents 24 hours for its API v1, which is a property of that API."
+                    }
+                }
+            ]
+        }
+    </script>
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://rajsuyash.com/"},
+                {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://rajsuyash.com/blog/"},
+                {"@type": "ListItem", "position": 3, "name": "Agent Tool Call Idempotency", "item": "https://rajsuyash.com/blog/agent-tool-call-idempotency-security-tested.html"}
+            ]
+        }
+    </script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="../scrollcraft.css?v=8">
+<link rel="stylesheet" href="../site.css?v=8">
+<link rel="stylesheet" href="blog.css?v=8">
+</head>
+<body class="blog post">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="nav__mark" href="/">Suyash Raj <span class="nav__folio is-on" aria-hidden="true">Writing</span></a>
+    <ul class="nav__links">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <a class="btn btn--sm" href="/qualify.html">Book a call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<div class="menu" id="site-menu" hidden>
+  <nav class="menu__in" aria-label="Site">
+    <ul class="menu__list">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href="/qualify.html">Book a call</a>
+      <a class="trust trust--menu" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+    </div>
+  </nav>
+</div>
+<main id="main">
+  <header class="post-header" data-sc-act="flow">
+    <div class="post-header__in">
+      <p class="post-crumbs"><a href="/blog">Writing</a><span aria-hidden="true">/</span><span>AI agents</span></p>
+      <h1 class="display post-header__title">Agent Tool Call Idempotency Is a Security Problem: Six Failures I Measured</h1>
+      <p class="post-header__dek">I built a toy payments API with four idempotency modes and attacked it: key placement, crash restarts, races, payload changes, tenant guessing and expiry.</p>
+      <p class="post-byline"><span class="post-byline__name">Suyash Raj</span><span>December 24, 2026</span><span>20 min read</span><span class="post-byline__topic">AI agents</span></p>
+    </div>
+  </header>
+
+  <div class="post-layout" data-sc-act="flow">
+    <nav class="post-toc" aria-label="On this page">
+      <details class="post-toc__details" id="toc" open>
+        <summary class="post-toc__summary">On this page</summary>
+        <ol class="post-toc__list">
+            <li><a href="#1-where-duplicate-tool-calls-come-from">1. Where duplicate tool calls come from</a></li>
+            <li><a href="#2-what-the-references-require">2. What the references require</a></li>
+            <li><a href="#3-the-lab-and-what-is-simulated">3. The lab and what is simulated</a></li>
+            <li><a href="#4-test-1-where-the-key-is-generated">4. Test 1: where the key is generated</a></li>
+            <li><a href="#5-test-2-the-step-is-restarted-by-something-else">5. Test 2: the step is restarted by something else</a></li>
+            <li><a href="#6-test-3-two-copies-in-flight-at-once">6. Test 3: two copies in flight at once</a></li>
+            <li><a href="#7-test-4-the-same-key-with-a-different-payload">7. Test 4: the same key with a different payload</a></li>
+            <li><a href="#8-test-5-another-tenant-guesses-your-keys">8. Test 5: another tenant guesses your keys</a></li>
+            <li><a href="#9-test-6-expiry-and-cost">9. Test 6: expiry and cost</a></li>
+            <li><a href="#10-what-mcp-gives-you-and-what-it-does-not">10. What MCP gives you, and what keys still do not fix</a></li>
+            <li><a href="#11-rules-for-the-server-and-the-harness">11. Rules for the server and the harness</a></li>
+            <li><a href="#12-limits-of-this-lab">12. Limits of this lab</a></li>
+            <li><a href="#13-what-i-would-do-next">13. What I would do next</a></li>
+            <li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li>
+        </ol>
+      </details>
+    </nav>
+    <article class="post-body" id="article">
+<div class="definition-block">
+<p><strong>Short answer:</strong> an idempotency key stops duplicate tool calls only when four things hold. The agent harness, not the model, creates one key per logical call and derives or persists it so it survives a restart. The server claims the key atomically before it acts. The server scopes the key to the authenticated caller and compares a fingerprint of the payload. And the key outlives the longest retry. In my lab a fresh key per attempt produced the same 236 excess charges as no key, a key held in worker memory failed 100 of 100 crash restarts, a lookup-then-execute server charged 60 of 60 concurrent pairs twice, and a cache keyed on the header alone handed tenant A's charge to tenant B 50 times.</p>
+</div>
+
+<p><strong>Published 24 December 2026.</strong> I built a toy payments API with four idempotency modes and a harness that attacks it. The agent in the harness is a script, not a language model, so every failure below is a protocol failure that any agent framework can hit. On 24 December 2026 I also read Stripe's idempotent-requests page, revision 09 of the IETF Idempotency-Key draft, two open framework issues and the MCP schema at three tags. Where a number comes from the lab I say so. Where it comes from someone else I name the source and the date.</p>
+
+<h2 id="1-where-duplicate-tool-calls-come-from">1. Where duplicate tool calls come from</h2>
+<p>A tool call that changes something outside the agent has three outcomes: it worked and the agent knows, it failed and the agent knows, or it worked and the agent does not know. The third one is the problem. A load balancer resets the connection after the payment API committed. A worker is killed between the tool call and the checkpoint write. A scheduler decides a long call is stale and starts it again. In every case the harness sees silence and does the sensible thing, which is to try again.</p>
+<p>Two open issues describe exactly this in agent frameworks. <a href="https://github.com/crewAIInc/crewAI/issues/5802" target="_blank" rel="noopener">crewAI issue 5802</a>, opened on 14 May 2026 and still open when I read it on 24 December, is titled "Tool re-execution on task retry has no idempotency guard" and lists duplicate payments, emails and trades as the consequence. The reporter's steps are short: a tool succeeds, something fails before the agent receives confirmation, the task retries, the tool fires again. <a href="https://github.com/langchain-ai/langgraph/issues/7417" target="_blank" rel="noopener">LangGraph issue 7417</a>, opened on 5 April 2026 and last updated on 13 December 2026, reports that on LangGraph Cloud a tool call running longer than about three minutes is re-dispatched from the last checkpoint while the original is still running, with identical arguments, and both copies finish. <strong>Reported by users:</strong> I did not reproduce either one, and I do not know their root causes. I use them as evidence that the failure shape exists in shipped frameworks, not as measurements.</p>
+<p>My earlier post on <a href="/blog/durable-execution-voice-agent-campaigns.html">durable execution for voice campaigns</a> reached the same place from another direction. I killed a dialler mid-run under two workflow engines, both resumed, and only a key the carrier checked brought duplicate calls to zero. That post treated the key as the fix. This one asks how the server side of that key fails, because a key checked badly is a second bug you did not have before.</p>
+<p>Why call it a security problem and not only a reliability one? Three reasons, and the lab tests each of them.</p>
+<ul>
+<li><strong>Integrity.</strong> A duplicate payment is an action nobody authorized, produced by your own retry logic. The audit trail shows two valid, authenticated calls.</li>
+<li><strong>The key is an access-control surface.</strong> The server does a cache lookup on a string the caller chose. If that lookup ignores who is asking, the string becomes a way to read or block someone else's operation.</li>
+<li><strong>Hints are not controls.</strong> The only idempotency signal a tool server can advertise in MCP is a boolean annotation, and the specification tells clients not to trust it.</li>
+</ul>
+
+<h2 id="2-what-the-references-require">2. What the references require</h2>
+<p>Before I wrote any code I listed what the two serious references say, so each test could point back to a requirement. <strong>Fact</strong> for everything in the table, with the read date in the first column.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Source</th><th>What it says</th><th>Tested in</th></tr></thead>
+<tbody>
+<tr><td data-label="Source"><a href="https://docs.stripe.com/api/idempotent_requests" target="_blank" rel="noopener">Stripe API, idempotent requests</a> (read 24 Dec 2026)</td><td data-label="What it says">For API v1, Stripe saves the status code and body of the first request made with a key, after endpoint execution begins, and returns it on retries, including 500 errors. Keys are up to 255 characters. Stripe removes keys at least 24 hours old. It compares incoming parameters to the original request and errors if they differ. Requests that fail validation or conflict with one still executing are not saved, so you can retry them.</td><td data-label="Tested in">Tests 3, 4, 6</td></tr>
+<tr><td data-label="Source"><a href="https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/" target="_blank" rel="noopener">IETF draft-ietf-httpapi-idempotency-key-header-09</a> (21 Nov 2026, active Internet-Draft, expires 25 May 2027)</td><td data-label="What it says">A key MUST be unique and MUST NOT be reused with a different payload. A server MAY store a fingerprint of the payload and, if it does, fails a mismatch instead of returning the original result. A retry while the original is in flight SHOULD get 409, a payload mismatch SHOULD get 422, a missing key on an operation that needs one SHOULD get 400. The security section warns that low-entropy keys let attackers read other clients' cache entries, and recommends a composite cache key that mixes the client's key with attributes only the server knows.</td><td data-label="Tested in">Tests 3, 4, 5</td></tr>
+<tr><td data-label="Source"><a href="https://github.com/crewAIInc/crewAI/issues/5802" target="_blank" rel="noopener">crewAI #5802</a> and <a href="https://github.com/langchain-ai/langgraph/issues/7417" target="_blank" rel="noopener">LangGraph #7417</a> (read 24 Dec 2026)</td><td data-label="What it says">User reports of tool re-execution after a task retry and after a checkpoint re-dispatch. Both open. Not reproduced by me.</td><td data-label="Tested in">Tests 2, 3</td></tr>
+<tr><td data-label="Source">MCP schema at tags 2025-11-25, 2026-07-28 and draft (read 24 Dec 2026)</td><td data-label="What it says">One field, <code>idempotentHint</code>, on tool annotations. Default false. The schema comment says annotations are hints and clients should never make tool use decisions based on annotations from untrusted servers.</td><td data-label="Tested in">Section 10</td></tr>
+</tbody>
+</table></div>
+
+<p>The draft is not a standard. Most of its server requirements are SHOULD, and revision 09 relaxed the requirement to document idempotency behaviour from MUST to SHOULD. I treat it as the clearest written statement of the failure cases, and I treat Stripe's page as one vendor's documented behaviour for one API version.</p>
+
+<h2 id="3-the-lab-and-what-is-simulated">3. The lab and what is simulated</h2>
+<p>The lab is about 430 lines of Python standard library, no packages, on one Linux machine over loopback with Python 3.12.3. It has four parts.</p>
+<ul>
+<li><code>server.py</code> is a payments endpoint, <code>POST /charges</code>, with an in-memory ledger. A tenant header stands in for authentication. It has four modes: <code>none</code> ignores the key; <code>key_only</code> caches by the header value and replays it; <code>key_fp</code> adds a payload fingerprint; <code>scoped</code> keys the cache on tenant plus key, fingerprints the payload, claims the key atomically and returns 409 while the first request is in flight.</li>
+<li>A fault injector drops the response after the charge commits, by closing the socket. That is the ambiguous failure from section 1. Its rate is a lab parameter. I set it to 20 percent so the effects are visible. That is a lab parameter, not a measured production rate, so read the counts as a demonstration of mechanism, not as a forecast.</li>
+<li><code>lab.py</code> runs six experiments against the server and prints pass or fail checks. <code>worker.py</code> runs one agent step as its own process so I can kill it at the worst moment.</li>
+<li>The "agent" is a deterministic script. It does not call a model. Where I talk about a model re-emitting a call with a changed argument, that is a scripted change, labelled <strong>simulated</strong>.</li>
+</ul>
+<p>I ran the whole lab twice from a clean start. Every table below was identical across the two runs except the latency figures in test 6, which I report from the second run. The result blocks below are pasted from the output file, including its pass or fail checks. All 21 checks passed.</p>
+
+<h2 id="4-test-1-where-the-key-is-generated">4. Test 1: where the key is generated</h2>
+<p>The first experiment is the one the framework issues describe. A harness calls <code>send_payment</code> for 1,000 logical payments with random amounts. Each call gets up to three attempts and retries when the connection drops. Four policies: no key, a fresh random key inside the retry loop, one random key per logical call, and a key derived from run id, step number, tool name and the canonical JSON of the arguments. The fault sequence is seeded, so all four policies see the same drops.</p>
+<pre class="code">E1  Retry policies under a lost-response fault (response dropped AFTER the charge commits)
+  policy           logical calls  charges  excess charges  calls charged 2+x  double-charged  outcome unknown
+  ---------------  -------------  -------  --------------  -----------------  --------------  ---------------
+  naive_retry      1000           1236     236             197                $56,742.46      6              
+  key_per_attempt  1000           1236     236             197                $56,742.46      6              
+  key_per_call     1000           1000     0               0                  $0.00           6              
+  key_derived      1000           1000     0               0                  $0.00           6              
+  theory for naive retry: E[charges] = N(1+p+p^2) = 1240; P(&gt;=2 charges) = p = 20% -&gt; 200 calls
+  [PASS] naive retry charges within 6% of the 1+p+p^2 model  (1236 vs 1240)
+  [PASS] a fresh key per attempt does not prevent duplicates  (197 vs 197 calls)
+  [PASS] one key per logical call: zero duplicates
+  [PASS] even with keys, some calls end with an unknown outcome (p^3)  (6 of 1000)</pre>
+<p><strong>Observed in lab.</strong> With no key, 197 calls were charged more than once and the ledger held 1,236 charges for 1,000 payments, $56,742.46 of test money charged twice. The model predicts it: each call executes once, executes again if the first response was lost (probability p), and a third time if the first two were (p squared), so the expected charge count is N times 1 + p + p squared, which is 1,240 at p = 0.2. A fresh key per attempt gives the identical 1,236, because the server sees three unrelated requests. This is the first thing I would look for in a code review: the key is generated inside the function that retries, so it protects nothing.</p>
+<p>One key per logical call gave zero duplicates. The derived key did too, and it has a property the random one lacks, which test 2 exposes.</p>
+<p>The last column matters for the rest of the post. Even with a perfect key, 6 of 1,000 calls ended with all three responses lost. Those calls charged exactly once, but the agent does not know it. The model predicts about p cubed, 0.8 percent, so 8 calls, and I saw 6. A key prevents the duplicate. It does not tell the agent what happened, and I come back to that in section 10.</p>
+
+<h2 id="5-test-2-the-step-is-restarted-by-something-else">5. Test 2: the step is restarted by something else</h2>
+<p>A retry loop inside one process is the easy case. The crewAI report is about a task retry, which can start a new process. I modelled it with 100 steps, each run as its own subprocess. Attempt 1 makes the tool call and then exits with code 1 before it can write a checkpoint. The orchestrator starts attempt 2 as a fresh process. The fault injector is off here, so every duplicate is caused by the restart alone.</p>
+<pre class="code">E2  Step re-dispatched after a crash that lands between the tool call and the checkpoint
+  policy                steps  charges  steps charged twice  exit codes {(attempt, rc): n}
+  --------------------  -----  -------  -------------------  -----------------------------
+  no_guard              100    200      100                  {(1, 1): 100, (2, 0): 100}   
+  inmem_dedup           100    200      100                  {(1, 1): 100, (2, 0): 100}   
+  random_key_in_memory  100    200      100                  {(1, 1): 100, (2, 0): 100}   
+  derived_key           100    100      0                    {(1, 1): 100, (2, 0): 100}   
+  persisted_key         100    100      0                    {(1, 1): 100, (2, 0): 100}   
+  [PASS] no guard: every re-dispatched step charges twice
+  [PASS] in-process dedup set does not survive the restart
+  [PASS] a uuid generated inside the worker does not survive the restart
+  [PASS] derived key survives the restart
+  [PASS] key persisted before the call survives the restart</pre>
+<p><strong>Observed in lab.</strong> A dedup set in the worker's memory failed all 100 restarts, exactly like no guard, because the new process starts with an empty set. A random key generated inside the worker failed all 100 as well, for the same reason the per-attempt key failed in test 1: nothing carries it from one process to the next. Two designs survived: a key derived from the run's identity and the call's canonical arguments, and a key written to disk before the call and read back on restart.</p>
+<p>The two survivors are different trades. The derived key needs no storage but assumes that the same logical call always has the same arguments. If a model regenerates the call on retry with a reworded field, the derived key changes and you are back to duplicates. The persisted key does not depend on the arguments but needs a write-ahead step in front of every side effect. Here is each one in the lab code.</p>
+<pre class="code">def derived_key(run_id, step, tool, args):
+    canon = json.dumps(args, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(f"{run_id}|{step}|{tool}|{canon}".encode()).hexdigest()[:32]</pre>
+<pre class="code">elif policy == "persisted_key":
+    path = os.path.join(state_dir, f"intent-{step}.json")
+    if os.path.exists(path):
+        key = json.load(open(path))["key"]
+    else:
+        key = new_key()
+        tmp = path + ".tmp"
+        json.dump({"key": key}, open(tmp, "w"))
+        os.replace(tmp, path)</pre>
+<p><strong>Recommendation.</strong> Use the derived key when the harness builds the arguments from structured state, and the persisted intent when the arguments come from a model on each attempt. In both cases the key is created by harness code, never by the model. A model that writes its own key will write a different one next time.</p>
+
+<h2 id="6-test-3-two-copies-in-flight-at-once">6. Test 3: two copies in flight at once</h2>
+<p>The LangGraph report is a different shape: the original is still running when the duplicate starts. A server that looks the key up, finds nothing, runs the work and then stores the result has a race window as long as the work. I made the handler take 100 ms and sent 60 pairs of identical requests at the same instant, with a barrier so both threads start together.</p>
+<pre class="code">E3  Two copies of one request in flight at once (handler takes 100 ms)
+  server  request pairs  charges  pairs charged twice  statuses seen       409 then retry replayed same charge id
+  ------  -------------  -------  -------------------  ------------------  --------------------------------------
+  key_fp  60             120      60                   {201: 120}          -                                     
+  scoped  60             60       0                    {409: 60, 201: 60}  60                                    
+  [PASS] lookup-then-execute server double-charges concurrent duplicates  (60 of 60)
+  [PASS] atomic claim: zero double charges
+  [PASS] loser gets 409 and a later retry replays the winner's charge  (60 replays / 60 409s)</pre>
+<p><strong>Observed in lab.</strong> The lookup-then-execute server, with key and fingerprint both in place, charged every one of the 60 pairs twice. Both requests saw an empty cache. The atomic version inserts an "in flight" marker under a lock before doing any work, so the second request gets 409. After the delay, the loser retried and received the winner's stored response with the same charge id, 60 times out of 60. This is the 409 behaviour the IETF draft describes. Here is the claim step.</p>
+<pre class="code">    k = (tenant, key)
+    with LOCK:
+        entry = STORE.get(k)
+        if fresh(entry):
+            if entry["fp"] != fp:
+                return 422, {"error": "key reused with a different payload"}
+            if entry["state"] == "inflight":
+                return 409, {"error": "request outstanding for this key"}
+            return entry["status"], entry["body"]
+        STORE[k] = {"t": time.time(), "fp": fp, "state": "inflight"}
+    out = execute(tenant, body, key)
+    with LOCK:
+        STORE[k].update({"state": "done", "status": 201, "body": out})
+    return 201, out</pre>
+<p>On a real system the lock is a unique constraint or an insert-if-absent on your database or cache. The point is that claiming the key and checking it are the same operation. A check followed by an insert is two operations, and a duplicate dispatch lands between them.</p>
+
+<h2 id="7-test-4-the-same-key-with-a-different-payload">7. Test 4: the same key with a different payload</h2>
+<p>Suppose the harness reuses a key but the arguments changed, because a model re-emitted the call with an extra zero in the amount. The draft says that must not happen, and says a server that fingerprints should refuse. I scripted the change: 20 pairs, first request for 10,000 cents, second request with the same key for 100,000.</p>
+<pre class="code">E4  Same key, different payload (a model that re-emits the call with a changed amount)
+  server    pairs  charges  second-request status  2xx but a different amount was charged
+  --------  -----  -------  ---------------------  --------------------------------------
+  none      20     40       {201: 20}              0                                     
+  key_only  20     20       {201: 20}              20                                    
+  key_fp    20     20       {422: 20}              0                                     
+  scoped    20     20       {422: 20}              0                                     
+  [PASS] none: both amounts are charged
+  [PASS] key without fingerprint: second request gets 2xx for an amount never charged
+  [PASS] fingerprint: second request is rejected with 422</pre>
+<p><strong>Simulated input, observed behaviour.</strong> With no idempotency, both amounts are charged, 40 charges. A cache that matches on the key alone returns a success status to the second request, and the second amount is never charged. The response body does carry the original amount, but a harness that checks only the status code, which is most of them, believes it just made a 100,000-cent payment. The fingerprint turns that silent mismatch into a 422 the harness can act on. Stripe documents the same behaviour for its API: it compares incoming parameters and errors if they differ.</p>
+<p>Both outcomes stop the second charge. The difference is whether anyone finds out. From a security view a rejected mismatch is a signal worth logging, because it means either a bug in the harness or a model that changed its mind between attempts.</p>
+
+<h2 id="8-test-5-another-tenant-guesses-your-keys">8. Test 5: another tenant guesses your keys</h2>
+<p>This is the test that makes the title honest. Tenant A makes 50 payments to a supplier with keys order-1001 through order-1050, the kind of key a team writes when it uses its own order number. Tenant B then sends 100 payments of its own with keys order-1000 through order-1099. B is not guessing a secret. It is walking a sequence.</p>
+<pre class="code">E5  Another tenant guesses keys (victim tenant-a uses order-1001..1050; attacker tenant-b tries order-1000..1099)
+  victim keys  server    B got A's response (leak)  B payments silently swallowed  B got 422 (key exists: oracle)  B payments executed
+  -----------  --------  -------------------------  -----------------------------  ------------------------------  -------------------
+  sequential   key_only  50                         50                             0                               50                 
+  sequential   key_fp    0                          0                              50                              50                 
+  sequential   scoped    0                          0                              0                               100                
+  uuid4        key_only  0                          0                              0                               100                
+  [PASS] key-only cache returns another tenant's charge to the attacker
+  [PASS] fingerprint alone leaks key existence through 422
+  [PASS] tenant-scoped key: no leak, no oracle, all 100 payments run
+  [PASS] random keys: 100 sequential guesses hit nothing</pre>
+<p><strong>Observed in lab.</strong> On the server that caches by the header value alone, B received A's stored response on 50 requests: A's charge id, recipient and amount. And B's own payment never ran for those 50 requests, although the server returned success. That is one bug with two effects, a data leak and a silent denial of B's operation, and neither needs any skill beyond counting.</p>
+<p>Adding the payload fingerprint changed the symptom, not the cause. B's differing requests now got 422 for exactly the 50 keys that existed and ran for the other 50. That is an existence oracle: B learns which of A's keys are real. Only the composite cache key, tenant plus key, gave B 100 executed payments and nothing else. The last row shows the draft's other recommendation. When A used random UUIDs, B's 100 sequential guesses hit nothing, even on the key-only server.</p>
+<p><strong>Recommendation.</strong> Do both. Scope the lookup by the authenticated principal, because you cannot control what keys callers pick. And tell agent builders to use unguessable or derived-from-secret keys, because you cannot control every server your agent calls. The draft says the same thing in its security section: low-entropy keys let attackers read other clients' entries, and a composite lookup key is the fix.</p>
+<p>The tenant here is a header in a toy. In a real deployment it must come from the verified credential, not from anything the request body or the model can influence. If you are building that identity layer for MCP tools, my <a href="/blog/least-privilege-mcp-gateway-spiffe-oauth-opa.html">least-privilege MCP gateway build</a> covers one way to do it.</p>
+
+<h2 id="9-test-6-expiry-and-cost">9. Test 6: expiry and cost</h2>
+<p>A key is a cache entry and cache entries expire. Stripe removes keys after at least 24 hours for API v1. That is long for an HTTP retry and short for a workflow that parks a failed step for a day or waits for a human. I tested the mechanism with a one-second lifetime: 40 calls, first response dropped, retry sent 1.5 seconds later with the same derived key.</p>
+<pre class="code">E6  Retry that arrives after the key has expired (first response dropped, retry after 1.5 s)
+  key lifetime  retry gap (s)  calls  calls charged twice
+  ------------  -------------  -----  -------------------
+  ttl 1 s       1.5            40     40                 
+  ttl 60 s      1.5            40     0                  
+  [PASS] retry later than the key lifetime double-charges
+  [PASS] retry inside the key lifetime does not</pre>
+<p><strong>Observed in lab.</strong> With a one-second lifetime, all 40 retries double-charged, because the server had forgotten the key and treated the request as new. With a 60-second lifetime, none did. The numbers are tiny on purpose. The lesson is the comparison between the key lifetime and your longest retry horizon, including the time a task sits in a queue, a dead-letter list or an approval step. Stripe's 24 hours is a documented property of one API, not a number to copy.</p>
+<p>The last block is the cost of all this, 500 sequential requests on loopback with a new key each time.</p>
+<pre class="code">E7  Cost of the idempotency layer (500 sequential requests, loopback, no faults)
+  server  median ms  p95 ms
+  ------  ---------  ------
+  none    0.78       0.95  
+  scoped  0.74       0.86</pre>
+<p><strong>Observed in lab.</strong> In the second run the median was 0.78 ms without the layer and 0.74 ms with it. In the first run it was 0.81 and 0.71. The scoped layer was not slower in either run, and I read that as noise, not a speedup. I would not claim from this that the layer is free in production, where the store is a network hop. I claim only that the in-process logic is not what you will notice.</p>
+
+<h2 id="10-what-mcp-gives-you-and-what-it-does-not">10. What MCP gives you, and what keys still do not fix</h2>
+<p>If your agent calls tools over MCP, you cannot send a key in a standard field. I searched the schema file at the 2025-11-25 tag, the 2026-07-28 tag and the draft for the string "idempot". At the two released tags the only hit is <code>ToolAnnotations.idempotentHint</code>. The draft adds only an example file name for a destructive, idempotent tool. The field's comment says it means that calling the tool repeatedly with the same arguments has no additional effect, that it defaults to false, and that it is meaningful only when <code>readOnlyHint</code> is false. The comment above the whole annotation block says the properties are hints, and that clients should never make tool use decisions based on annotations from untrusted servers. The 2025-11-25 tools page puts it as a requirement: clients MUST consider tool annotations to be untrusted unless they come from trusted servers.</p>
+<p>So a harness policy of "retry any tool marked idempotent" lets the server's author decide your duplicate rate. My test 1 already measured what happens when the retried tool is not actually idempotent: the naive row, 236 excess charges. If a hint says otherwise, the hint is wrong, and the spec told you it might be. Put differently, the hint can reduce prompts for a trusted server. It cannot be the safety mechanism for an untrusted one. My <a href="/blog/lethal-trifecta-ai-agent-audit-checklist.html">lethal trifecta checklist</a> reached the same conclusion about the other annotation hints.</p>
+<p>Three things keys do not fix, none of which I tested beyond what is stated.</p>
+<ul>
+<li><strong>The unknown outcome.</strong> The 6 calls in test 1 where every response was lost still need a way to ask the server "did call X happen?". Stripe returns the saved result on a retry, so a retry is the query, but only if the harness still has budget to retry. I did not build a lookup endpoint, so I have no measurement for the reconciliation path.</li>
+<li><strong>Authorization.</strong> A key makes a repeated call safe to repeat. It does not make the first call allowed. Whether this agent may pay this supplier is a separate decision, and my <a href="/blog/ai-agent-approval-gate-placement.html">approval gate post</a> tests where that decision should live.</li>
+<li><strong>Chains of side effects.</strong> My server is one hop. If the tool calls a payment provider, an email service and a database, each needs its own key derived from yours, or one of them will still duplicate. I did not test a chain.</li>
+</ul>
+
+<h2 id="11-rules-for-the-server-and-the-harness">11. Rules for the server and the harness</h2>
+<p><strong>Recommendation</strong>, each tied to the test that motivated it. These are my conclusions from one toy and four references, not a certified checklist.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Rule</th><th>Where</th><th>Why, from the lab</th></tr></thead>
+<tbody>
+<tr><td data-label="Rule">Create one key per logical call, in harness code, outside the retry loop</td><td data-label="Where">Harness</td><td data-label="Why, from the lab">Test 1: a key per attempt gave 236 excess charges, same as no key</td></tr>
+<tr><td data-label="Rule">Derive the key from run id, step, tool and canonical arguments, or write it to disk before the call</td><td data-label="Where">Harness</td><td data-label="Why, from the lab">Test 2: memory-held dedup and random keys failed 100 of 100 restarts</td></tr>
+<tr><td data-label="Rule">Never let the model write or retry with its own key</td><td data-label="Where">Harness</td><td data-label="Why, from the lab">Follows from tests 1 and 2; not tested with a real model</td></tr>
+<tr><td data-label="Rule">Claim the key atomically before executing</td><td data-label="Where">Server</td><td data-label="Why, from the lab">Test 3: lookup-then-execute double-charged 60 of 60 pairs</td></tr>
+<tr><td data-label="Rule">Return 409 with a retry hint while the first request is in flight, then replay the stored response</td><td data-label="Where">Server</td><td data-label="Why, from the lab">Test 3: 60 of 60 replays returned the original charge id</td></tr>
+<tr><td data-label="Rule">Store a fingerprint of the canonical payload and answer a mismatch with 422</td><td data-label="Where">Server</td><td data-label="Why, from the lab">Test 4: a key-only cache returned success for an amount never charged</td></tr>
+<tr><td data-label="Rule">Scope the lookup by the authenticated principal, never the raw header</td><td data-label="Where">Server</td><td data-label="Why, from the lab">Test 5: 50 cross-tenant leaks, then a 50-key existence oracle with fingerprint only</td></tr>
+<tr><td data-label="Rule">Require keys on non-idempotent operations and answer a missing one with 400</td><td data-label="Where">Server</td><td data-label="Why, from the lab">Draft-09 section 2.7; the scoped mode in the lab does this</td></tr>
+<tr><td data-label="Rule">Set the key lifetime above your longest retry horizon, and publish it</td><td data-label="Where">Server and harness</td><td data-label="Why, from the lab">Test 6: 40 of 40 retries after expiry double-charged</td></tr>
+<tr><td data-label="Rule">Log every replay, 409 and 422 as a security event and treat the unknown outcome as a state</td><td data-label="Where">Both</td><td data-label="Why, from the lab">Tests 4 and 5: rejections are the only visible trace; test 1: 6 of 1,000 unknown</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="12-limits-of-this-lab">12. Limits of this lab</h2>
+<p>I want these in the post, not only in my notes.</p>
+<ul>
+<li>The agent is a script. I did not measure how often a real model re-emits a call, changes an argument or invents its own key. Test 4 is a scripted change, labelled simulated.</li>
+<li>The fault rate is 20 percent and the faults are one kind, a dropped response after commit. I did not model slow responses, partial writes, or a server that crashes between executing and storing the result. The last one needs a transactional store and I did not build it.</li>
+<li>The store is in memory in one process. A server restart empties it, which a real system must not allow.</li>
+<li>One tenant header stands in for authentication. A real attack would also try forged or stolen credentials, which is a different post.</li>
+<li>The two framework issues are user reports that I did not reproduce, and neither one has a confirmed cause in what I read.</li>
+<li>I tested no real payment provider. Stripe's behaviour is as documented on its page on the read date.</li>
+</ul>
+
+<h2 id="13-what-i-would-do-next">13. What I would do next</h2>
+<p>If I had a production agent with write access, I would audit it with three questions in this order. Who generates the key, and does it survive a process restart? Does the server claim before it executes, scope by caller and compare a fingerprint? What is the longest time a failed step can wait before retry, and is the key lifetime longer than that? Those three questions take an hour and cover tests 1 to 6. If you want a second pair of eyes on a specific tool layer, the <a href="/ai-agents.html">AI agents page</a> describes how I work, and the <a href="/consulting.html">consulting page</a> is where to book a call. If you are deciding whether the risk is worth the engineering time, the <a href="/roi-calculator.html">ROI calculator</a> and the <a href="/tools/ai-readiness-assessment.html">AI readiness assessment</a> are quick places to put numbers on it.</p>
+
+        <div class="article-faq">
+            <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
+            <div class="faq-item">
+                <h3>Does an idempotency key stop an AI agent from running a tool twice?</h3>
+                <p>Only when the harness creates one key per logical call and keeps it across retries and restarts, and the server claims the key before it acts. In my lab a fresh key per attempt gave 236 excess charges per 1,000 payments, the same as no key, and a key held in worker memory failed 100 of 100 crash restarts.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Who should generate the idempotency key for a tool call, the model or the harness?</h3>
+                <p>The harness. A model that writes its own key can write a different one on the next attempt. Derive the key from the run id, step, tool name and canonical arguments, or write it to disk before the call. Both survived all 100 restarts in my test. I did not test a real model, so this is a recommendation.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Can an idempotency key be a security risk?</h3>
+                <p>Yes. If the server caches by the header value alone, another tenant who sends the same key gets the first tenant's stored response, and its own request is silently skipped. In my lab that happened 50 times with sequential order numbers. The IETF draft warns that low-entropy keys let attackers read other clients' cache entries and recommends a composite lookup key.</p>
+            </div>
+            <div class="faq-item">
+                <h3>What does MCP's idempotentHint do?</h3>
+                <p>It is a boolean annotation meaning that repeating the call with the same arguments has no additional effect. It defaults to false, and the MCP specification says clients must treat annotations as untrusted unless they come from trusted servers. The schema at tags 2025-11-25 and 2026-07-28 has no idempotency key field on tool calls.</p>
+            </div>
+            <div class="faq-item">
+                <h3>How long should an idempotency key live?</h3>
+                <p>Longer than your longest retry horizon, including time in a queue or an approval step. In my lab a one-second lifetime let all 40 retries sent 1.5 seconds later double-charge, while a 60-second lifetime let none through. Stripe documents 24 hours for its API v1, which is a property of that API.</p>
+            </div>
+        </div>
+
+      <aside class="post-author" aria-label="About the author">
+        <div class="post-author__mark" aria-hidden="true"><svg viewBox="0 0 96 80"><rect x="10" y="37" width="2.4" height="6" rx="1.2"/><rect x="15" y="29" width="2.4" height="22" rx="1.2"/><rect x="20" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="25" y="33.5" width="2.4" height="13" rx="1.2"/><rect x="30" y="29.5" width="2.4" height="21" rx="1.2"/><rect x="35" y="28" width="2.4" height="24" rx="1.2"/><rect x="40" y="34" width="2.4" height="12" rx="1.2"/><rect x="45" y="37" width="2.4" height="6" rx="1.2"/><rect x="50" y="33" width="2.4" height="14" rx="1.2"/><rect x="55" y="30.5" width="2.4" height="19" rx="1.2"/><rect x="60" y="36" width="2.4" height="8" rx="1.2"/><rect x="65" y="26" width="2.4" height="28" rx="1.2"/><rect x="70" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="75" y="34.5" width="2.4" height="11" rx="1.2"/><rect x="80" y="32" width="2.4" height="16" rx="1.2"/><path d="M84 40h6"/></svg></div>
+        <div class="post-author__text">
+          <p class="post-author__name"><a href="/about.html">Suyash Raj</a></p>
+          <p class="post-author__bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</p>
+          <p class="post-author__trust"><a class="trust" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a></p>
+        </div>
+      </aside>
+    </article>
+  </div>
+
+  <section class="post-related" aria-labelledby="related-h" data-sc-act="flow">
+    <div class="post-related__in">
+      <h2 class="display post-related__h" id="related-h">Related posts</h2>
+      <div class="post-related__grid">
+        <a class="post-related__card" href="/blog/durable-execution-voice-agent-campaigns.html"><span class="post-related__title">Durable Execution for Voice and AI Agent Campaigns</span><span class="post-related__dek">A killed dialler resumed under two engines; only an idempotency key the carrier checked stopped the duplicate call.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/ai-agent-approval-gate-placement.html"><span class="post-related__title">AI Agent Approval Gate: Where It Must Live (Tested)</span><span class="post-related__dek">Four gate placements tested against destructive tool calls on a real Postgres.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/lethal-trifecta-ai-agent-audit-checklist.html"><span class="post-related__title">Lethal Trifecta Checklist: Audit Your AI Agent's Tools</span><span class="post-related__dek">A three-question audit applied to 157 MCP tools on 11 servers.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="endband" data-sc-act="flow">
+    <div class="endband__in">
+      <div>
+        <h2 class="display endband__title">Got something worth building?</h2>
+        <p class="endband__line">Thirty minutes, no deck. Tell me what you are trying to automate and I will tell you whether it is worth doing, who should do it, and roughly what it costs.</p>
+      </div>
+      <div class="endband__act">
+        <a class="btn btn--light" href="/qualify.html">Book a call <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="link link--light" href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
+        <a class="trust trust--light" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+      </div>
+    </div>
+    <footer class="foot">
+      <span class="foot__mark">Suyash Raj</span>
+      <ul>
+        <li><a href="/consulting.html">Consulting</a></li>
+        <li><a href="/ai-agents.html">AI Agents</a></li>
+        <li><a href="/n8n-automation.html">n8n Automation</a></li>
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://rajsuyash.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a></li>
+        <li><a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></li>
+      </ul>
+      <span>© 2026 Suyash Raj</span>
+    </footer>
+  </section>
+</main>
+<script src="../site.js?v=8"></script>
+<script src="../scrollcraft.js?v=8"></script>
+<script>window.SC = ScrollCraft.mount(document.body);</script>
+<script src="blog.js?v=8"></script>
+</body>
+</html>
