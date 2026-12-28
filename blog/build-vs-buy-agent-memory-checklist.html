@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build vs Buy Agent Memory: A Pre-Adoption Checklist</title>
+<meta name="description" content="I ran mem0 2.2.1 against two open bugs, then wrote the in-house version in 40 lines of SQLite. The build-or-buy checklist that came out of it.">
+<meta name="keywords" content="build vs buy agent memory, agent memory checklist, mem0 delete_all, mem0 vs zep vs letta, agent memory deletion, ai agent memory architecture, should I build my own agent memory">
+<meta name="author" content="Suyash Raj">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://rajsuyash.com/blog/build-vs-buy-agent-memory-checklist.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajsuyash.com/blog/build-vs-buy-agent-memory-checklist.html">
+<meta property="og:title" content="Build vs Buy Agent Memory: A Pre-Adoption Checklist">
+<meta property="og:description" content="I ran mem0 2.2.1 against two open bugs, then wrote the in-house version in 40 lines of SQLite. The build-or-buy checklist that came out of it.">
+<meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
+<meta property="og:site_name" content="Suyash Raj">
+<meta property="article:published_time" content="2026-12-28">
+<meta property="article:author" content="Suyash Raj">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Build vs Buy Agent Memory: A Pre-Adoption Checklist">
+<meta name="twitter:description" content="I ran mem0 2.2.1 against two open bugs, then wrote the in-house version in 40 lines of SQLite. The build-or-buy checklist that came out of it.">
+<meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": "Build or Buy Agent Memory? What to Check Before You Adopt mem0, Zep or Letta",
+            "description": "I ran mem0 2.2.1 against two open bugs, then wrote the in-house version in 40 lines of SQLite. The build-or-buy checklist that came out of it.",
+            "author": {
+                "@type": "Person",
+                "@id": "https://rajsuyash.com/about.html#person",
+                "name": "Suyash Raj",
+                "url": "https://rajsuyash.com/about.html"
+            },
+            "publisher": {
+                "@type": "Person",
+                "@id": "https://rajsuyash.com/about.html#person",
+                "name": "Suyash Raj"
+            },
+            "datePublished": "2026-12-28",
+            "dateModified": "2026-12-28",
+            "mainEntityOfPage": {
+                "@type": "WebPage",
+                "@id": "https://rajsuyash.com/blog/build-vs-buy-agent-memory-checklist.html"
+            },
+            "image": "https://rajsuyash.com/og-image.jpg"
+        }
+    </script>
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "Should I build or buy agent memory?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Build the write rules (erase and supersede), and buy extraction and retrieval if your histories are too long for the context window. In my December 2026 test, mem0 2.2.1 failed an erase test and a supersede test, and a 40-line SQLite store passed both. If each user's history fits in the prompt, you need no memory layer yet."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Does mem0's delete_all() remove everything about a user?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Not in version 2.2.1 as I ran it. delete_all() removed the memories but left the raw message in the history database, and the next add() sent the deleted text back to the model. The history table also keeps the deleted text in its DELETE event. Only reset() cleared both, and it clears every user."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Does mem0 replace an old fact when a user's situation changes?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "In 2.2.1 it added the new fact and kept the old one. Both stayed live, the ranking code reads no timestamp, and the history table recorded only ADD events. Mem0's GitHub issue #4956 tracks this and was still open on 28 December 2026."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Do Zep and Letta handle deletion and changing facts better?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Their documentation describes different designs. Zep and Graphiti time-stamp facts with valid_at, invalid_at and expired_at, and document delete behaviour with caveats about shared nodes and summaries. Letta lets the agent edit memory blocks and treats archival memory as developer-deletable only. I read the docs and trackers but did not run either system, so test them before you rely on them."
+                    }
+                }
+            ]
+        }
+    </script>
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://rajsuyash.com/"},
+                {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://rajsuyash.com/blog/"},
+                {"@type": "ListItem", "position": 3, "name": "Build vs Buy Agent Memory", "item": "https://rajsuyash.com/blog/build-vs-buy-agent-memory-checklist.html"}
+            ]
+        }
+    </script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="../scrollcraft.css?v=8">
+<link rel="stylesheet" href="../site.css?v=8">
+<link rel="stylesheet" href="blog.css?v=8">
+</head>
+<body class="blog post">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="nav__mark" href="/">Suyash Raj <span class="nav__folio is-on" aria-hidden="true">Writing</span></a>
+    <ul class="nav__links">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <a class="btn btn--sm" href="/qualify.html">Book a call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<div class="menu" id="site-menu" hidden>
+  <nav class="menu__in" aria-label="Site">
+    <ul class="menu__list">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href="/qualify.html">Book a call</a>
+      <a class="trust trust--menu" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+    </div>
+  </nav>
+</div>
+<main id="main">
+  <header class="post-header" data-sc-act="flow">
+    <div class="post-header__in">
+      <p class="post-crumbs"><a href="/blog">Writing</a><span aria-hidden="true">/</span><span>AI Agents</span></p>
+      <h1 class="display post-header__title">Build or Buy Agent Memory? What to Check Before You Adopt mem0, Zep or Letta</h1>
+      <p class="post-header__dek">I tested whether mem0 2.2.1 really forgets and really updates, read what Zep and Letta promise, and built the in-house baseline to see how big the job is.</p>
+      <p class="post-byline"><span class="post-byline__name">Suyash Raj</span><span>December 28, 2026</span><span>18 min read</span><span class="post-byline__topic">AI agents</span></p>
+    </div>
+  </header>
+
+  <div class="post-layout" data-sc-act="flow">
+    <nav class="post-toc" aria-label="On this page">
+      <details class="post-toc__details" id="toc" open>
+        <summary class="post-toc__summary">On this page</summary>
+        <ol class="post-toc__list">
+            <li><a href="#1-the-decision-and-who-owns-it">1. The decision, and who owns it</a></li>
+            <li><a href="#2-what-i-ran-and-what-i-did-not">2. What I ran, and what I did not</a></li>
+            <li><a href="#3-test-one-does-delete-mean-delete">3. Test one: does delete mean delete?</a></li>
+            <li><a href="#4-test-two-does-a-newer-fact-replace-an-older-one">4. Test two: does a newer fact replace an older one?</a></li>
+            <li><a href="#5-the-same-two-questions-for-zep-graphiti-and-letta">5. The same two questions for Zep, Graphiti and Letta</a></li>
+            <li><a href="#6-the-in-house-baseline-in-40-lines">6. The in-house baseline, in 40 lines</a></li>
+            <li><a href="#7-security-and-cost">7. Security, compliance and cost</a></li>
+            <li><a href="#8-decision-matrix">8. Decision matrix</a></li>
+            <li><a href="#9-recommendation-by-scenario">9. Recommendation by scenario</a></li>
+            <li><a href="#10-the-pre-adoption-checklist">10. The pre-adoption checklist</a></li>
+            <li><a href="#11-migration-path">11. Migration path if you are already on a layer</a></li>
+            <li><a href="#12-what-i-did-not-measure">12. What I did not measure</a></li>
+            <li><a href="#sources">Sources</a></li>
+            <li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li>
+        </ol>
+      </details>
+    </nav>
+    <article class="post-body" id="article">
+        <div class="definition-block">
+<p><strong>Short answer:</strong> build the write rules, buy the extraction and retrieval. On mem0 2.2.1 I reproduced two open bugs: <code>delete_all()</code> left the raw message on disk and fed it to the next extraction, and two contradictory facts stayed live with no age in the ranking. A 40-line SQLite store passed both tests. Adopt a memory layer only after it passes your own erase and update tests.</p>
+</div>
+
+<p><strong>Updated December 2026.</strong> I ran everything labelled "observed" below on 28 December 2026, against mem0ai 2.2.1 from PyPI, with the language model and embedder stubbed. I read the Zep, Graphiti and Letta documentation and issue trackers but did not run those systems. Anything labelled "reported" is a claim from a GitHub thread that I did not reproduce.</p>
+
+<h2 id="1-the-decision-and-who-owns-it">1. The decision, and who owns it</h2>
+<p>The question a CTO actually asks is: do we write our own memory layer for these agents, or adopt one? It belongs to the CTO and to whoever signs the data-protection promises, because it usually becomes urgent in one of two ways. A customer asks for their data to be erased, or an agent states something that was true last quarter and is wrong today. Both are write-path problems, not retrieval problems, and they are the two things I tested.</p>
+<p>There are four real options, and "do nothing" is one of them:</p>
+<ul>
+<li><strong>A. No memory layer.</strong> Keep each user's history in the prompt or in a file the agent can search. Commits you to nothing operationally, and it stops working when histories outgrow the context window.</li>
+<li><strong>B. Build a thin store.</strong> Your own tables, your own write rules, your own extraction call. Commits you to owning every bug in it.</li>
+<li><strong>C. Adopt an open-source layer and wrap it.</strong> mem0's open-source package, Graphiti, or Letta, with your own code around the write path. Commits you to tracking upstream bugs you cannot fix yourself.</li>
+<li><strong>D. Use a managed service.</strong> Someone else runs the store. Commits you to their deletion and retention behaviour. I did not test any managed product.</li>
+</ul>
+<p>My earlier posts cover the other halves of this decision. <a href="/blog/mem0-vs-zep-benchmark-comparison.html">Why the Mem0 and Zep benchmark scores disagree</a> is about accuracy claims. <a href="/blog/mem0-memory-quality-audit.html">The mem0 memory quality audit</a> is about what a store fills up with. This post is about the third question, which neither covers: what happens when you need the store to forget or to change its mind.</p>
+
+<h2 id="2-what-i-ran-and-what-i-did-not">2. What I ran, and what I did not</h2>
+<p>I installed mem0ai 2.2.1 (the latest release on PyPI on the day I ran this; it was published on 25 September 2026) in a fresh virtual environment on Python 3.12.3, with qdrant-client 1.21.0 in local mode and SQLite 3.45.1. I replaced the language model with a scripted extractor that returns fixed memories, and the embedder with a hash-based bag-of-words function. No API key and no network call was involved, and mem0's telemetry was off.</p>
+<p>That choice has a cost, and you should weigh it. A scripted extractor tests the storage and write path: what <code>add()</code>, <code>delete()</code>, <code>delete_all()</code>, <code>search()</code> and <code>reset()</code> do to the data. It does not tell you what a live model would extract, or how good retrieval is on real text. I did not measure either.</p>
+<p>The two failures I tested come from two open mem0 issues that I picked because they are the ones a build-or-buy review should surface: <a href="https://github.com/mem0ai/mem0/issues/7452">issue #7452</a> (deleted data still reaches the model) and <a href="https://github.com/mem0ai/mem0/issues/4956">issue #4956</a> (stale facts do not get superseded). For Zep and Letta I checked what their own documentation promises on the same two questions and what their trackers say.</p>
+
+<h2 id="3-test-one-does-delete-mean-delete">3. Test one: does delete mean delete?</h2>
+<p>According to the issue text, mem0's current pipeline keeps the last 10 raw messages per session scope in a <code>messages</code> table of its history database and feeds them back to the model on the next <code>add()</code>. I confirmed the read side in the installed package: <code>storage.py</code> defines <code>get_last_messages(session_scope, limit=10)</code>. The question is whether any delete call clears that table. I ran four variants with the same secret in the message.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Call after a message containing a fake ID number</th><th>Memories left</th><th>Message rows left</th><th>Deleted text in the next extraction prompt</th></tr></thead>
+<tbody>
+<tr><td data-label="Call after a message containing a fake ID number"><code>delete_all(user_id="alice")</code></td><td data-label="Memories left">0</td><td data-label="Message rows left">1</td><td data-label="Deleted text in the next extraction prompt">Yes</td></tr>
+<tr><td data-label="Call after a message containing a fake ID number"><code>delete(memory_id)</code></td><td data-label="Memories left">0</td><td data-label="Message rows left">1</td><td data-label="Deleted text in the next extraction prompt">Yes</td></tr>
+<tr><td data-label="Call after a message containing a fake ID number">Written with <code>user_id</code> and <code>run_id</code>, then <code>delete_all(user_id)</code> only</td><td data-label="Memories left">0</td><td data-label="Message rows left">1</td><td data-label="Deleted text in the next extraction prompt">Yes</td></tr>
+<tr><td data-label="Call after a message containing a fake ID number"><code>reset()</code></td><td data-label="Memories left">0 for every user</td><td data-label="Message rows left">0 (it was 2: two users)</td><td data-label="Deleted text in the next extraction prompt">Not tested</td></tr>
+</tbody>
+</table></div>
+
+<p>The first row is the issue's own reproduction, and it reproduced. The memory is gone from the vector store and from <code>get_all()</code>, the raw message is still in the table, and the next <code>add()</code> for the same user sent it to the model again. The only call that empties the table is <code>reset()</code>, and it empties it for every user. Here is the trimmed output of my run:</p>
+<pre class="code"><code>mem0ai 2.2.1 | python 3.12.3 | qdrant-client 1.21.0
+E1a delete_all(user_id)  memories 1-&gt;0 | messages rows 1-&gt;1 | deleted text in next extraction prompt: True
+E1b delete(memory_id)    memories -&gt;0   | messages rows after delete 1 | deleted text in next extraction prompt: True
+E1c written user+run, erased by user only | messages rows after delete 1 | deleted text in next extraction prompt: True
+E1d reset()              rows 2-&gt;0 (it clears every user, not one)</code></pre>
+
+<h3>The history table keeps the deleted text too</h3>
+<p>I also scanned every file in the store directory for the raw bytes of the fake ID number. After <code>add()</code> it was in two files: the local Qdrant file and <code>history.db</code>. After <code>delete_all()</code> it was gone from the Qdrant file and still in <code>history.db</code>. Part of that is the message row above. The rest is the <code>history</code> table, which logs every change to a memory, and the DELETE event stores the deleted text in its <code>old_memory</code> column:</p>
+<pre class="code"><code>history rows for the deleted memory:
+  ('ADD',    '',                                 "The user's SSN is 123-45-6789", is_deleted=0)
+  ('DELETE', "The user's SSN is 123-45-6789",    '',                              is_deleted=1)
+after reset(): files holding the value: []</code></pre>
+<p>An audit trail that records what was deleted is a reasonable design. It is also a copy of the data you were asked to remove, and you will not find it unless you look. The Qdrant file came back clean on my machine, but my SQLite build defaults to secure deletion, so do not assume yours does (more on that in section 6).</p>
+
+<h3>Where the issue stands</h3>
+<p>Issue #7452 was opened on 25 September 2026 and was still open on 28 December 2026, with 19 comments and only an SDK label. The comments include independent confirmations on 2.2.1, the latest dated 9 December 2026 (reported, not mine). One participant reported on 16 December that a deleted, deliberately false claim can be re-extracted into a live memory by a later <code>add()</code>, which is the security version of the same bug. I did not test that, because it needs a real model. The fix pull request, #7455, was closed unmerged on the day it was opened; one participant says a bot pauses such pull requests until a maintainer accepts the issue, a rule I did not check. The issue's author also says the TypeScript SDK looks to have the same gap but that they only ran the Python side.</p>
+<p>Whether raw message history and audit tables count as personal data you must erase is a question for your counsel, not me. The point for a CTO is narrower: <a href="https://gdpr-info.eu/art-17-gdpr/">GDPR Article 17</a> or any contract that promises deletion is a promise about every place the data went, and a memory layer you cannot inspect cannot support that promise until you have looked.</p>
+
+<h2 id="4-test-two-does-a-newer-fact-replace-an-older-one">4. Test two: does a newer fact replace an older one?</h2>
+<p>Issue #4956 says that mem0's current extraction only adds. A user says "I work at Company A" in September and "I now work at Company B" in December, and both memories coexist. I scripted exactly that through the real <code>add()</code> path.</p>
+<pre class="code"><code>stored memories after the change: 2
+ - User works at Company B | created_at 2026-12-28T13:02:43
+ - User works at Company A | created_at 2026-12-28T13:02:43
+search('Where does the user work?') returns:
+ - User works at Company B  score=0.200
+ - User works at Company A  score=0.169</code></pre>
+<p>Both facts are live. That alone is the documented behaviour, not a surprise. The part worth a CTO's attention is how retrieval treats them, so I ran the same two facts in the opposite order, with Company A as the current employer:</p>
+<pre class="code"><code>same facts, written in the opposite order (the CURRENT employer is now Company A):
+ - User works at Company B  score=0.200
+ - User works at Company A  score=0.169
+history() events recorded across both memories: ['ADD']
+scoring.py: 139 lines; lines mentioning created_at/updated_at/timestamp/recency/datetime/decay: 0</code></pre>
+<p>The ranking did not change when the order of writing changed, so the stale fact came first. The ranking numbers come from my toy embedder and mean nothing on their own. The signal is that the order stayed fixed, and the reason is visible in the code: <code>score_and_rank</code> in <code>mem0/utils/scoring.py</code> adds a semantic score, a keyword score and an entity boost, and none of the 139 lines of that file reads a timestamp. The history table recorded only ADD events.</p>
+<p>Issue #4956 was opened on 24 April 2026 and was still open on 28 December 2026, with 24 comments. Three pull requests are linked from the thread. By the GitHub API on 28 December, #4969 (soft supersede) was closed unmerged on 22 July, #7301 (bi-temporal invalidation) was closed unmerged on 13 September, and #5218 (contradiction detection) is open. I did not read their code.</p>
+<p>One commenter posted a measurement that matters for the build-or-buy call: on mem0 OSS 2.1.0, with 76 of the 78 LongMemEval-S knowledge-update questions and one model, putting the retrieved memories in relevance order scored 54 of 76, and writing each memory with its conversation date and sorting by date before answering scored 68 of 76 (reported, not reproduced). If that holds for you, part of the supersession fix lives in code you write around the layer, not inside it. That favours option C.</p>
+
+<h2 id="5-the-same-two-questions-for-zep-graphiti-and-letta">5. The same two questions for Zep, Graphiti and Letta</h2>
+<p>I did not run these systems. This table is what their own documentation and trackers say as of 28 December 2026, and where I could, I confirmed the quoted sentences in the raw page rather than a summary.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>System</th><th>Erasure, per its documentation</th><th>Changing facts, per its documentation</th><th>What I would verify before relying on it</th></tr></thead>
+<tbody>
+<tr><td data-label="System">Zep and Graphiti</td><td data-label="Erasure, per its documentation">Deletes exist for edges, nodes, episodes, threads, users and graphs. A delete is asynchronous and permanent. An episode's edges and nodes are deleted only if no other episode is associated with them. "Deleting an episode does not regenerate the names or summaries of nodes shared with other episodes."</td><td data-label="Changing facts, per its documentation">Facts are time-stamped, and the docs list <code>valid_at</code>, <code>invalid_at</code> and <code>expired_at</code> on each fact edge. "If an episode invalidates a fact, and the episode is deleted, the fact will remain marked as invalidated."</td><td data-label="What I would verify before relying on it">That a shared node's summary no longer contains erased text, and that undoing an episode restores the facts it invalidated. Graphiti issue #2034 reported such gaps; on 19 October 2026 the maintainer called it "a limitation of Graphiti open source" and said the related pull request had been merged. Issue #2165 on undoing invalidations is still open.</td></tr>
+<tr><td data-label="System">Letta</td><td data-label="Erasure, per its documentation">Archival memory is "Agent-immutable": agents cannot easily modify or delete it, though developers can through the SDK and API. Memory blocks are edited by the agent's built-in tools or directly by the developer.</td><td data-label="Changing facts, per its documentation">Blocks are always in the context window, have a character limit, and can be shared between agents. The agent rewrites a block when a fact changes; there is no timeline of old values in the docs I read.</td><td data-label="What I would verify before relying on it">Where the conversation history lives and how you erase it, which I did not look up. Also what happens to a shared block when one agent's user asks for erasure.</td></tr>
+<tr><td data-label="System">mem0 open source 2.2.1</td><td data-label="Erasure, per its documentation">Observed: <code>delete_all()</code> and <code>delete()</code> leave the raw messages and the history table. <code>reset()</code> clears everything for everyone.</td><td data-label="Changing facts, per its documentation">Observed: add-only, with no time term in ranking.</td><td data-label="What I would verify before relying on it">Both issues, on your own version, before you sign any deletion promise.</td></tr>
+</tbody>
+</table></div>
+
+<p>Read this table as a list of questions, not a ranking. Zep and Graphiti are designed around the changing-facts problem, and their gaps are in the edge cases of deleting. Letta puts the agent in charge of editing its own memory, which is a different trade. mem0 is the one I tested, and it failed both tests on the current release. None of that says which retrieves better, and I did not measure that.</p>
+
+<h2 id="6-the-in-house-baseline-in-40-lines">6. The in-house baseline, in 40 lines</h2>
+<p>Before deciding to buy, I wanted to know how much code the write rules take. I wrote the smallest store I could trust: a messages table, a facts table with a slot name and a validity interval, an erase function, and a supersede function. Here is the core:</p>
+<pre class="code"><code>class Store:
+    def __init__(self, path, secure_delete=False):
+        self.db = sqlite3.connect(path, isolation_level=None)
+        self.db.execute("pragma secure_delete=" + ("ON" if secure_delete else "OFF"))
+        self.db.executescript("""
+            create table if not exists messages(id integer primary key, scope text, text text, ts text);
+            create table if not exists facts(id integer primary key, scope text, slot text, text text,
+                                             valid_from text, valid_to text, src_msg integer);""")
+    def add_message(self, scope, text, ts):
+        return self.db.execute("insert into messages(scope,text,ts) values(?,?,?)", (scope, text, ts)).lastrowid
+    def assert_fact(self, scope, slot, text, ts, src):
+        self.db.execute("update facts set valid_to=? where scope=? and slot=? and valid_to is null", (ts, scope, slot))
+        self.db.execute("insert into facts(scope,slot,text,valid_from,src_msg) values(?,?,?,?,?)", (scope, slot, text, ts, src))
+    def current(self, scope, slot):
+        return [r[0] for r in self.db.execute("select text from facts where scope=? and slot=? and valid_to is null", (scope, slot))]
+    def as_of(self, scope, slot, ts):
+        return [r[0] for r in self.db.execute("select text from facts where scope=? and slot=? and valid_from&lt;=? and (valid_to is null or valid_to&gt;?)", (scope, slot, ts, ts))]
+    def erase(self, scope):
+        self.db.execute("delete from facts where scope=?", (scope,))
+        self.db.execute("delete from messages where scope=?", (scope,))</code></pre>
+<p>I ran the same two tests against it:</p>
+<pre class="code"><code>supersede   current: ['User works at Company B'] | as of 2026-10-15: ['User works at Company A']
+erase [secure_delete=OFF] rows alice (0, 0) | bob intact True | value in next prompt window: False
+    raw bytes still on disk: right after erase ['own.db'] | after a later insert ['own.db'] | after VACUUM []
+erase [secure_delete=ON ] rows alice (0, 0) | bob intact True | value in next prompt window: False
+    raw bytes still on disk: right after erase [] | after a later insert [] | after VACUUM []</code></pre>
+<p>It passes both: the older fact is closed rather than ranked against, a point-in-time query works, and erasing one user leaves another untouched and leaves nothing in the next prompt window. The last two lines are the detail I did not expect. With SQLite's <code>secure_delete</code> off, the erased value was still readable in the database file after the delete, and after a later insert. Only <code>VACUUM</code> removed it. My OS-packaged SQLite 3.45.1 has <code>secure_delete</code> compiled in as the default, so a naive test on my machine shows nothing; I had to switch the pragma off explicitly to see it. If you build, decide that setting on purpose and test the bytes, not the rows. The same warning applies to anyone who adopts a layer that uses SQLite underneath.</p>
+<p>This is not a fair contest, and I want to say so plainly. I wrote the tests after reading the bugs, so the baseline was designed to pass them. What it shows is that the storage rules for erasure and supersession are small. It does not show that building is cheap, because two jobs are missing from those 40 lines. Deciding that "I now work at Company B" belongs in the <code>employer</code> slot is an extraction problem, and finding the right fact for a question is a retrieval problem. Those are the jobs a memory layer exists to do, and I did not measure how well any of them do it.</p>
+
+<h2 id="7-security-and-cost">7. Security, compliance and cost</h2>
+<p>The compliance exposure from this decision is not in the retrieval path. It is in every place the data is copied: raw message tables, audit and history tables, shared summaries, backups, and the prompts that went to your model provider. I tested the first two. I did not test backups, and a backup taken before an erasure still contains the erased data unless your process says otherwise. This is a point where being wrong is expensive, so put it on the checklist below.</p>
+<p>I left pricing out on purpose. Vendors meter and change prices often, and I did not re-read any pricing page for this post, so any figure I printed would be stale or unsourced. Use the vendor's pricing page on the day you decide. Two costs do not appear on pricing pages. The first is the engineering time to build the erase and supersede rules around an adopted layer, which on my evidence you will need for mem0. The second is the language-model cost of extraction, which runs over everything you ingest; my <a href="/blog/mem0-vs-zep-benchmark-comparison.html">Mem0 and Zep benchmark post</a> cites a published study with an order-of-magnitude figure per conversation. My <a href="/roi-calculator.html">ROI calculator</a> is a starting point for the surrounding business case.</p>
+
+<h2 id="8-decision-matrix">8. Decision matrix</h2>
+<p>The scores below are my judgment, labelled as such, built from the tests above. High means good for you on that row. Managed services are scored from documentation only, because I did not run one. The reasoning for each row: erasure you can prove depends on whether you can see every table; changing facts depends on whether the design has a time dimension; the extraction and retrieval row is about work you do not have to write; operations is the pager burden after launch.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Dimension</th><th>A. Context or file only</th><th>B. Build a thin store</th><th>C. Adopt open source, wrap it</th><th>D. Managed service</th></tr></thead>
+<tbody>
+<tr><td data-label="Dimension">Erasure you can prove</td><td data-label="A. Context or file only">High (one file)</td><td data-label="B. Build a thin store">High if you test bytes</td><td data-label="C. Adopt open source, wrap it">Low until you patch it (mem0 2.2.1)</td><td data-label="D. Managed service">Unknown, depends on their docs and contract</td></tr>
+<tr><td data-label="Dimension">Changing facts handled</td><td data-label="A. Context or file only">Low</td><td data-label="B. Build a thin store">High for slots you define</td><td data-label="C. Adopt open source, wrap it">Medium (Graphiti design) or Low (mem0 2.2.1)</td><td data-label="D. Managed service">Medium, per docs</td></tr>
+<tr><td data-label="Dimension">Extraction and retrieval you do not write</td><td data-label="A. Context or file only">Low</td><td data-label="B. Build a thin store">Low</td><td data-label="C. Adopt open source, wrap it">High</td><td data-label="D. Managed service">High</td></tr>
+<tr><td data-label="Dimension">Operations burden</td><td data-label="A. Context or file only">Low</td><td data-label="B. Build a thin store">Medium</td><td data-label="C. Adopt open source, wrap it">High (you track upstream bugs)</td><td data-label="D. Managed service">Low</td></tr>
+<tr><td data-label="Dimension">Time to a first demo</td><td data-label="A. Context or file only">Fast</td><td data-label="B. Build a thin store">Slow</td><td data-label="C. Adopt open source, wrap it">Fast</td><td data-label="D. Managed service">Fast</td></tr>
+<tr><td data-label="Dimension">Lock-in</td><td data-label="A. Context or file only">Low</td><td data-label="B. Build a thin store">Low</td><td data-label="C. Adopt open source, wrap it">Medium</td><td data-label="D. Managed service">High</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="9-recommendation-by-scenario">9. Recommendation by scenario</h2>
+<p>I would not give one answer. This is my recommendation, not a measured result, and each line names the factor that would flip it.</p>
+<ul>
+<li><strong>Each user's history fits in the model's context.</strong> Option A. Put it in the prompt or a searchable file, and revisit when it stops fitting. The flip is history growing past what fits or what you can afford to send each turn.</li>
+<li><strong>You need recall across long histories and have no erasure obligation.</strong> Option C. Adopt a layer, and put the test from the checklist below in your CI. The flip is the first erasure promise you sign.</li>
+<li><strong>You have made a deletion promise to customers or regulators.</strong> Option B for the write path, even if you use a layer's extraction on top. Own the messages table and the erase function, so that "deleted" means one thing you can inspect. The flip is a layer that passes the erase test on your version.</li>
+<li><strong>Your answers depend on when a fact was true.</strong> Graphiti-style time-stamped facts, or a slot-and-interval table like the one in section 6. The flip is how many fact types change: three slots are cheap to hand-build, three hundred are not.</li>
+</ul>
+
+<h2 id="10-the-pre-adoption-checklist">10. The pre-adoption checklist</h2>
+<p>These are the tests I would run on any memory layer, in this order, on the version you will deploy. Each has a pass condition so it can sit in a CI job.</p>
+<ol>
+<li><strong>Erase, exact scope.</strong> Add a message with a marker string, erase that scope, add an unrelated message, and assert the marker is absent from every prompt your layer builds. Pass: absent.</li>
+<li><strong>Erase, partial scope.</strong> Write with two identifiers (user and run), erase with one. Pass: nothing for that user survives, and other users are untouched.</li>
+<li><strong>Every table.</strong> List every table and file the layer writes, including history, audit and summary tables, and search each for the marker after erase. Pass: no hits, or you can name why a hit is allowed.</li>
+<li><strong>Bytes, not rows.</strong> Search the raw store files for the marker after erase, and again after a later insert. Pass: no hits. Check the SQLite <code>secure_delete</code> setting on the build you deploy.</li>
+<li><strong>Supersession, both orders.</strong> State a fact, then change it, then query. Run it again with the two facts written in the opposite order. Pass: the current fact ranks first in both, or the old one is marked closed.</li>
+<li><strong>Point in time.</strong> Ask what was true on a past date. Pass: the older fact comes back for that date only.</li>
+<li><strong>Provenance.</strong> Pick any memory and trace the message it came from. Pass: you can, in one query.</li>
+<li><strong>Backups and copies.</strong> Write down where erased data lives after a restore from backup, and what your process does about it. Pass: a written answer, not a guess. I did not test this one.</li>
+</ol>
+<p>If the layer fails 1 to 3, you have found the work to put around it, which is a cost to price into option C, not necessarily a reason to reject it. My <a href="/blog/ai-agent-evals-builders.html">guide to evaluating an AI agent before deployment</a> covers how to wire tests like these into a release gate, and the <a href="/blog/mem0-memory-quality-audit.html">audit post</a> shows how to inspect what a store has accumulated.</p>
+
+<h2 id="11-migration-path">11. Migration path if you are already on a layer</h2>
+<ol>
+<li>Run checklist items 1 to 5 against your deployed version this week. It takes an afternoon with the stub approach in section 2.</li>
+<li>Find every place your code calls an erase function and add the extra deletes for any table the test shows it misses, in your own code, behind one function named for what it does.</li>
+<li>Strip or avoid sending data you will later have to erase: do not put secrets in the messages you hand to the layer.</li>
+<li>Record the version and the open issue numbers next to the workaround, so that you remove it when the fix ships.</li>
+<li>Re-run the checklist on every upgrade. These behaviours moved between releases in the threads I read.</li>
+</ol>
+<p>If you want a second pair of eyes on a memory design before you commit, that is part of the AI agent work I do on my <a href="/ai-agents.html">AI agents page</a>, and the <a href="/tools/ai-readiness-assessment.html">AI readiness assessment</a> is the quick way to see whether the surrounding system is ready. If you are choosing a framework to host the agent, my <a href="/blog/hermes-agent-memory-skills-deployment.html">test of Hermes Agent's file-based memory</a> shows a design with no extraction step at all, which is option A with extra structure.</p>
+
+<h2 id="12-what-i-did-not-measure">12. What I did not measure</h2>
+<ul>
+<li>Retrieval quality or extraction quality on real text. I used a scripted extractor and a toy embedder, so the lab proves write-path behaviour only.</li>
+<li>A live model re-extracting deleted text. The 16 December report in issue #7452 says it happens; I did not run it.</li>
+<li>The TypeScript SDK, any managed product, Zep, Graphiti or Letta. Those rows come from documentation and issue trackers.</li>
+<li>Backups, replicas and any store other than mem0's default local Qdrant and SQLite files.</li>
+<li>Whether a given file or table counts as personal data in your jurisdiction.</li>
+<li>Prices. I did not re-read any pricing page.</li>
+</ul>
+<p>The numbers in this post are from one run on one machine on 28 December 2026. Rerun them: the scripts are short, and these issues may be fixed by the time you read this.</p>
+
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://github.com/mem0ai/mem0/issues/7452">mem0 issue #7452: delete_all() leaves the scope's session messages</a>, opened 25 September 2026, read 28 December 2026 through the GitHub API.</li>
+<li><a href="https://github.com/mem0ai/mem0/issues/4956">mem0 issue #4956: ADD-only extraction may surface stale or contradictory facts</a>, opened 24 April 2026, read 28 December 2026.</li>
+<li><a href="https://pypi.org/project/mem0ai/2.2.1/">mem0ai 2.2.1 on PyPI</a>, the release I installed and read.</li>
+<li><a href="https://help.getzep.com/v4/deleting-data-from-the-graph">Zep: Deleting Data from the Graph</a> and <a href="https://help.getzep.com/v4/facts">Zep: Facts</a>, read 28 December 2026.</li>
+<li><a href="https://github.com/getzep/graphiti/issues/2034">Graphiti issue #2034: remove_episode</a> and <a href="https://github.com/getzep/graphiti/issues/2165">issue #2165: undo invalidations</a>, read 28 December 2026.</li>
+<li><a href="https://docs.letta.com/v1-sdk/memory/archival-memory">Letta: Archival memory</a> and <a href="https://docs.letta.com/v1-sdk/memory/memory-blocks">Letta: Memory blocks</a>, read 28 December 2026.</li>
+<li><a href="https://gdpr-info.eu/art-17-gdpr/">GDPR Article 17, right to erasure</a>.</li>
+</ul>
+        <div class="article-faq">
+            <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
+            <div class="faq-item">
+                <h3>Should I build or buy agent memory?</h3>
+                <p>Build the write rules (erase and supersede), and buy extraction and retrieval if your histories are too long for the context window. In my December 2026 test, mem0 2.2.1 failed an erase test and a supersede test, and a 40-line SQLite store passed both. If each user&#x27;s history fits in the prompt, you need no memory layer yet.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Does mem0&#x27;s delete_all() remove everything about a user?</h3>
+                <p>Not in version 2.2.1 as I ran it. delete_all() removed the memories but left the raw message in the history database, and the next add() sent the deleted text back to the model. The history table also keeps the deleted text in its DELETE event. Only reset() cleared both, and it clears every user.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Does mem0 replace an old fact when a user&#x27;s situation changes?</h3>
+                <p>In 2.2.1 it added the new fact and kept the old one. Both stayed live, the ranking code reads no timestamp, and the history table recorded only ADD events. Mem0&#x27;s GitHub issue #4956 tracks this and was still open on 28 December 2026.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Do Zep and Letta handle deletion and changing facts better?</h3>
+                <p>Their documentation describes different designs. Zep and Graphiti time-stamp facts with valid_at, invalid_at and expired_at, and document delete behaviour with caveats about shared nodes and summaries. Letta lets the agent edit memory blocks and treats archival memory as developer-deletable only. I read the docs and trackers but did not run either system, so test them before you rely on them.</p>
+            </div>
+        </div>
+
+      <aside class="post-author" aria-label="About the author">
+        <div class="post-author__mark" aria-hidden="true"><svg viewBox="0 0 96 80"><rect x="10" y="37" width="2.4" height="6" rx="1.2"/><rect x="15" y="29" width="2.4" height="22" rx="1.2"/><rect x="20" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="25" y="33.5" width="2.4" height="13" rx="1.2"/><rect x="30" y="29.5" width="2.4" height="21" rx="1.2"/><rect x="35" y="28" width="2.4" height="24" rx="1.2"/><rect x="40" y="34" width="2.4" height="12" rx="1.2"/><rect x="45" y="37" width="2.4" height="6" rx="1.2"/><rect x="50" y="33" width="2.4" height="14" rx="1.2"/><rect x="55" y="30.5" width="2.4" height="19" rx="1.2"/><rect x="60" y="36" width="2.4" height="8" rx="1.2"/><rect x="65" y="26" width="2.4" height="28" rx="1.2"/><rect x="70" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="75" y="34.5" width="2.4" height="11" rx="1.2"/><rect x="80" y="32" width="2.4" height="16" rx="1.2"/><path d="M84 40h6"/></svg></div>
+        <div class="post-author__text">
+          <p class="post-author__name"><a href="/about.html">Suyash Raj</a></p>
+          <p class="post-author__bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</p>
+          <p class="post-author__trust"><a class="trust" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a></p>
+        </div>
+      </aside>
+    </article>
+  </div>
+
+  <section class="post-related" aria-labelledby="related-h" data-sc-act="flow">
+    <div class="post-related__in">
+      <h2 class="display post-related__h" id="related-h">Related posts</h2>
+      <div class="post-related__grid">
+        <a class="post-related__card" href="/blog/mem0-memory-quality-audit.html"><span class="post-related__title">Mem0 Memory Quality Audit: What 97.8% Junk Really Shows</span><span class="post-related__dek">A team found 97.8% of 10,134 mem0 entries were junk. I rechecked the math and ran mem0 2.2.1 to see what holds, and how to audit your own store.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/mem0-vs-zep-benchmark-comparison.html"><span class="post-related__title">Mem0 vs Zep Benchmarks: Why the Scores Disagree</span><span class="post-related__dek">Mem0 and Zep each post scores above 90, yet the quoted gap is 40 points. I traced 18 scores to their sources: no pair is comparable.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/hermes-agent-memory-skills-deployment.html"><span class="post-related__title">Hermes Agent Memory and Skills: Tested Limits (v0.22.5)</span><span class="post-related__dek">Hermes Agent v0.22.5 in a clean lab: 2,200-character memory cap, frozen snapshots, unscanned agent-written skills, shared-home writers.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="endband" data-sc-act="flow">
+    <div class="endband__in">
+      <div>
+        <h2 class="display endband__title">Got something worth building?</h2>
+        <p class="endband__line">Thirty minutes, no deck. Tell me what you are trying to automate and I will tell you whether it is worth doing, who should do it, and roughly what it costs.</p>
+      </div>
+      <div class="endband__act">
+        <a class="btn btn--light" href="/qualify.html">Book a call <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="link link--light" href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
+        <a class="trust trust--light" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+      </div>
+    </div>
+    <footer class="foot">
+      <span class="foot__mark">Suyash Raj</span>
+      <ul>
+        <li><a href="/consulting.html">Consulting</a></li>
+        <li><a href="/ai-agents.html">AI Agents</a></li>
+        <li><a href="/n8n-automation.html">n8n Automation</a></li>
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://rajsuyash.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a></li>
+        <li><a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></li>
+      </ul>
+      <span>© 2026 Suyash Raj</span>
+    </footer>
+  </section>
+</main>
+<script src="../site.js?v=8"></script>
+<script src="../scrollcraft.js?v=8"></script>
+<script>window.SC = ScrollCraft.mount(document.body);</script>
+<script src="blog.js?v=8"></script>
+</body>
+</html>
