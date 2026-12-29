@@ -39,7 +39,7 @@
                 "name": "Suyash Raj"
             },
             "datePublished": "2026-09-17T09:00:00+00:00",
-            "dateModified": "2026-10-02T12:00:00+00:00",
+            "dateModified": "2026-12-29T12:00:00+00:00",
             "mainEntityOfPage": {
                 "@type": "WebPage",
                 "@id": "https://rajsuyash.com/blog/ai-automation-review-management-smb.html"
@@ -65,7 +65,7 @@
                                             "name": "Which review platforms can I automate?",
                                             "acceptedAnswer": {
                                                         "@type": "Answer",
-                                                        "text": "Google Business Profile is the one I verified: documented reply endpoint plus an n8n node and trigger. I did not confirm an automated reply route for Yelp or Trustpilot, so check each platform's API terms before building around it. Yelp also advises businesses not to ask for reviews."
+                                                        "text": "Google Business Profile is the easiest: a documented reply endpoint plus an n8n node and trigger. Trustpilot documents a reply endpoint that needs a business OAuth token, though I have not built against it or checked which plans get access. Yelp's API documentation describes reading review excerpts and does not mention replies. Yelp also advises businesses not to ask for reviews."
                                             }
                                 },
                                 {
@@ -82,6 +82,14 @@
                                             "acceptedAnswer": {
                                                         "@type": "Answer",
                                                         "text": "No. Google's policy prohibits selectively soliciting positive reviews or discouraging negative ones, and Trustpilot prohibits inviting only customers known to have had a good experience. Send the request to every customer on the same trigger, and do not offer discounts or gifts in exchange."
+                                            }
+                                },
+                                {
+                                            "@type": "Question",
+                                            "name": "Is review response automation worth it for a small business?",
+                                            "acceptedAnswer": {
+                                                        "@type": "Answer",
+                                                        "text": "It depends on volume. With a handful of reviews a month, a weekly ten-minute manual check costs less than building and maintaining a workflow. Automation starts to pay once reviews arrive across several locations or platforms, or nobody reliably checks them. Keep a person approving replies, since BrightLocal reports 50% of consumers are put off by templated or generic responses."
                                             }
                                 },
                                 {
@@ -188,6 +196,7 @@
             <li><a href="#how-the-technical-setup-works">How the Technical Setup Works</a></li>
             <li><a href="#platform-rules-at-a-glance">Platform Rules at a Glance</a></li>
             <li><a href="#manual-vs-automated">Manual vs. Automated</a></li>
+            <li><a href="#review-response-automation-pros-and-cons">Review Response Automation: Pros and Cons</a></li>
             <li><a href="#what-i-can-and-cannot-tell-you-about-results">What I Can and Cannot Tell You About Results</a></li>
             <li><a href="#handling-negative-reviews-without-making-them-worse">Handling Negative Reviews Without Making Them Worse</a></li>
             <li><a href="#where-the-approval-pattern-comes-from">Where the Approval Pattern Comes From</a></li>
@@ -199,9 +208,9 @@
       </details>
     </nav>
     <article class="post-body" id="article">
-<p>Reputation automation is software that watches your review sites, drafts a reply to each new review, and sends review requests after a job is done, with a person approving the replies to negative reviews. On Google you can build this in n8n today: it has a Google Business Profile Trigger and a node that can get reviews and reply to them. Two rules trip up most businesses. Google and Trustpilot both ban asking only your happy customers for reviews, and Yelp tells businesses not to ask for reviews at all.</p>
+<p>Reputation automation (also called review automation or review response automation) is software that watches your review sites, drafts a reply to each new review, and sends review requests after a job is done, with a person approving the replies to negative reviews. On Google you can build this in n8n today: it has a Google Business Profile Trigger and a node that can get reviews and reply to them. Two rules trip up most businesses. Google and Trustpilot both ban asking only your happy customers for reviews, and Yelp tells businesses not to ask for reviews at all.</p>
 
-        <p><em>Updated October 2026. I re-checked every figure and platform rule below against the source pages on 2 October 2026 and removed the claims I could not verify, including the before and after numbers this post used to carry.</em></p>
+        <p><em>Updated December 2026. I re-checked the BrightLocal figures, the n8n node, the Google reply endpoint and the Google and Trustpilot solicitation rules against their source pages on 29 December 2026. This update adds the Trustpilot reply endpoint, what Yelp's API documents, and a pros and cons section. The October 2026 pass had already removed the claims I could not verify, including the before and after numbers this post used to carry.</em></p>
 
         <p>The rest of this post covers why replies matter, how the n8n build works, what each platform allows, and where I would start.</p>
 
@@ -221,7 +230,7 @@
 
         <p>For Google, n8n's <a href="https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.googlebusinessprofile/" rel="noopener">Google Business Profile node</a> supports the review operations Get, Get Many, Reply and Delete Reply, and the docs list a Google Business Profile Trigger. When a review lands, the workflow starts with the review text, star rating and reviewer name.</p>
 
-        <p>For other platforms I did not verify a trigger or reply route, so check each platform's API terms before you plan around it. The n8n docs say you can use the HTTP Request node with an existing credential for operations the dedicated node does not cover.</p>
+        <p>Trustpilot documents a <a href="https://developers.trustpilot.com/service-reviews-api/" rel="noopener">Reply to a review endpoint</a> (<code>POST https://api.trustpilot.com/v1/private/reviews/{reviewId}/reply</code>) that needs a business user OAuth token. I have not built against it, and I did not check whether it is open to every Trustpilot plan, so confirm that before you plan around it. Yelp's <a href="https://docs.developer.yelp.com/docs/places-intro" rel="noopener">Places API documentation</a> describes reading up to three review excerpts per business and says nothing about replying, so I treat Yelp replies as manual. The n8n docs say you can use the HTTP Request node with an existing credential for operations the dedicated node does not cover.</p>
 
         <h3>2. AI-Drafted Replies</h3>
 
@@ -255,7 +264,7 @@
 
         <h2 id="platform-rules-at-a-glance">Platform Rules at a Glance</h2>
 
-        <p>Checked 2 October 2026 against each platform's own pages.</p>
+        <p>Checked 29 December 2026 against each platform's own pages.</p>
 
         <div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
             <thead>
@@ -273,13 +282,13 @@
                 </tr>
                 <tr>
                     <td data-label="Platform">Yelp</td>
-                    <td data-label="Automated replies">Not verified. I did not confirm a documented reply API, so reply in Yelp's own tools.</td>
+                    <td data-label="Automated replies">No reply endpoint in the Places API docs I read (it documents up to three review excerpts per business). Reply in Yelp's own tools.</td>
                     <td data-label="Asking for reviews">Yelp tells businesses not to ask. Solicited reviews can be filtered to "not recommended".</td>
                 </tr>
                 <tr>
                     <td data-label="Platform">Trustpilot</td>
-                    <td data-label="Automated replies">Not verified in this refresh.</td>
-                    <td data-label="Asking for reviews">Invite everyone the same way. No filtering by sentiment or by customer journey stage.</td>
+                    <td data-label="Automated replies">Documented. POST reply endpoint in the Service Reviews API, business user OAuth token. Plan access not checked.</td>
+                    <td data-label="Asking for reviews">Invite everyone the same way, at the same point in the customer journey. No filtering by sentiment. Guidelines version 7.3, September 2026.</td>
                 </tr>
             </tbody>
         </table></div>
@@ -323,6 +332,41 @@
             </tbody>
         </table></div>
 
+        <h2 id="review-response-automation-pros-and-cons">Review Response Automation: Pros and Cons</h2>
+
+        <p>These are my judgments from the sources above, not measured results from a live account.</p>
+
+        <div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>Pros</th>
+                    <th>Cons</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td data-label="Pros">Every new Google review reaches someone straight away, so the day-one reply BrightLocal's 19% expect is realistic.</td>
+                    <td data-label="Cons">Generic drafts backfire: BrightLocal reports 50% of consumers are put off by templated replies.</td>
+                </tr>
+                <tr>
+                    <td data-label="Pros">The model removes the blank page, so a person edits a draft instead of writing from scratch.</td>
+                    <td data-label="Cons">A person still has to approve negative replies, so the time saving is on drafting, not on judgment.</td>
+                </tr>
+                <tr>
+                    <td data-label="Pros">One workflow keeps tone and reply time consistent across locations.</td>
+                    <td data-label="Cons">Coverage depends on each platform's API terms: Google and Trustpilot document a reply endpoint, Yelp's docs I read do not.</td>
+                </tr>
+                <tr>
+                    <td data-label="Pros">Review requests go to every customer on one trigger, which is also what Google and Trustpilot require.</td>
+                    <td data-label="Cons">Sentiment-based request routing breaks both platforms' rules, so the tempting version of the workflow is the banned one.</td>
+                </tr>
+                <tr>
+                    <td data-label="Pros">Reply rate, time to reply and rating trend are logged without extra effort.</td>
+                    <td data-label="Cons">You maintain OAuth credentials, a verified location and a prompt, and none of that is free of upkeep.</td>
+                </tr>
+            </tbody>
+        </table></div>
+
         <h2 id="what-i-can-and-cannot-tell-you-about-results">What I Can and Cannot Tell You About Results</h2>
 
         <p>This post used to show a before and after example for a service business. It was an illustration, not a measured case, so I took it out. I have not run this exact workflow on a live Business Profile, and I will not give you a rating lift or a response-rate figure I did not measure.</p>
@@ -333,7 +377,7 @@
 
         <p>A defensive reply can do more damage than the review. For 1 and 2 star reviews the AI drafts a reply that acknowledges the experience, avoids defending the business, and invites direct contact. A person reads it before it posts, every time. A rule-based system will get the tone wrong on a difficult customer situation, and the AI's job here is to remove the blank page, not to make the call.</p>
 
-        <p>Aim to post the reply the same day, since 19% of consumers in the BrightLocal survey expect a same-day response.</p>
+        <p>Aim to post the reply the same day, since 19% of consumers in the BrightLocal survey expect a same-day response. The same survey reports that templated or generic responses make 50% of consumers unlikely to choose a business, which is the reason to feed the model the specifics of each review instead of one stock reply.</p>
 
         <h2 id="where-the-approval-pattern-comes-from">Where the Approval Pattern Comes From</h2>
 
@@ -367,7 +411,7 @@
 
             <div class="faq-item">
                 <h3>Which review platforms can I automate?</h3>
-                <p>Google Business Profile is the one I verified: documented reply endpoint plus an n8n node and trigger. I did not confirm an automated reply route for Yelp or Trustpilot, so check each platform's API terms before building around it. Yelp also advises businesses not to ask for reviews.</p>
+                <p>Google Business Profile is the easiest: a documented reply endpoint plus an n8n node and trigger. Trustpilot documents a reply endpoint that needs a business OAuth token, though I have not built against it or checked which plans get access. Yelp's API documentation describes reading review excerpts and does not mention replies. Yelp also advises businesses not to ask for reviews.</p>
             </div>
 
             <div class="faq-item">
@@ -378,6 +422,11 @@
             <div class="faq-item">
                 <h3>Can I ask only my happy customers for reviews?</h3>
                 <p>No. Google's policy prohibits selectively soliciting positive reviews or discouraging negative ones, and Trustpilot prohibits inviting only customers known to have had a good experience. Send the request to every customer on the same trigger, and do not offer discounts or gifts in exchange.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3>Is review response automation worth it for a small business?</h3>
+                <p>It depends on volume. With a handful of reviews a month, a weekly ten-minute manual check costs less than building and maintaining a workflow. Automation starts to pay once reviews arrive across several locations or platforms, or nobody reliably checks them. Keep a person approving replies, since BrightLocal reports 50% of consumers are put off by templated or generic responses.</p>
             </div>
 
             <div class="faq-item">
