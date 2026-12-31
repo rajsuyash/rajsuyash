@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RAG vs Long Context: A Decision Framework for CTOs</title>
+<meta name="description" content="RAG or long context? Cached long context only matches RAG cost under about 48,000 tokens. Break-even rule, a 913-question retrieval test, routing verdict.">
+<meta name="keywords" content="rag vs long context, long context vs rag cost, rag or long context decision, prompt caching vs rag, hybrid rag long context routing">
+<meta name="author" content="Suyash Raj">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://rajsuyash.com/blog/rag-vs-long-context-decision-framework.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rajsuyash.com/blog/rag-vs-long-context-decision-framework.html">
+<meta property="og:title" content="RAG vs Long Context: A Decision Framework for CTOs">
+<meta property="og:description" content="RAG or long context? Cached long context only matches RAG cost under about 48,000 tokens. Break-even rule, a 913-question retrieval test, routing verdict.">
+<meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
+<meta property="og:site_name" content="Suyash Raj">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:author" content="Suyash Raj">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RAG vs Long Context: A Decision Framework for CTOs">
+<meta name="twitter:description" content="RAG or long context? Cached long context only matches RAG cost under about 48,000 tokens. Break-even rule, a 913-question retrieval test, routing verdict.">
+<meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": "RAG vs Long Context: A Decision Framework With Real Prices",
+            "description": "RAG or long context? Cached long context only matches RAG cost under about 48,000 tokens. Break-even rule, a 913-question retrieval test, routing verdict.",
+            "author": {
+                "@type": "Person",
+                "@id": "https://rajsuyash.com/about.html#person",
+                "name": "Suyash Raj",
+                "url": "https://rajsuyash.com/about.html"
+            },
+            "publisher": {
+                "@type": "Person",
+                "@id": "https://rajsuyash.com/about.html#person",
+                "name": "Suyash Raj"
+            },
+            "datePublished": "2026-12-31",
+            "dateModified": "2026-12-31",
+            "mainEntityOfPage": {
+                "@type": "WebPage",
+                "@id": "https://rajsuyash.com/blog/rag-vs-long-context-decision-framework.html"
+            },
+            "image": "https://rajsuyash.com/og-image.jpg"
+        }
+    </script>
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "Is RAG still needed now that context windows reach 1 million tokens?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Yes, for most corpora above about 50,000 tokens. On the rate cards I read on 31 December 2026, cached long context on Claude Sonnet 5.6 costs about the same as retrieval at 48,120 corpus tokens and 6.9x as much at 600,000 tokens. Retrieval is also the better place to enforce per-user permissions and the only option past the window."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "When is long context cheaper than RAG?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "When the corpus tokens are at most the retrieved tokens times the ratio of the input price to the cache-read price, and the cache stays warm. With 2,406 retrieved tokens and a $2.00 input price against a $0.10 cache read, that is 48,120 tokens. Below it, cached long context matches or beats retrieval; above it, retrieval wins on cost."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Does prompt caching make long context as cheap as RAG?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Not on a large corpus. At 600,000 tokens on Claude Sonnet 5.6 a warm cache costs $0.0646 per query against $0.0094 for retrieval, and with 10 queries a day the prefix is rewritten often enough to cost $0.93 per query. Caching stops the gap getting worse; it does not close it."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Does long context get less accurate as the prompt grows?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "The published studies say it often does. RULER found only half of 17 long-context models kept satisfactory performance at 32K tokens, and NoLiMa found 11 of 13 models fell below 50% of their short-context baseline at 32K when question and answer shared no literal words. Both tested older models, so test the model you will deploy."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Can I route between RAG and long context?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "You can, but the router matters more than the cheap signal I tested. Routing by a BM25 match score caught only 1.2x more retrieval misses than random routing on my 913-question probe. The Self-Route paper routes on the model's own judgement of the retrieved passages, which is a stronger signal that I did not test."
+                    }
+                }
+            ]
+        }
+    </script>
+<script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://rajsuyash.com/"},
+                {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://rajsuyash.com/blog/"},
+                {"@type": "ListItem", "position": 3, "name": "RAG vs Long Context", "item": "https://rajsuyash.com/blog/rag-vs-long-context-decision-framework.html"}
+            ]
+        }
+    </script>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="../scrollcraft.css?v=8">
+<link rel="stylesheet" href="../site.css?v=8">
+<link rel="stylesheet" href="blog.css?v=8">
+</head>
+<body class="blog post">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="nav__in">
+    <a class="nav__mark" href="/">Suyash Raj <span class="nav__folio is-on" aria-hidden="true">Writing</span></a>
+    <ul class="nav__links">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <a class="btn btn--sm" href="/qualify.html">Book a call</a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span class="menu-toggle__label">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+<div class="menu" id="site-menu" hidden>
+  <nav class="menu__in" aria-label="Site">
+    <ul class="menu__list">
+      <li><a href="/consulting.html">Consulting</a></li>
+      <li><a href="/ai-agents.html">AI agents</a></li>
+      <li><a href="/n8n-automation.html">n8n</a></li>
+      <li><a href="/blog/" aria-current="page">Writing</a></li>
+      <li><a href="/case-studies.html">Case studies</a></li>
+      <li><a href="/tools/">Tools</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+    <div class="menu__foot">
+      <a class="btn" href="/qualify.html">Book a call</a>
+      <a class="trust trust--menu" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+    </div>
+  </nav>
+</div>
+<main id="main">
+  <header class="post-header" data-sc-act="flow">
+    <div class="post-header__in">
+      <p class="post-crumbs"><a href="/blog">Writing</a><span aria-hidden="true">/</span><span>AI agents</span></p>
+      <h1 class="display post-header__title">RAG vs Long Context: A Decision Framework With Real Prices</h1>
+      <p class="post-header__dek">Where the cost lines cross, how often keyword retrieval misses on a real 600,000-token corpus, and why routing needs a better signal than a match score.</p>
+      <p class="post-byline"><span class="post-byline__name">Suyash Raj</span><span>December 31, 2026</span><span>18 min read</span><span class="post-byline__topic">AI agents</span></p>
+    </div>
+  </header>
+
+  <div class="post-layout" data-sc-act="flow">
+    <nav class="post-toc" aria-label="On this page">
+      <details class="post-toc__details" id="toc" open>
+        <summary class="post-toc__summary">On this page</summary>
+        <ol class="post-toc__list">
+            <li><a href="#1-the-decision-and-who-owns-it">1. The decision, and who owns it</a></li>
+            <li><a href="#2-the-options">2. The options</a></li>
+            <li><a href="#3-what-the-published-studies-say">3. What the published studies say, and the figure I could not find</a></li>
+            <li><a href="#4-cost-the-break-even-rule">4. Cost: the break-even rule</a></li>
+            <li><a href="#5-what-i-measured-on-my-own-corpus">5. What I measured on my own corpus</a></li>
+            <li><a href="#6-architecture-and-operations">6. Architecture and operational complexity</a></li>
+            <li><a href="#7-security-and-access-control">7. Security and access control</a></li>
+            <li><a href="#8-scale">8. How the answer changes with scale</a></li>
+            <li><a href="#9-decision-matrix">9. Decision matrix</a></li>
+            <li><a href="#10-recommendation-by-scenario">10. Recommendation by scenario</a></li>
+            <li><a href="#11-migration-path">11. Migration path: what to measure before you commit</a></li>
+            <li><a href="#12-what-i-did-not-test">12. What I did not test</a></li>
+            <li><a href="#frequently-asked-questions">Frequently Asked Questions</a></li>
+        </ol>
+      </details>
+    </nav>
+    <article class="post-body" id="article">
+<div class="definition-block">
+<p><strong>Short answer:</strong> on the rate cards I read on 31 December 2026, a cached long-context prompt costs about the same as retrieval only when the corpus is under roughly 48,000 tokens. Above that, retrieval is cheaper per query at every traffic level I modelled, 6.9x cheaper at 600,000 tokens. Use long context for small corpora and cross-document questions, retrieval for the rest.</p>
+</div>
+
+<p><strong>Published 31 December 2026.</strong> I fetched the Anthropic and OpenAI pricing pages, six papers, a Databricks study and Anthropic's contextual retrieval post on 31 December 2026, wrote the cost model as a small Python module with nine tests, and ran two probes on the one corpus I could measure myself: this site's blog. I did not call any language model, so there is no answer-accuracy figure of my own in this post. Prices and the published studies are vendor-reported or paper-reported; the token counts, retrieval hit rates and cost arithmetic are observed in my scripts, and I say which is which in every section.</p>
+
+<h2 id="1-the-decision-and-who-owns-it">1. The decision, and who owns it</h2>
+<p>The question is how a model should get at your documents: send the whole corpus in the prompt on every query, retrieve a few passages and send only those, or route between the two. It belongs to the engineer who owns the knowledge system and to whoever owns the model bill. It is forced now because context windows stopped being the constraint. Anthropic's pricing page says Claude Sonnet 5.6 includes the full 1M-token window at standard pricing, so a 900,000-token request is billed at the same per-token rate as a 9,000-token one. A 600,000-token corpus fits in one prompt. The old reason to retrieve, that the documents do not fit, has gone for most corpora.</p>
+<p>That leaves cost, accuracy, permissions and operations as the real arguments, and each of them has a number you can measure for your own system before you commit. This guide gives you the numbers I could produce, the ones I could only cite, and the ones nobody has published for current models.</p>
+
+<h2 id="2-the-options">2. The options</h2>
+<ul>
+<li><strong>A. Retrieval (RAG).</strong> Chunk and index the corpus, fetch the top few chunks per question, send those. You operate an index, a chunking policy and a freshness process.</li>
+<li><strong>B. Long context, no cache.</strong> Send the whole corpus with every question. No index, and the full price of every token on every query.</li>
+<li><strong>C. Long context with prompt caching.</strong> Put the corpus first in the prompt and mark it cacheable, so repeat queries pay the cache-read price. You operate a prompt that must stay byte-identical and traffic that must keep the cache warm.</li>
+<li><strong>D. Hybrid routing.</strong> Retrieve by default and escalate some queries to option C. You operate both, plus the router.</li>
+<li><strong>E. Defer.</strong> If the corpus is a few dozen pages, paste it into the system prompt and revisit when it grows. This is genuinely viable and is the first scenario in section 10.</li>
+</ul>
+
+<h2 id="3-what-the-published-studies-say">3. What the published studies say, and the figure I could not find</h2>
+<p>I read the abstracts of six papers and, for two of them, the full text. They disagree, and the disagreement is mostly about which models were tested and at what context length. All of them tested models that were current in 2023 to 2025, not Claude Sonnet 5.6 or GPT-6.2 Sol, so none of them tells you how today's models behave on your corpus.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Study</th><th>Published</th><th>What it reports</th><th>Models tested</th></tr></thead>
+<tbody>
+<tr><td data-label="Study">Lost in the Middle (Liu et al., arXiv 2307.03172)</td><td data-label="Published">TACL 2023</td><td data-label="What it reports">Accuracy is highest when the relevant passage is at the start or end of the input and degrades when it is in the middle, even for models built for long input.</td><td data-label="Models tested">2023 models</td></tr>
+<tr><td data-label="Study">RULER (Hsieh et al., arXiv 2404.06654)</td><td data-label="Published">COLM 2024</td><td data-label="What it reports">17 models that claim 32K tokens or more: only half keep satisfactory performance at 32K, despite near-perfect needle-in-a-haystack scores.</td><td data-label="Models tested">17 models, 2024</td></tr>
+<tr><td data-label="Study">Databricks long-context RAG study (Leng et al.)</td><td data-label="Published">12 August 2024</td><td data-label="What it reports">Over 2,000 experiments on 13 models. Performance of Llama-3.1-405b starts to fall after 32k tokens of retrieved context and GPT-4-0125-preview after 64k; models fail in different ways.</td><td data-label="Models tested">13 models, 2024</td></tr>
+<tr><td data-label="Study">Self-Route (Li et al., arXiv 2407.16833)</td><td data-label="Published">EMNLP 2024 industry track</td><td data-label="What it reports">When resourced sufficiently, long context beats RAG on average, but RAG is much cheaper. Routing each query by the model's own self-reflection cuts cost while keeping performance comparable to long context.</td><td data-label="Models tested">three 2024 models</td></tr>
+<tr><td data-label="Study">NoLiMa (Modarressi et al., arXiv 2502.05167)</td><td data-label="Published">ICML 2025</td><td data-label="What it reports">With no literal match between question and answer, 11 of 13 models fall below 50% of their short-context baseline at 32K. GPT-4o drops from 99.3% to 69.7%.</td><td data-label="Models tested">13 models claiming 128K or more</td></tr>
+<tr><td data-label="Study">LaRA (arXiv 2502.09977)</td><td data-label="Published">February 2025</td><td data-label="What it reports">2,326 test cases, 11 models. At 32k, long context averaged 2.4% above RAG; at 128k, RAG averaged 3.68% above. RAG is weakest on comparison questions (gaps of 15.22% at 32k and 14.30% at 128k) and best at spotting hallucinations. The paper's title says there is no silver bullet.</td><td data-label="Models tested">7 open, 4 proprietary</td></tr>
+<tr><td data-label="Study">Long Context vs. RAG (Li et al., arXiv 2501.01880)</td><td data-label="Published">27 December 2024</td><td data-label="What it reports">Long context generally beats RAG on question-answering benchmarks, especially Wikipedia-based ones. Summarization-based retrieval matches it and chunk-based retrieval lags, but RAG does better on dialogue-based and general questions.</td><td data-label="Models tested">revisits earlier studies, adds new runs</td></tr>
+</tbody>
+</table></div>
+
+<p>One more thing about the last paper. If you have seen a cost gap of about 1,250x between long context and RAG attributed to this paper, I could not find it: I searched the full text for "1,250", "1250" and "orders of magnitude" and found none of them. The paper's own stated finding is that long context generally wins on accuracy. I therefore computed the cost ratio myself in the next section, and uncached long context comes out between 6x and 960x the cost of retrieval depending on corpus size and model, which is why a single headline multiple is not useful.</p>
+<p>Taken together, the evidence says three things I am willing to repeat. Long context tends to win when the model is strong and the context is moderate. Retrieval holds up better as the input approaches the window limit and for weaker models. Questions that compare across documents are where retrieval loses most. What the evidence does not give you is a verdict for current models on your documents, and that is why the migration section ends with a measurement you run yourself.</p>
+
+<h2 id="4-cost-the-break-even-rule">4. Cost: the break-even rule</h2>
+<p>Everything here is arithmetic on published prices. USD per million tokens, read on 31 December 2026: <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Claude Sonnet 5.6</a> is $2 input, $10 output, $0.10 cache read, $2.50 for a 5-minute cache write and $4 for a 1-hour write. Claude Haiku 5.5 is $0.10 input and $0.50 output for prompts up to 100,000 tokens and $0.50 and $2.50 above that. On <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener">OpenAI's page</a>, gpt-6.2-sol is $2 input and $10 output up to 272,000 input tokens, and $4 and $15 for the whole request above that. OpenAI's text-embedding-3-small is $0.02 per million tokens.</p>
+<p>The workload is the same for every strategy: a 300-token question with instructions, a 400-token answer, and for retrieval five chunks of about 481 tokens each, 2,406 tokens, a mean I measured on my own corpus in section 5.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Corpus tokens</th><th>RAG, 5 chunks</th><th>Long context, no cache</th><th>Long context, every read a hit</th><th>No cache vs RAG</th><th>Cached vs RAG</th></tr></thead>
+<tbody>
+<tr><td data-label="Corpus tokens">25,000</td><td data-label="RAG, 5 chunks">$0.0094</td><td data-label="Long context, no cache">$0.0546</td><td data-label="Long context, every read a hit">$0.0071</td><td data-label="No cache vs RAG">5.8x</td><td data-label="Cached vs RAG">0.8x</td></tr>
+<tr><td data-label="Corpus tokens">50,000</td><td data-label="RAG, 5 chunks">$0.0094</td><td data-label="Long context, no cache">$0.1046</td><td data-label="Long context, every read a hit">$0.0096</td><td data-label="No cache vs RAG">11.1x</td><td data-label="Cached vs RAG">1.0x</td></tr>
+<tr><td data-label="Corpus tokens">100,000</td><td data-label="RAG, 5 chunks">$0.0094</td><td data-label="Long context, no cache">$0.2046</td><td data-label="Long context, every read a hit">$0.0146</td><td data-label="No cache vs RAG">21.7x</td><td data-label="Cached vs RAG">1.6x</td></tr>
+<tr><td data-label="Corpus tokens">200,000</td><td data-label="RAG, 5 chunks">$0.0094</td><td data-label="Long context, no cache">$0.4046</td><td data-label="Long context, every read a hit">$0.0246</td><td data-label="No cache vs RAG">43.0x</td><td data-label="Cached vs RAG">2.6x</td></tr>
+<tr><td data-label="Corpus tokens">600,000</td><td data-label="RAG, 5 chunks">$0.0094</td><td data-label="Long context, no cache">$1.20</td><td data-label="Long context, every read a hit">$0.0646</td><td data-label="No cache vs RAG">128.0x</td><td data-label="Cached vs RAG">6.9x</td></tr>
+<tr><td data-label="Corpus tokens">900,000</td><td data-label="RAG, 5 chunks">$0.0094</td><td data-label="Long context, no cache">$1.80</td><td data-label="Long context, every read a hit">$0.0946</td><td data-label="No cache vs RAG">191.7x</td><td data-label="Cached vs RAG">10.1x</td></tr>
+</tbody>
+</table></div>
+<p>That table is Claude Sonnet 5.6, observed in the model. The output cost is the same in every column, so the comparison reduces to input tokens. That gives a rule you can compute without my script: <strong>cached long context costs no more than retrieval when the corpus tokens are at most the retrieved tokens times the ratio of the input price to the cache-read price.</strong> On Sonnet 5.6 that is 2,406 x ($2.00 / $0.10) = 48,120 tokens. On Claude Haiku 5.5 the ratio is 10, so the break-even is 24,060 tokens. For gpt-6.2-sol it is 48,120 again.</p>
+<pre class="code"><code>def rag_query(inp, out, k_tokens, q_tokens, out_tokens):
+    return (k_tokens + q_tokens) * inp / 1e6 + out_tokens * out / 1e6
+
+def lc_query_cached(inp, out, read, write, corpus, q_tokens, out_tokens, miss_prob):
+    prefix = corpus * (miss_prob * write + (1 - miss_prob) * read) / 1e6
+    return prefix + q_tokens * inp / 1e6 + out_tokens * out / 1e6
+
+def miss_prob(queries_per_day, active_hours, ttl_minutes):
+    gap = active_hours * 60 / queries_per_day      # mean minutes between queries
+    return math.exp(-ttl_minutes / gap)            # a read refreshes the window
+
+def breakeven_corpus(retrieved_tokens, inp, read):
+    return retrieved_tokens * inp / read           # 2406 * 2.00 / 0.10 = 48,120
+
+# Sonnet 5.6, 600,000-token corpus, every read a hit:
+# lc_query_cached(2.0, 10.0, 0.10, 2.50, 600_000, 300, 400, 0.0) = 0.0646
+# rag_query(2.0, 10.0, 2406, 300, 400)                           = 0.0094</code></pre>
+
+<p>Anthropic's own advice, in its contextual retrieval post, is that a knowledge base under 200,000 tokens, about 500 pages, can simply go in the prompt. That is a statement about when you do not need an index, and prompt caching makes it cheaper than it would otherwise be. It is not a statement that the cost is equal. At 200,000 tokens, with every read a hit, the table above shows cached long context at 2.6x the cost of retrieval on Sonnet 5.6, and that ratio only holds if the cache stays warm.</p>
+
+<h3 id="4-1-traffic-decides-whether-the-cache-is-warm">Traffic decides whether the cache is warm</h3>
+<p>A cache entry is refreshed by every read, so steady traffic pays one write and then reads. Sparse traffic pays a write again after every gap longer than the window. I modelled random arrivals over a 10-hour day, where a query misses with probability exp(-window / mean gap), and took the cheaper of the 5-minute and 1-hour windows. The corpus is 600,000 tokens on Sonnet 5.6.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Queries per day</th><th>Best window</th><th>Miss probability</th><th>Long context, cached</th><th>Versus RAG ($0.0094)</th></tr></thead>
+<tbody>
+<tr><td data-label="Queries per day">10</td><td data-label="Best window">60 min</td><td data-label="Miss probability">0.368</td><td data-label="Long context, cached">$0.9254</td><td data-label="Versus RAG ($0.0094)">98.3x</td></tr>
+<tr><td data-label="Queries per day">50</td><td data-label="Best window">60 min</td><td data-label="Miss probability">0.007</td><td data-label="Long context, cached">$0.0804</td><td data-label="Versus RAG ($0.0094)">8.5x</td></tr>
+<tr><td data-label="Queries per day">100</td><td data-label="Best window">60 min</td><td data-label="Miss probability">0.000</td><td data-label="Long context, cached">$0.0647</td><td data-label="Versus RAG ($0.0094)">6.9x</td></tr>
+<tr><td data-label="Queries per day">1,000</td><td data-label="Best window">60 min</td><td data-label="Miss probability">0.000</td><td data-label="Long context, cached">$0.0646</td><td data-label="Versus RAG ($0.0094)">6.9x</td></tr>
+<tr><td data-label="Queries per day">20,000</td><td data-label="Best window">5 min</td><td data-label="Miss probability">0.000</td><td data-label="Long context, cached">$0.0646</td><td data-label="Versus RAG ($0.0094)">6.9x</td></tr>
+</tbody>
+</table></div>
+<p>At 10 queries a day the 600,000-token prefix is rewritten about a third of the time and each query costs 98x retrieval. Above roughly 100 queries a day the cache is warm and the ratio settles at 6.9x. Caching never closes the gap on a large corpus; it only stops the gap from getting worse. At 3,000 queries a month, which is 100 a day, that is about $28 for retrieval, $194 for warm cached long context and $3,614 for uncached long context.</p>
+
+<h3 id="4-2-price-cliffs-inside-the-window">Price cliffs inside the window</h3>
+<p>Long context is not priced the same at every length. These are per-query costs without caching, from the same model.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Model</th><th>Rule on 31 December 2026</th><th>90,000 tokens</th><th>270,000 tokens</th><th>280,000 tokens</th></tr></thead>
+<tbody>
+<tr><td data-label="Model">Claude Sonnet 5.6</td><td data-label="Rule on 31 December 2026">flat rate across the 1M window</td><td data-label="90,000 tokens">$0.1846</td><td data-label="270,000 tokens">$0.5446</td><td data-label="280,000 tokens">$0.5646</td></tr>
+<tr><td data-label="Model">Claude Haiku 5.5</td><td data-label="Rule on 31 December 2026">higher rates for prompts over 100,000 tokens, cache reads counted</td><td data-label="90,000 tokens">$0.0092</td><td data-label="270,000 tokens">$0.1361</td><td data-label="280,000 tokens">$0.1411</td></tr>
+<tr><td data-label="Model">gpt-6.2-sol</td><td data-label="Rule on 31 December 2026">long rates for the whole request above 272,000 input tokens</td><td data-label="90,000 tokens">$0.1846</td><td data-label="270,000 tokens">$0.5446</td><td data-label="280,000 tokens">$1.13</td></tr>
+</tbody>
+</table></div>
+<p>A corpus that grows from 270,000 to 280,000 tokens doubles the gpt-6.2-sol bill per query, and a Haiku-class model gets 15 times dearer between 90,000 and 270,000 tokens. If you pick long context, price the corpus you will have in a year, not the one you have today.</p>
+
+<h3 id="4-3-what-the-comparison-leaves-out">What the comparison leaves out</h3>
+<p>Retrieval has costs outside the token bill. The one-time embedding of 600,000 tokens at $0.02 per million is $0.012, which is nothing. A vector store or search service is not nothing, and I did not price one: the figures below are assumptions, not vendor prices. At 3,000 queries a month, $25 a month of infrastructure adds $0.0083 per query and $100 a month adds $0.0333. With $100 a month, retrieval at $0.0427 per query is dearer than warm cached long context on a 200,000-token corpus ($0.0246), though still cheaper on a 600,000-token one ($0.0646). If you already run Postgres and the index fits in it, the infrastructure line may be close to zero; I did not price that case.</p>
+<p>The retrieval side is also sensitive to how much you retrieve. At a 200,000-token corpus, going from 5 chunks to 20 chunks takes the cached-to-RAG ratio from 2.6x to 1.0x, because you are paying for 9,627 retrieved tokens instead of 2,406. A longer answer narrows the gap too: at 1,500 output tokens the ratio is 1.7x. Both are in the script's output file.</p>
+
+<h2 id="5-what-i-measured-on-my-own-corpus">5. What I measured on my own corpus</h2>
+<p>I needed a real corpus with real questions that I did not have to invent, and one was lying around: this site. I took the blog's 201 posts that use the current post markup, removed the FAQ blocks so that a question could not match its own answer, counted tokens with the o200k_base tokenizer as a proxy (Claude's and OpenAI's current tokenizers differ, so treat the counts as estimates), and split each post into 512-token chunks with a 64-token overlap. That is 1,421 chunks, mean 481 tokens. I indexed them with BM25, a keyword ranking, using the same implementation as my earlier <a href="/blog/enterprise-rag-architecture.html">enterprise RAG failure lab</a>. The probes were the 913 FAQ questions those posts already carry.</p>
+<p><strong>Corpus size.</strong> The 201 posts hold 605,964 tokens (median 2,701 per post). The 29 older posts with a different page design hold up to another 77,762 tokens if you count their navigation text. So this blog is about 3 times Anthropic's 200,000-token rule of thumb and fits comfortably inside a 1M window. A site I would call small is already past the size where "just put it in the prompt" is cheap.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Chunks retrieved (k)</th><th>Source post in top k</th><th>Answer-bearing chunk in top k</th><th>Tokens sent to the model</th></tr></thead>
+<tbody>
+<tr><td data-label="Chunks retrieved (k)">1</td><td data-label="Source post in top k">57.4% (524 of 913)</td><td data-label="Answer-bearing chunk in top k">20.5% (187)</td><td data-label="Tokens sent to the model">481</td></tr>
+<tr><td data-label="Chunks retrieved (k)">3</td><td data-label="Source post in top k">73.3% (669)</td><td data-label="Answer-bearing chunk in top k">41.9% (383)</td><td data-label="Tokens sent to the model">1,444</td></tr>
+<tr><td data-label="Chunks retrieved (k)">5</td><td data-label="Source post in top k">78.6% (718)</td><td data-label="Answer-bearing chunk in top k">51.6% (471)</td><td data-label="Tokens sent to the model">2,406</td></tr>
+<tr><td data-label="Chunks retrieved (k)">10</td><td data-label="Source post in top k">86.1% (786)</td><td data-label="Answer-bearing chunk in top k">64.2% (586)</td><td data-label="Tokens sent to the model">4,813</td></tr>
+<tr><td data-label="Chunks retrieved (k)">20</td><td data-label="Source post in top k">91.8% (838)</td><td data-label="Answer-bearing chunk in top k">75.4% (688)</td><td data-label="Tokens sent to the model">9,627</td></tr>
+</tbody>
+</table></div>
+<p>Observed in my script. "Source post" means any chunk of the post that carries the FAQ question appears in the top k. "Answer-bearing chunk" means the chunk of that post that shares the most words with the FAQ answer. At five chunks, 195 of 913 questions did not retrieve their own post at all.</p>
+<p>Two cautions about that number, both pointing in different directions. It is optimistic because each FAQ question was written for its post and shares vocabulary with it, which is exactly the case NoLiMa warns keyword matching handles best. It is pessimistic because this blog has many near-duplicate pages, so a miss often means the search returned a sibling page that also answers the question. The first miss in my output list is a question about after-hours support and brand experience, and the top result was a case study on a related topic. I did not grade those by hand, so I cannot say how many of the 195 would have produced a correct answer anyway. What I can say is that the answer-bearing chunk, the stricter measure, was in the top five only half the time, and that it took 20 chunks to reach 75%.</p>
+
+<h3 id="5-1-a-keyword-score-is-a-weak-router">A keyword score is a weak router</h3>
+<p>The hybrid option depends on knowing which queries to escalate. The cheapest signal available to me was the top BM25 score divided by the summed inverse document frequency of the query terms, a rough "how well did the query match". I sorted the 913 questions by that signal and asked how many of the 195 misses fall in the lowest-confidence slice. Random routing would catch the same percentage as the share routed.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Share of queries routed to long context</th><th>Misses caught</th><th>Random routing would catch</th></tr></thead>
+<tbody>
+<tr><td data-label="Share of queries routed to long context">10%</td><td data-label="Misses caught">12.3% (24 of 195)</td><td data-label="Random routing would catch">10%</td></tr>
+<tr><td data-label="Share of queries routed to long context">20%</td><td data-label="Misses caught">24.6% (48)</td><td data-label="Random routing would catch">20%</td></tr>
+<tr><td data-label="Share of queries routed to long context">30%</td><td data-label="Misses caught">38.5% (75)</td><td data-label="Random routing would catch">30%</td></tr>
+<tr><td data-label="Share of queries routed to long context">50%</td><td data-label="Misses caught">58.5% (114)</td><td data-label="Random routing would catch">50%</td></tr>
+</tbody>
+</table></div>
+<p>The lift over random is about 1.2x. A keyword confidence score barely helps. The Self-Route paper routes on the model's own judgement of whether the retrieved passages are enough, and that is a different and much stronger signal than mine; I did not test it. So the honest reading of my probe is narrow: a router built from retrieval scores alone is not worth building, and the hybrid design needs a better trigger than that.</p>
+<p>To put a price on it, I assumed the best case for long context, that it answers correctly every query it receives. On the 600,000-token corpus with Sonnet 5.6 and a warm cache, routing 30% of queries by my score adds $16.56 per 1,000 queries and rescues 82 retrieval misses, $0.20 per rescued query. A router that sent exactly the 21.4% of queries that miss would add $11.81 per 1,000 queries and rescue 214, or $0.055 each. Sending everything to long context costs $55.19 per 1,000 extra. That is a simulated upper bound, not a measurement of answer quality, but it shows a perfect router cuts the price of each rescue by about 3.6x compared with mine, which is the quantity to optimise.</p>
+
+<h2 id="6-architecture-and-operations">6. Architecture and operational complexity</h2>
+<p><strong>Retrieval</strong> asks you to own chunking, an embedding or keyword index, a freshness process, and a quality check on retrieval itself. My earlier lab on <a href="/blog/enterprise-rag-architecture.html">what breaks in enterprise RAG</a> showed recall at five falling as the document count grows, with no error raised, and that applies here: the numbers in section 5 are for 201 posts, and they get worse as the corpus grows.</p>
+<p><strong>Cached long context</strong> asks you to own prompt stability. Any edit before the cached prefix, a timestamp or a reordered document, turns every read into a write. I covered the mechanics and the traffic maths in my <a href="/blog/prompt-caching-break-even-calculator.html">prompt caching break-even post</a>. It also ties your corpus update cadence to cache writes: a corpus that changes every hour pays the write rate every hour. The operational burden is small when the corpus is stable and the traffic is steady, and it is a trap when either condition fails.</p>
+<p><strong>Hybrid</strong> inherits both burdens and adds a third, the router's own failure rate, which you need an evaluation set to measure.</p>
+
+<h2 id="7-security-and-access-control">7. Security and access control</h2>
+<p>This is the dimension where I think the two designs differ most, and it is my judgment, not something I tested. With retrieval you can filter chunks by the user's permissions before anything reaches the model. With a corpus in the prompt, every user who can query the system is, in effect, querying a model that has read every document in it, and the only control left is instructions to the model, which are not a security boundary. The workable form of long context under access control is one cached corpus per permission group, which multiplies cache writes and corpus copies. If different users must see different documents, that points strongly at retrieval with filtering. The permission failure I built a test for in the <a href="/blog/enterprise-rag-architecture.html">RAG failure lab</a> is the other side of the same coin: permissions applied after the search leak too, so retrieval is the better place for the control, not an automatic fix.</p>
+<p>Regulation is outside what I tested. If your data cannot leave a region or a boundary, that constrains which vendor and tier you can use for either design before cost enters the picture.</p>
+
+<h2 id="8-scale">8. How the answer changes with scale</h2>
+<p>Three variables move the recommendation, and you can read each off your own system.</p>
+<ul>
+<li><strong>Corpus tokens.</strong> Below about 48,000 tokens cached long context matches retrieval on cost. Above the model's window, long context is not available at all. Between them the ratio grows linearly with corpus size.</li>
+<li><strong>Query rate and spacing.</strong> Above roughly 100 queries a day on steady traffic the cache stays warm. Below roughly 50 a day on a large corpus, rewrites dominate and uncached or retrieval-first designs are cheaper.</li>
+<li><strong>Question mix.</strong> The more of your questions compare or summarise across documents, the more the LaRA result applies and the more long context earns its premium.</li>
+</ul>
+
+<h2 id="9-decision-matrix">9. Decision matrix</h2>
+<p>The ratings follow from the sections above. Cost uses the 600,000-token Sonnet 5.6 numbers. Cross-document questions rests on the LaRA comparison-task gap. Permission control is my judgment from section 7. Setup effort is my estimate; I did not time any build.</p>
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+<thead><tr><th>Dimension</th><th>Retrieval</th><th>Long context, no cache</th><th>Long context, cached</th><th>Hybrid</th></tr></thead>
+<tbody>
+<tr><td data-label="Dimension">Cost per query at 600,000 tokens</td><td data-label="Retrieval">Low ($0.0094)</td><td data-label="Long context, no cache">Very high ($1.20)</td><td data-label="Long context, cached">Medium ($0.0646, warm)</td><td data-label="Hybrid">Low to medium</td></tr>
+<tr><td data-label="Dimension">Cross-document questions</td><td data-label="Retrieval">Weak</td><td data-label="Long context, no cache">Strong</td><td data-label="Long context, cached">Strong</td><td data-label="Hybrid">Depends on the router</td></tr>
+<tr><td data-label="Dimension">Retrieval-miss risk</td><td data-label="Retrieval">High (195 of 913 on my probe)</td><td data-label="Long context, no cache">None</td><td data-label="Long context, cached">None</td><td data-label="Hybrid">Reduced if the router works</td></tr>
+<tr><td data-label="Dimension">Per-user permission control</td><td data-label="Retrieval">Good, filter before the prompt</td><td data-label="Long context, no cache">Poor</td><td data-label="Long context, cached">Poor, one cache per group</td><td data-label="Hybrid">Good only on the retrieval path</td></tr>
+<tr><td data-label="Dimension">Scales past the context window</td><td data-label="Retrieval">Yes</td><td data-label="Long context, no cache">No</td><td data-label="Long context, cached">No</td><td data-label="Hybrid">Yes</td></tr>
+<tr><td data-label="Dimension">Setup and upkeep</td><td data-label="Retrieval">High</td><td data-label="Long context, no cache">Very low</td><td data-label="Long context, cached">Low, needs a stable prompt</td><td data-label="Hybrid">Highest</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="10-recommendation-by-scenario">10. Recommendation by scenario</h2>
+<p>This section is my judgment. The thresholds come from the arithmetic above, so rerun them with your own prices.</p>
+<ol>
+<li><strong>A handbook or one product's documentation, under about 50,000 tokens, any traffic.</strong> Put it in the prompt and cache it. No index to run, and the cost matches retrieval. What flips it: the corpus doubling, or per-user permissions.</li>
+<li><strong>50,000 to 1,000,000 tokens, steady traffic, mostly lookup questions.</strong> Retrieval, with 5 to 10 chunks and a retrieval evaluation set. What flips it: a large share of comparison or summary questions, or a retrieval hit rate on your own questions below what you can tolerate.</li>
+<li><strong>The same corpus, many comparison or whole-corpus questions, steady traffic of 100 or more a day.</strong> Cached long context with the 1-hour window, accepting about 7x the retrieval bill at 600,000 tokens. What flips it: traffic dropping below about 50 a day, or a corpus that changes more than daily.</li>
+<li><strong>Over 1,000,000 tokens, frequently changing content, or per-user access rules.</strong> Retrieval with filtering applied before the prompt is built. Long context is not an option on the first, is expensive on the second and unsafe on the third.</li>
+</ol>
+<p>I would add a hybrid route only after you have a router that beats random on your own misses, which my keyword score did not.</p>
+
+<h2 id="11-migration-path">11. Migration path: what to measure before you commit</h2>
+<ol>
+<li>Count your corpus in tokens with a tokenizer, not pages. My blog's 230 pages came to 600,000 tokens or more, far above what the page count suggests.</li>
+<li>Collect 200 real questions with the document each should be answered from, including the cross-document ones. FAQ pages were an easy start for me; real user logs are better.</li>
+<li>Measure top-5 retrieval hit rate on them, with the stricter answer-chunk definition as well.</li>
+<li>Price both designs with your vendor's current rate card. The script in this post, <code>ragcost.py</code>, takes the prices as one dictionary, and the nine tests check the hand arithmetic.</li>
+<li>Run both designs on the same 100 questions with a human grader, on the model you will actually deploy. This is the step no paper can replace, because every study above tested older models.</li>
+<li>Decide, then re-measure when the model, the prices or the corpus size changes by 2x.</li>
+</ol>
+<p>If you want this done on your own documents and your own rate card, that is the kind of review I do on the <a href="/consulting.html">consulting page</a>. The <a href="/roi-calculator.html">ROI calculator</a> and the <a href="/tools/ai-readiness-assessment.html">AI readiness assessment</a> cover the wider decision, and the <a href="/ai-agents.html">AI agents page</a> lists related builds. The same style of break-even analysis for the model itself is in my <a href="/blog/self-hosted-llm-vs-api-break-even-cost-model.html">self-hosted LLM cost model</a>.</p>
+
+<h2 id="12-what-i-did-not-test">12. What I did not test</h2>
+<ul>
+<li>I called no language model. There is no answer-accuracy, latency or time-to-first-token measurement of my own in this post, and the studies in section 3 tested older models.</li>
+<li>The retrieval probe uses BM25 only. Embedding retrieval, hybrid keyword-plus-embedding search and rerankers usually do better, and I did not run them, so my hit rates are a floor for a tuned system, not a ceiling for a naive one.</li>
+<li>The probe questions are FAQ entries written for their own posts, and I did not grade the 195 misses by hand.</li>
+<li>Token counts use a proxy tokenizer. Costs assume 300 question tokens, 400 answer tokens and Poisson arrivals over a 10-hour day; real traffic is burstier, and as I noted in the caching post, parallel requests sent together do not hit a cache that has not been written yet.</li>
+<li>I priced Claude Sonnet 5.6, Claude Haiku 5.5 and gpt-6.2-sol only. I did not price Gemini, batch discounts, regional multipliers, vector-store hosting or the engineering time of either design.</li>
+</ul>
+<p>To reproduce the cost side, the four functions in section 4 are the whole model; put your own rate card into them. I have not published the corpus probe, so the retrieval numbers are mine to vouch for and yours to re-measure on your own documents. They will move as the blog grows, and the dollar figures will move as vendors reprice.</p>
+        <div class="article-faq">
+            <h2 id="frequently-asked-questions">Frequently Asked Questions</h2>
+            <div class="faq-item">
+                <h3>Is RAG still needed now that context windows reach 1 million tokens?</h3>
+                <p>Yes, for most corpora above about 50,000 tokens. On the rate cards I read on 31 December 2026, cached long context on Claude Sonnet 5.6 costs about the same as retrieval at 48,120 corpus tokens and 6.9x as much at 600,000 tokens. Retrieval is also the better place to enforce per-user permissions and the only option past the window.</p>
+            </div>
+            <div class="faq-item">
+                <h3>When is long context cheaper than RAG?</h3>
+                <p>When the corpus tokens are at most the retrieved tokens times the ratio of the input price to the cache-read price, and the cache stays warm. With 2,406 retrieved tokens and a $2.00 input price against a $0.10 cache read, that is 48,120 tokens. Below it, cached long context matches or beats retrieval; above it, retrieval wins on cost.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Does prompt caching make long context as cheap as RAG?</h3>
+                <p>Not on a large corpus. At 600,000 tokens on Claude Sonnet 5.6 a warm cache costs $0.0646 per query against $0.0094 for retrieval, and with 10 queries a day the prefix is rewritten often enough to cost $0.93 per query. Caching stops the gap getting worse; it does not close it.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Does long context get less accurate as the prompt grows?</h3>
+                <p>The published studies say it often does. RULER found only half of 17 long-context models kept satisfactory performance at 32K tokens, and NoLiMa found 11 of 13 models fell below 50% of their short-context baseline at 32K when question and answer shared no literal words. Both tested older models, so test the model you will deploy.</p>
+            </div>
+            <div class="faq-item">
+                <h3>Can I route between RAG and long context?</h3>
+                <p>You can, but the router matters more than the cheap signal I tested. Routing by a BM25 match score caught only 1.2x more retrieval misses than random routing on my 913-question probe. The Self-Route paper routes on the model's own judgement of the retrieved passages, which is a stronger signal that I did not test.</p>
+            </div>
+        </div>
+
+      <aside class="post-author" aria-label="About the author">
+        <div class="post-author__mark" aria-hidden="true"><svg viewBox="0 0 96 80"><rect x="10" y="37" width="2.4" height="6" rx="1.2"/><rect x="15" y="29" width="2.4" height="22" rx="1.2"/><rect x="20" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="25" y="33.5" width="2.4" height="13" rx="1.2"/><rect x="30" y="29.5" width="2.4" height="21" rx="1.2"/><rect x="35" y="28" width="2.4" height="24" rx="1.2"/><rect x="40" y="34" width="2.4" height="12" rx="1.2"/><rect x="45" y="37" width="2.4" height="6" rx="1.2"/><rect x="50" y="33" width="2.4" height="14" rx="1.2"/><rect x="55" y="30.5" width="2.4" height="19" rx="1.2"/><rect x="60" y="36" width="2.4" height="8" rx="1.2"/><rect x="65" y="26" width="2.4" height="28" rx="1.2"/><rect x="70" y="25.5" width="2.4" height="29" rx="1.2"/><rect x="75" y="34.5" width="2.4" height="11" rx="1.2"/><rect x="80" y="32" width="2.4" height="16" rx="1.2"/><path d="M84 40h6"/></svg></div>
+        <div class="post-author__text">
+          <p class="post-author__name"><a href="/about.html">Suyash Raj</a></p>
+          <p class="post-author__bio">Founder, <a href="https://voxdonna.com">Voxdonna AI</a> and <a href="https://aisewak.com">AiSewak</a>. Writes here about n8n, AI agents, and voice automation.</p>
+          <p class="post-author__trust"><a class="trust" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a></p>
+        </div>
+      </aside>
+    </article>
+  </div>
+
+  <section class="post-related" aria-labelledby="related-h" data-sc-act="flow">
+    <div class="post-related__in">
+      <h2 class="display post-related__h" id="related-h">Related posts</h2>
+      <div class="post-related__grid">
+        <a class="post-related__card" href="/blog/enterprise-rag-architecture.html"><span class="post-related__title">Enterprise RAG Architecture: What Breaks at Scale, Measured</span><span class="post-related__dek">A seeded lab shows RAG recall falling as documents grow, plus stale versions, split chunks and permission leaks.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/prompt-caching-break-even-calculator.html"><span class="post-related__title">Prompt Caching Break-Even: Anthropic, OpenAI, Gemini</span><span class="post-related__dek">How many cache reads repay a write, and why a fixed gap just past the window makes caching cost more.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="post-related__card" href="/blog/self-hosted-llm-vs-api-break-even-cost-model.html"><span class="post-related__title">Self-Hosted LLM vs API: A Break-Even Cost Model for CTOs</span><span class="post-related__dek">When does self-hosting an LLM beat an API? A rerunnable model with every assumption stated.</span><svg class="post-related__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="endband" data-sc-act="flow">
+    <div class="endband__in">
+      <div>
+        <h2 class="display endband__title">Got something worth building?</h2>
+        <p class="endband__line">Thirty minutes, no deck. Tell me what you are trying to automate and I will tell you whether it is worth doing, who should do it, and roughly what it costs.</p>
+      </div>
+      <div class="endband__act">
+        <a class="btn btn--light" href="/qualify.html">Book a call <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.4"/></svg></a>
+        <a class="link link--light" href="mailto:grow@rajsuyash.com">grow@rajsuyash.com</a>
+        <a class="trust trust--light" href="https://www.trustpilot.com/review/rajsuyash.com" target="_blank" rel="noopener" data-trust-score="4.5"><span class="trust__stars" aria-hidden="true"><svg class="trust__base" viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg><span class="trust__fill" style="width:90.0%"><svg viewBox="0 0 84 16"><path transform="translate(0 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(17 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(34 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(51 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/><path transform="translate(68 0)" d="M8 1.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 12l-4.2 2.2.8-4.7L1.2 6.2l4.7-.7z"/></svg></span></span><span class="trust__text"><b>Excellent</b> <span aria-hidden="true">·</span> 4.5 on Trustpilot <span aria-hidden="true">·</span> 13 reviews</span><span class="sr-only"> (rated 4.5 out of 5; opens in a new tab)</span></a>
+      </div>
+    </div>
+    <footer class="foot">
+      <span class="foot__mark">Suyash Raj</span>
+      <ul>
+        <li><a href="/consulting.html">Consulting</a></li>
+        <li><a href="/ai-agents.html">AI Agents</a></li>
+        <li><a href="/n8n-automation.html">n8n Automation</a></li>
+        <li><a href="/tools/">Tools</a></li>
+        <li><a href="/case-studies.html">Case Studies</a></li>
+        <li><a href="/faq.html">FAQ</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="https://rajsuyash.substack.com/" target="_blank" rel="noopener">Substack</a></li>
+        <li><a href="https://www.instagram.com/vox.donna/" target="_blank" rel="noopener">Instagram (Voxdonna)</a></li>
+        <li><a href="https://www.instagram.com/aisewak/" target="_blank" rel="noopener">Instagram (AiSewak)</a></li>
+      </ul>
+      <span>© 2026 Suyash Raj</span>
+    </footer>
+  </section>
+</main>
+<script src="../site.js?v=8"></script>
+<script src="../scrollcraft.js?v=8"></script>
+<script>window.SC = ScrollCraft.mount(document.body);</script>
+<script src="blog.js?v=8"></script>
+</body>
+</html>
