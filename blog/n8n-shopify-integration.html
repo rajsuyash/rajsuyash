@@ -4,30 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>n8n Shopify Integration: Orders, Inventory, 7 Workflows</title>
-<meta name="description" content="n8n Shopify node limits explained: orders and products only, customers and inventory need the HTTP Request node. Plus 7 workflows to build first.">
-<meta name="keywords" content="n8n shopify integration, n8n shopify automation, n8n ecommerce automation, shopify workflow automation, n8n shopify tutorial, best AI automation agency for small businesses">
+<meta name="description" content="n8n Shopify setup after the custom-app change: Dev Dashboard tokens, what the node covers (orders, products only) and 7 workflows to build first.">
+<meta name="keywords" content="n8n shopify integration, n8n shopify automation, n8n ecommerce automation, shopify workflow automation, n8n shopify tutorial">
 <meta name="author" content="Suyash Raj">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://rajsuyash.com/blog/n8n-shopify-integration.html">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://rajsuyash.com/blog/n8n-shopify-integration.html">
 <meta property="og:title" content="n8n Shopify Integration: Orders, Inventory, 7 Workflows">
-<meta property="og:description" content="n8n Shopify node limits explained: orders and products only, customers and inventory need the HTTP Request node. Plus 7 workflows to build first.">
+<meta property="og:description" content="n8n Shopify setup after the custom-app change: Dev Dashboard tokens, what the node covers (orders, products only) and 7 workflows to build first.">
 <meta property="og:image" content="https://rajsuyash.com/og-image.jpg">
 <meta property="og:site_name" content="Suyash Raj">
 <meta property="article:published_time" content="2026-04-30T08:00:00Z">
-<meta property="article:modified_time" content="2026-09-17">
+<meta property="article:modified_time" content="2027-01-01">
 <meta property="article:author" content="Suyash Raj">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="n8n Shopify Integration: Orders, Inventory, 7 Workflows">
-<meta name="twitter:description" content="n8n Shopify node limits explained: orders and products only, customers and inventory need the HTTP Request node. Plus 7 workflows to build first.">
+<meta name="twitter:description" content="n8n Shopify setup after the custom-app change: Dev Dashboard tokens, what the node covers (orders, products only) and 7 workflows to build first.">
 <meta name="twitter:image" content="https://rajsuyash.com/og-image.jpg">
 <script type="application/ld+json">
         {
             "@context": "https://schema.org",
             "@type": "Article",
             "headline": "n8n Shopify Integration: Orders, Inventory, 7 Workflows",
-            "description": "n8n Shopify node limits explained: orders and products only, customers and inventory need the HTTP Request node. Plus 7 workflows to build first.",
+            "description": "n8n Shopify setup after the custom-app change: Dev Dashboard tokens, what the node covers (orders, products only) and 7 workflows to build first.",
             "author": {
                 "@type": "Person",
                 "@id": "https://rajsuyash.com/about.html#person",
@@ -40,7 +40,7 @@
                 "name": "Suyash Raj"
             },
             "datePublished": "2026-04-30T08:00:00Z",
-            "dateModified": "2026-09-17",
+            "dateModified": "2027-01-01",
             "mainEntityOfPage": {
                 "@type": "WebPage",
                 "@id": "https://rajsuyash.com/blog/n8n-shopify-integration.html"
@@ -58,7 +58,15 @@
                     "name": "Does N8N have a native Shopify integration?",
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "Yes. n8n ships a Shopify node and a Shopify Trigger node. The action node covers two resources, Order and Product, with create, get, get-all, update and delete on each. It has no Customer resource, so customer reads and writes go through the HTTP Request node against the Shopify Admin API using the same credential. The trigger registers a Shopify webhook and covers orders, customers, products, carts, checkouts, fulfillments, refunds, collections and locations. Authenticate with an access token from a custom app (recommended) or OAuth2 for public apps; API key auth is deprecated."
+                        "text": "Yes. n8n ships a Shopify node and a Shopify Trigger node. The action node covers two resources, Order and Product, with create, get, get-all, update and delete on each. It has no Customer resource, so customer reads and writes go through the HTTP Request node against the Shopify Admin API using the same credential. The trigger registers a Shopify webhook and covers orders, customers, products, carts, checkouts, fulfillments, refunds, collections and locations. Existing admin-created custom apps authenticate with an access token; new apps are created in Shopify's Dev Dashboard, where tokens last 24 hours; API key auth is deprecated."
+                    }
+                },
+                {
+                    "@type": "Question",
+                    "name": "Can I still create a custom app in the Shopify admin for n8n?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "No. Shopify's developer docs state \"You can no longer create new admin-created custom apps\" and direct new apps to the Dev Dashboard or the Shopify CLI. Apps already created in the admin keep working, but Shopify pauses their API access after 180 days of no activity. A new Dev Dashboard app on your own store uses the client credentials grant, and its tokens last 24 hours, so n8n needs a token-refresh step. Stores outside your Shopify organization need OAuth2 instead."
                     }
                 },
                 {
@@ -183,7 +191,7 @@
     <article class="post-body" id="article">
 <p>n8n connects to Shopify through two built-in nodes. The <strong>Shopify Trigger</strong> registers a real Shopify webhook and fires on topics including orders created, paid, updated, cancelled and fulfilled, plus customers, products, carts, checkouts, refunds, collections and locations. The <strong>Shopify</strong> action node then reads and writes, but only across two resources: Order and Product, each with create, get, get all, update and delete. There is no Customer resource and no Inventory resource on the action node, so customer tagging and stock checks go through the HTTP Request node against the Shopify Admin API, reusing the same credential. Knowing that boundary up front saves an afternoon.</p>
 
-        <div class="definition-block"><p><strong>Updated September 2026:</strong> re-verified against n8n's node source and Shopify's API docs. Two corrections matter: the Shopify Trigger has no inventory-level topic (so the low-stock workflow below is scheduled, not event-driven), and the rate limits quoted here were REST-era numbers. Shopify now documents the Admin API in GraphQL points per second.</p></div>
+        <div class="definition-block"><p><strong>Updated January 2027:</strong> the setup steps changed. Shopify's developer docs now say "You can no longer create new admin-created custom apps", so a new connection starts in the Shopify Dev Dashboard, and its access tokens expire after 24 hours. The setup section below covers all three routes. I checked this page against Shopify's and n8n's documentation on 1 January 2027; I did not run the new steps against a live store, and the text says so wherever it matters.</p><p>Earlier, in September 2026: the Shopify Trigger has no inventory-level topic (so the low-stock workflow below is scheduled, not event-driven), and the rate limits quoted here were REST-era numbers. Shopify documents the Admin API in GraphQL points per second.</p></div>
 
         <p>The rest of this guide is the practical part. At a few hundred orders a month manual process is survivable. At a few thousand it is a full-time job nobody budgeted for.</p>
 
@@ -199,7 +207,7 @@
 
         <h2 id="how-the-n8n-shopify-integration-works">How the N8N Shopify Integration Works</h2>
 
-        <p>n8n includes native Shopify nodes, so there is no third-party connector to buy. Authentication is an access token from a Shopify custom app (what n8n recommends for a single store) or OAuth2 for public apps. Shopify no longer issues API keys with passwords, so the old API key method is deprecated.</p>
+        <p>n8n includes native Shopify nodes, so there is no third-party connector to buy. n8n's credential page recommends an access token for a single store and OAuth2 for public apps, and it marks the old API key method as deprecated because Shopify no longer generates API keys with passwords. That page still describes the admin-created custom app, which Shopify no longer lets you create, so read the setup section below before you follow it.</p>
 
         <p>The Shopify node supports two modes:</p>
 
@@ -349,29 +357,66 @@
 
 
 
-        <h3>Step 1: Create a Shopify Custom App</h3>
-        <ol>
-            <li>In your Shopify admin, go to <strong>Settings → Apps and sales channels → Develop apps</strong></li>
-            <li>Click <strong>Create an app</strong> and name it (e.g., "N8N Integration")</li>
-            <li>Under <strong>Configuration → Admin API access scopes</strong>, enable the permissions you need:
-                <ul>
-                    <li><code>read_orders</code>, <code>write_orders</code> for order automation</li>
-                    <li><code>read_customers</code>, <code>write_customers</code> for customer tagging (used by the HTTP Request node)</li>
-                    <li><code>read_inventory</code> for inventory alerts</li>
-                    <li><code>read_products</code> for product lookups</li>
-                </ul>
-            </li>
-            <li>Click <strong>Save</strong>, then <strong>Install app</strong></li>
-            <li>Copy the <strong>Admin API access token</strong> and the <strong>API secret key</strong>. n8n needs both: the token as <strong>Access Token</strong> and the secret as <strong>APP Secret Key</strong>.</li>
-        </ol>
+        <p>The old advice was "go to Settings, Develop apps, click Create an app, copy the token". Shopify's developer docs now say "You can no longer create new admin-created custom apps" and point new apps to the Dev Dashboard or the Shopify CLI. Which route you follow depends on whether the app already exists and which store it has to reach.</p>
 
-        <h3>Step 2: Connect Shopify in N8N</h3>
+        <h3>Step 1: Pick the Route</h3>
+        <div class="table-wrap" role="region" aria-label="Table" tabindex="0"><table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>Route</th>
+                    <th>Use it when</th>
+                    <th>Token lifetime</th>
+                    <th>What n8n documents</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td data-label="Route"><strong>Existing admin-created (legacy) custom app</strong></td>
+                    <td data-label="Use it when">The app was created in the Shopify admin before the change and is still installed</td>
+                    <td data-label="Token lifetime">Does not expire, but Shopify pauses API access after 180 days of no activity</td>
+                    <td data-label="What n8n documents">The Shopify credential with Access Token and APP Secret Key</td>
+                </tr>
+                <tr>
+                    <td data-label="Route"><strong>Dev Dashboard app, client credentials grant</strong></td>
+                    <td data-label="Use it when">The app and the store belong to the same Shopify organization, for example your own store</td>
+                    <td data-label="Token lifetime">24 hours (<code>expires_in</code> is 86399 seconds)</td>
+                    <td data-label="What n8n documents">Nothing yet for this flow. Request the token yourself and call the Admin API with the HTTP Request node</td>
+                </tr>
+                <tr>
+                    <td data-label="Route"><strong>Dev Dashboard app, OAuth2</strong></td>
+                    <td data-label="Use it when">The store is outside your organization, such as a client's store</td>
+                    <td data-label="Token lifetime">Not verified here</td>
+                    <td data-label="What n8n documents">An OAuth2 option in the Shopify credential, described for apps created by partner accounts</td>
+                </tr>
+            </tbody>
+        </table></div>
+
+        <p>Sources, all read on 1 January 2027: Shopify's pages on <a href="https://shopify.dev/docs/apps/build/authentication-authorization/legacy/admin-custom-apps" rel="noopener">admin-created custom apps</a> and the <a href="https://shopify.dev/docs/apps/build/authentication-authorization/client-credentials-grant?lang=node" rel="noopener">client credentials grant</a>, and n8n's <a href="https://docs.n8n.io/integrations/builtin/credentials/shopify" rel="noopener">Shopify credential page</a>.</p>
+
+        <h3>Step 2A: Connect an Existing Custom App</h3>
+        <p>If you already have an admin-created app, nothing about it has to change. The app keeps its installation, access token and scopes, and n8n's Shopify credential works as before.</p>
         <ol>
-            <li>In N8N, go to <strong>Credentials → New → Shopify</strong></li>
-            <li>Enter your Shopify store URL (e.g., <code>yourstore.myshopify.com</code>)</li>
-            <li>Paste the Admin API access token and the API secret key</li>
-            <li>Click <strong>Test credential</strong>. If it returns your store name, you are connected</li>
+            <li>In N8N, go to <strong>Credentials → New → Shopify</strong> and choose <strong>Access Token</strong></li>
+            <li>Enter your shop subdomain (the <code>yourstore</code> part of <code>yourstore.myshopify.com</code>)</li>
+            <li>Paste the Admin API access token and the app's secret key, as n8n's credential page describes</li>
+            <li>Save the credential and run a Shopify node to confirm it returns data</li>
         </ol>
+        <p>Watch the 180-day rule. Shopify's docs say it pauses an admin-created app's API access after 180 days with no activity and then refuses requests made with that app's tokens. A seasonal workflow can trip this. You can reactivate access from the Dev Dashboard.</p>
+
+        <h3>Step 2B: Connect a New Dev Dashboard App (Same Organization)</h3>
+        <ol>
+            <li>Create the app in the Shopify Dev Dashboard and enable the Admin API scopes you need, for example <code>read_orders</code> and <code>read_products</code>. Add <code>write_customers</code> only if the workflow tags customers</li>
+            <li>Install the app on your store and copy the app's client ID and client secret</li>
+            <li>Exchange them for a token. Shopify's docs describe this as your app exchanging "its own client ID and secret for a token, with no redirect flow to implement". The response carries <code>access_token</code>, <code>scope</code> and <code>expires_in</code></li>
+            <li>Do not send a <code>scope</code> parameter. Shopify ignores it, and the token always carries every scope the store granted to the installation</li>
+            <li>Send the token on each Admin API call from an <a href="/blog/n8n-http-request-node-tutorial.html">HTTP Request node</a> and request a new one before the 24 hours run out</li>
+        </ol>
+        <p>The exact request shape comes from a December 2026 community tutorial, not from Shopify's page, whose code sample did not load when I fetched it. It is a POST to <code>https://your-store.myshopify.com/admin/oauth/access_token</code> with the form fields <code>grant_type=client_credentials</code>, <code>client_id</code> and <code>client_secret</code>. Check it against Shopify's current reference before you depend on it.</p>
+        <p>Because the token lasts 24 hours, a static token pasted into a credential will stop working the next day. Two patterns are in use. The simple one puts the token request as the first node of every workflow. The tidier one is a single scheduled "token keeper" workflow that refreshes the token and stores it where the other workflows read it, so a failure happens in one place. Shopify's own guide says to cache the token and refresh it before expiry rather than request a new one per call.</p>
+        <p>Whether the built-in Shopify and Shopify Trigger nodes accept a token obtained this way is not documented by n8n. I have not tested it. Try it on a development store first, and plan on HTTP Request nodes for anything you cannot confirm.</p>
+
+        <h3>Step 2C: Connect a Store Outside Your Organization</h3>
+        <p>Shopify's docs say the client credentials grant "only works when the app and the store belong to the same Shopify organization", so anyone connecting a client's store cannot use it. n8n's credential page lists OAuth2 for apps created by partner accounts. A February 2026 tutorial describes choosing OAuth2 in n8n, pasting the app's client ID and secret, and copying n8n's redirect URL into the app settings. That is a third-party account, not something I reproduced, and I would verify it on a development store before building on it.</p>
 
         <h3>Step 3: Build Your First Trigger Workflow</h3>
         <ol>
@@ -390,6 +435,9 @@
         <h3>Shopify Admin API Rate Limits</h3>
         <p>Shopify meters the GraphQL Admin API by calculated query cost, in points per second: 100 on standard plans, 200 on Advanced, 1,000 on Shopify Plus and 2,000 on Commerce Components. It is a leaky bucket, so short bursts are absorbed and sustained load is not. During a flash sale a burst of simultaneous orders will hit the ceiling. Build exponential backoff into the workflow; our <a href="/blog/n8n-error-handling-best-practices.html">n8n error handling guide</a> has the pattern.</p>
         <p>Note that a cost is per query, not per request, so an expensive query can consume a large share of your per-second budget on its own. Request only the fields you need.</p>
+
+        <h3>Tokens That Stop Working</h3>
+        <p>Two documented causes. A Dev Dashboard token lasts 24 hours, so a workflow that worked yesterday with a pasted token fails today until you request a new one. And an admin-created app that has sat idle for 180 days is paused by Shopify, which then refuses its tokens until you reactivate it in the Dev Dashboard. If a Shopify call that used to work starts failing with no change on your side, check the token's age and the app's last activity before you touch the workflow.</p>
 
         <h3>Webhook Deduplication</h3>
         <p>Shopify occasionally sends duplicate webhook events, especially under load. Add a deduplication check with an IF node: store processed order IDs in a database or <a href="/blog/n8n-airtable-integration.html">Airtable</a> and skip anything already seen.</p>
@@ -438,7 +486,12 @@
 
             <div class="faq-item">
                 <h3>Does N8N have a native Shopify integration?</h3>
-                <p>Yes, two of them. The <strong>Shopify Trigger</strong> registers a Shopify webhook and covers orders, customers, products, carts, checkouts, fulfillments, refunds, collections and locations. The <strong>Shopify</strong> action node covers two resources, Order and Product, each with create, get, get all, update and delete. It has no Customer or Inventory resource, so those go through the HTTP Request node with the same credential. Authenticate with an access token from a custom app, or OAuth2 for a public app. API key auth is deprecated.</p>
+                <p>Yes, two of them. The <strong>Shopify Trigger</strong> registers a Shopify webhook and covers orders, customers, products, carts, checkouts, fulfillments, refunds, collections and locations. The <strong>Shopify</strong> action node covers two resources, Order and Product, each with create, get, get all, update and delete. It has no Customer or Inventory resource, so those go through the HTTP Request node with the same credential. Existing admin-created custom apps authenticate with an access token. New apps are created in Shopify's Dev Dashboard, where tokens last 24 hours, so see the setup section above. API key auth is deprecated.</p>
+            </div>
+
+            <div class="faq-item">
+                <h3>Can I still create a custom app in the Shopify admin for n8n?</h3>
+                <p>No. Shopify's developer docs state "You can no longer create new admin-created custom apps" and direct new apps to the Dev Dashboard or the Shopify CLI. Apps already created in the admin keep working, but Shopify pauses their API access after 180 days of no activity. A new Dev Dashboard app on your own store uses the client credentials grant, and its tokens last 24 hours, so n8n needs a token-refresh step. Stores outside your Shopify organization need OAuth2 instead.</p>
             </div>
 
             <div class="faq-item">
